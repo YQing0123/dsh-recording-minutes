@@ -2,6 +2,8 @@
 
 面向 DeepSeek Harness 的本地实时录音纪要插件。左侧栏入口名为 **录音纪要**：首页开始录音、管理历史，右上角「设置」管理全局偏好。录音进行中只显示「左侧录音控制台 + 实时转写」「右侧 Markdown 会议笔记」两栏，音量波形、暂停 / 继续 / 结束并保存、系统录音 / 麦克风开关都在左栏；讲话人在录音中就会显示，并且可以直接点标签改名。结束并保存后才进入录音详情，左侧是原始录音回放、音频下载和带说话人标记的逐字稿，右侧是 AI 图文总结、可渲染 Markdown 的录音纪要和笔记。语音识别与说话人分离在本机完成，AI 总结调用 DSH 已经配置好的模型。
 
+**豆包工作录音纪要的平替**：把会议录音变成一份详细的会议纪要总结。dsh-recording-minutes 将录音、实时转写、讲话人区分、会中 Markdown 笔记和会后 AI 总结放在同一个工作流里；结束后可生成详细的中文图文纪要，包含核心结论、讨论要点、待办事项、待确认问题与可追溯的依据索引，并按内置 `audio-meeting-minutes` skill 输出可离线打开的单文件 HTML。
+
 > **从 npm 安装（推荐）**：[`dsh-recording-minutes`](https://www.npmjs.com/package/dsh-recording-minutes)。打开 DSH 的「插件 → 添加插件」，输入 `dsh-recording-minutes` 即可安装；也可以在终端运行 `dsh plugin --profile <你的 profile> add dsh-recording-minutes`。详见下方[安装与使用](#安装与使用)。
 
 引擎与 macOS 系统声音侧车参考了 [dsh-meeting](https://github.com/ZjzMisaka/dsh-meeting)，本插件使用独立的包名、数据目录、模型缓存与端口，避免和参考插件相互覆盖。
