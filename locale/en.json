@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Recording minutes",
+    "description": "Record system audio and microphone input with pause, stop, live volume meters, live transcription and speaker labels. Take notes during the meeting, then generate editable Markdown minutes and an interactive HTML visual summary using the bundled audio-meeting-minutes skill.",
+    "detail": "docs/DETAIL.md"
+  }
+}

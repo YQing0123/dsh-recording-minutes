@@ -1,0 +1,15 @@
+{
+  "version": "0.10.0",
+  "commit": "4c0acf95d212f1bbdf2a56a2ae853424610c76cd",
+  "protocol": 2,
+  "signed": false,
+  "notarized": false,
+  "bundles": [
+    "MeetingOverlay.app",
+    "SystemAudio.app"
+  ],
+  "sha256": {
+    "MeetingOverlay.app": "0e146d80e6a79353c1ce2095690c0c5e6188d29e8ed7baa947da921b1a2b3fbf",
+    "SystemAudio.app": "3f2264a5c4749398f8c39ffe15e78c9295ef1ac1f146a40327e8dc3733c8225c"
+  }
+}

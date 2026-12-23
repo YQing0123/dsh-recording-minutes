@@ -1,0 +1,502 @@
+/**
+ * Same-origin API used by the 录音纪要 panel.
+ *
+ * One authenticated prefix route is registered with DSH's web server. All
+ * persistent state is kept by the engine and the meeting store; this module
+ * only validates input, exposes narrow read/write operations and proxies
+ * recording controls to the loopback-only engine.
+ */
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
+import { basename, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import {
+  getMeetingDetail,
+  listMeetings,
+  meetingDirectory,
+  meetingMeta,
+  setMeetingTitle,
+  writeMeetingText,
+} from './recording-store.js'
+
+// DSH 0.3 WebRoute paths are absolute pathnames without a trailing slash;
+// a trailing slash only matches `/recording-minutes//...` under its matcher.
+const API_PREFIX = '/recording-minutes'
+const JSON_BODY_LIMIT = 2 * 1024 * 1024
+const TEXT_BODY_LIMIT = 6 * 1024 * 1024
+const VENDOR_DIR = fileURLToPath(new URL('../vendor/', import.meta.url))
+const VENDOR_ASSETS = new Set([
+  'markdown-it.min.js',
+  'markdown-it-footnote.min.js',
+  'markdown-it-task-lists.min.js',
+  'purify.min.js',
+  'mermaid.min.js',
+])
+
+function sendJson(res, status, value) {
+  const body = JSON.stringify(value)
+  res.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+  })
+  res.end(body)
+}
+
+function sendError(res, status, message, extra = {}) {
+  sendJson(res, status, { error: message, ...extra })
+}
+
+function httpError(status, message) {
+  const error = new Error(message)
+  error.statusCode = status
+  return error
+}
+
+async function readText(req, limit) {
+  let size = 0
+  const chunks = []
+  for await (const chunk of req) {
+    size += chunk.length
+    if (size > limit) {
+      const error = httpError(413, '请求内容过大')
+      error.code = 'E_TOO_LARGE'
+      throw error
+    }
+    chunks.push(chunk)
+  }
+  return Buffer.concat(chunks).toString('utf8')
+}
+
+async function readJsonBody(req, limit = JSON_BODY_LIMIT) {
+  let text
+  try {
+    text = await readText(req, limit)
+  } catch (error) {
+    if (error.code === 'E_TOO_LARGE') throw error
+    throw httpError(400, '请求内容无法读取')
+  }
+  if (!text.trim()) return {}
+  try {
+    const value = JSON.parse(text)
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new Error('not an object')
+    return value
+  } catch {
+    throw httpError(400, '请求内容不是合法的 JSON 对象')
+  }
+}
+
+/** Engine error codes → concise Chinese messages for the panel. */
+function engineErrorMessage(code, status) {
+  const map = {
+    busy: '模型正在下载，请等待当前下载完成',
+    'models-missing': '请先下载语音识别模型',
+    'nothing-to-download': '所需模型已经安装完成',
+    'diarization-model-missing': '请先下载说话人识别模型',
+    'meeting-recording': '录音进行中，暂时不能执行该操作',
+    'no-audio': '该录音没有可用的音频文件',
+    'no-such-meeting': '未找到该录音',
+    'no-meeting': '未找到录音',
+    'already-diarizing': '正在识别讲话人，请稍候',
+    'already-refining': '后台正在优化转写，请稍候',
+    'already-recutting': '后台正在重新切分录音，请稍候',
+    'asr-finalizing': '正在写入最后一句转写，请稍候再试',
+    'meeting-busy': '该录音正在进行其他后台任务，请稍候',
+  }
+  if (typeof code === 'string' && map[code]) return map[code]
+  if (typeof code === 'string' && code.length > 0 && code.length < 120) return code
+  return `语音引擎请求失败（${status}）`
+}
+
+export function createRecordingApi({ ctx, client, paths, token, port, log = () => {}, generator, lifecycle = { disposed: false } }) {
+  const autoDiarizeTokens = new Map()
+
+  async function engineRequest(path, { method = 'GET', body, timeoutMs = 30000 } = {}) {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
+    try {
+      const response = await fetch(`http://127.0.0.1:${port}${path}`, {
+        method,
+        headers: {
+          authorization: `Bearer ${token}`,
+          ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: controller.signal,
+      })
+      let payload = null
+      try {
+        payload = await response.json()
+      } catch {}
+      if (!response.ok) {
+        const code = payload && (payload.error || payload.message)
+        throw httpError(response.status, engineErrorMessage(code, response.status))
+      }
+      return payload
+    } catch (error) {
+      if (error.statusCode) throw error
+      if (error.name === 'AbortError') throw httpError(504, '语音引擎响应超时，请稍后重试')
+      throw httpError(503, '语音引擎尚未就绪，请稍后重试')
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  async function overview() {
+    const state = await client.status()
+    const meetings = listMeetings(paths.meetings)
+    const activeId =
+      state && state.status === 'recording' && typeof state.dir === 'string' ? basename(state.dir) : null
+    return {
+      state,
+      activeId,
+      meetings,
+      llmRoutes: Array.isArray(state.llmRoutes) ? state.llmRoutes : [],
+      jobs: {},
+      serverTime: new Date().toISOString(),
+    }
+  }
+
+  async function detail(id) {
+    const value = getMeetingDetail(paths.meetings, id)
+    const state = await client.status()
+    const activeId = state && state.status === 'recording' && typeof state.dir === 'string' ? basename(state.dir) : null
+    const diarizeId = state && typeof state.diarizeDir === 'string' ? basename(state.diarizeDir) : null
+    return {
+      ...value,
+      isRecording: activeId === id,
+      job: generator.getJob(id),
+      engine: {
+        status: state.status,
+        models: state.models || null,
+        diarizing: state.diarizing === true && diarizeId === id,
+        diarizingAny: state.diarizing === true,
+        diarizeProgress: state.diarizeProgress || null,
+        diarization: state.diarization || null,
+      },
+    }
+  }
+
+  /** After a stop, try speaker separation when the local model is ready. */
+  function scheduleAutoDiarize(id, attempt = 0) {
+    if (!id || lifecycle.disposed) return
+    if (autoDiarizeTokens.has(id)) clearTimeout(autoDiarizeTokens.get(id))
+    if (attempt > 20) {
+      autoDiarizeTokens.delete(id)
+      return
+    }
+    const tokenId = setTimeout(async () => {
+      autoDiarizeTokens.delete(id)
+      if (lifecycle.disposed) return
+      try {
+        const state = await client.status()
+        if (state.status === 'recording') return
+        if (state.diarizing || state.recutting || state.refining) {
+          scheduleAutoDiarize(id, attempt + 1)
+          return
+        }
+        if (!state.models || !state.models.diarization) return
+        await engineRequest('/diarize', { method: 'POST', body: { id } })
+        log(`auto diarize started for ${id}`)
+      } catch (error) {
+        if (error.statusCode === 409) scheduleAutoDiarize(id, attempt + 1)
+        else if (error.statusCode >= 500) log(`auto diarize unavailable for ${id}: ${error.message}`)
+      }
+    }, attempt === 0 ? 650 : 1500)
+    if (typeof tokenId.unref === 'function') tokenId.unref()
+    autoDiarizeTokens.set(id, tokenId)
+  }
+
+  async function startRecording(body) {
+    const mic = body.mic !== false
+    const systemAudio = body.systemAudio === true
+    if (!mic && !systemAudio) throw httpError(400, '请至少打开“系统声音”或“麦克风”中的一项')
+    const state = await client.status()
+    if (state.status === 'recording') throw httpError(409, '当前已有录音正在进行')
+    if (!state.models || !state.models.core) throw httpError(400, '首次使用前，请先下载本地语音识别模型')
+    if (systemAudio && (!state.support || state.support.systemAudio !== true)) {
+      throw httpError(400, '当前设备暂不支持系统声音录制，请关闭“系统声音”后使用麦克风')
+    }
+    // The engine starts/stops its system-audio helper from this setting.
+    await engineRequest('/settings', { method: 'POST', body: { remoteMeeting: systemAudio } })
+    const started = await engineRequest('/start', { method: 'POST', body: {} })
+    return { ...started, state: await client.status() }
+  }
+
+  async function stopRecording() {
+    const before = await client.status()
+    const id = before && typeof before.dir === 'string' ? basename(before.dir) : null
+    // Live labels replace the offline pass only when at least one caption was
+    // actually labelled. A very short or silent recording leaves the live
+    // clusterer active but empty — let the post-stop diarizer try in that case.
+    const hasLiveSpeakers =
+      before &&
+      before.status === 'recording' &&
+      before.liveSpeakersActive === true &&
+      Number(before.speakers || 0) > 0
+    const result = await engineRequest('/stop', { method: 'POST', body: {} })
+    // Live labels are already the meeting's speaker track. Re-clustering
+    // right after stop would change numbers and can drop names assigned live,
+    // so the accuracy-first offline pass stays a manual "重新识别" action here.
+    if (id && !hasLiveSpeakers) scheduleAutoDiarize(id)
+    return result
+  }
+
+  function serveAudio(req, res, id, asDownload = false) {
+    const file = join(meetingDirectory(paths.meetings, id), 'audio.wav')
+    let stat
+    try {
+      stat = statSync(file)
+    } catch {
+      return sendError(res, 404, '该录音没有可播放的音频文件')
+    }
+    const total = stat.size
+    const range = req.headers.range
+    let start = 0
+    let end = total - 1
+    let status = 200
+    const headers = {
+      'content-type': 'audio/wav',
+      'accept-ranges': 'bytes',
+      'cache-control': 'no-store',
+      'content-disposition': `${asDownload ? 'attachment' : 'inline'}; filename="${id}.wav"`,
+    }
+    if (typeof range === 'string' && range.startsWith('bytes=')) {
+      const [from, to] = range.slice(6).split('-')
+      if (from === '' && to !== '') {
+        const suffix = Number(to)
+        if (Number.isFinite(suffix) && suffix > 0) start = Math.max(0, total - suffix)
+      } else if (from !== '') {
+        start = Number(from)
+        if (to !== '') end = Math.min(total - 1, Number(to))
+      }
+      if (!Number.isFinite(start) || !Number.isFinite(end) || start > end || start >= total) {
+        res.writeHead(416, { 'content-range': `bytes */${total}`, 'content-type': 'application/json; charset=utf-8' })
+        return res.end(JSON.stringify({ error: '无效的音频范围' }))
+      }
+      status = 206
+      headers['content-range'] = `bytes ${start}-${end}/${total}`
+    }
+    headers['content-length'] = String(end - start + 1)
+    res.writeHead(status, headers)
+    if (req.method === 'HEAD') return res.end()
+    const stream = createReadStream(file, { start, end })
+    stream.on('error', () => res.destroy())
+    stream.pipe(res)
+  }
+
+  function serveSummary(req, res, id) {
+    const dir = meetingDirectory(paths.meetings, id)
+    const file = join(dir, 'summary.html')
+    let html
+    try {
+      html = readFileSync(file, 'utf8')
+    } catch {
+      return sendError(res, 404, '尚未生成 AI 纪要 HTML')
+    }
+    res.writeHead(200, {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+      'x-frame-options': 'SAMEORIGIN',
+    })
+    res.end(req.method === 'HEAD' ? undefined : html)
+  }
+
+  function serveVendor(req, res, file) {
+    let body
+    try {
+      body = readFileSync(join(VENDOR_DIR, file))
+    } catch {
+      return sendError(res, 404, '资源不存在')
+    }
+    res.writeHead(200, {
+      'content-type': 'application/javascript; charset=utf-8',
+      'content-length': String(body.length),
+      'cache-control': 'public, max-age=86400',
+      'x-content-type-options': 'nosniff',
+    })
+    res.end(req.method === 'HEAD' ? undefined : body)
+  }
+
+  async function handle(req, res) {
+    const url = new URL(String(req.url || '/'), 'http://localhost')
+    const path = url.pathname.startsWith(`${API_PREFIX}/`)
+      ? url.pathname.slice(API_PREFIX.length)
+      : url.pathname === API_PREFIX
+        ? '/'
+        : url.pathname
+    const method = req.method || 'GET'
+
+    const vendorRoute = /^\/vendor\/([a-z0-9.-]+)$/.exec(path)
+    if (vendorRoute && (method === 'GET' || method === 'HEAD')) {
+      if (!VENDOR_ASSETS.has(vendorRoute[1])) return sendError(res, 404, '资源不存在')
+      return serveVendor(req, res, vendorRoute[1])
+    }
+    if (path === '/token' && (method === 'GET' || method === 'HEAD')) {
+      return sendJson(res, 200, { token, port })
+    }
+    if (path === '/api/overview' && (method === 'GET' || method === 'HEAD')) {
+      return sendJson(res, 200, await overview())
+    }
+    if (path === '/api/start' && method === 'POST') {
+      const body = await readJsonBody(req)
+      return sendJson(res, 200, await startRecording(body))
+    }
+    if (path === '/api/system-audio' && method === 'POST') {
+      const body = await readJsonBody(req)
+      const status = await client.status()
+      if (status.status !== 'recording') throw httpError(409, '当前没有正在进行的录音')
+      const enabled = body.enabled === true
+      if (enabled && (!status.support || status.support.systemAudio !== true)) {
+        throw httpError(400, '当前设备暂不支持系统声音录制，请继续使用麦克风')
+      }
+      // The engine owns the macOS helper process. Turning the setting on starts
+      // the helper; turning it off stops it. The page waits for remoteAudio to
+      // become ready and then attaches its WebSocket.
+      await engineRequest('/settings', { method: 'POST', body: { remoteMeeting: enabled } })
+      return sendJson(res, 200, { state: await client.status() })
+    }
+    if (path === '/api/pause' && method === 'POST') {
+      const result = await engineRequest('/pause', { method: 'POST', body: {} })
+      return sendJson(res, 200, { ...result, state: await client.status() })
+    }
+    if (path === '/api/resume' && method === 'POST') {
+      const result = await engineRequest('/resume', { method: 'POST', body: {} })
+      return sendJson(res, 200, { ...result, state: await client.status() })
+    }
+    if (path === '/api/stop' && method === 'POST') {
+      const result = await stopRecording()
+      return sendJson(res, 200, { ...result, state: await client.status() })
+    }
+    if (path === '/api/models/download' && method === 'POST') {
+      const body = await readJsonBody(req)
+      const result = await engineRequest('/models/download', {
+        method: 'POST',
+        body: {
+          core: body.core !== false,
+          diarization: body.diarization === true,
+        },
+      })
+      return sendJson(res, 202, result)
+    }
+    if (path === '/api/settings' && (method === 'GET' || method === 'HEAD')) {
+      return sendJson(res, 200, { settings: await engineRequest('/settings') })
+    }
+    if (path === '/api/settings' && (method === 'POST' || method === 'PATCH')) {
+      const patch = await readJsonBody(req)
+      // The engine owns validation, persistence and the side-effects of live
+      // overlay / capture settings, so the host only adds session auth here.
+      const settings = await engineRequest('/settings', { method: 'POST', body: patch })
+      return sendJson(res, 200, { settings })
+    }
+    if (path === '/api/generate' && method === 'POST') {
+      const body = await readJsonBody(req)
+      const id = String(body.id || '')
+      const has = key => Object.prototype.hasOwnProperty.call(body, key)
+      const defaults =
+        !has('model') || !has('effort') || !has('instructions') || !has('language')
+          ? await engineRequest('/settings')
+          : null
+      const job = generator.start(id, {
+        model: has('model') ? String(body.model || 'auto') : defaults?.minutesModel || 'auto',
+        effort: has('effort') ? String(body.effort || 'auto') : defaults?.minutesEffort || 'auto',
+        language: has('language') ? String(body.language || 'auto') : defaults?.minutesLanguage || 'auto',
+        instructions: has('instructions')
+          ? typeof body.instructions === 'string'
+            ? body.instructions
+            : ''
+          : defaults?.minutesPrompt || '',
+      })
+      return sendJson(res, 202, { job })
+    }
+    if (path === '/api/generate/status' && method === 'GET') {
+      const id = String(url.searchParams.get('id') || '')
+      const job = generator.getJob(id)
+      if (!job) return sendJson(res, 200, { job: null })
+      return sendJson(res, 200, { job })
+    }
+
+    const route = /^\/api\/meetings\/([^/]+)(?:\/([^/]+))?$/.exec(path)
+    if (route) {
+      const id = decodeURIComponent(route[1])
+      const sub = route[2] || ''
+      const dir = meetingDirectory(paths.meetings, id)
+      if (!sub && (method === 'GET' || method === 'HEAD')) return sendJson(res, 200, await detail(id))
+      if ((sub === 'audio' || sub === 'audio.wav') && (method === 'GET' || method === 'HEAD')) {
+        return serveAudio(req, res, id, url.searchParams.get('download') === '1')
+      }
+      if (sub === 'summary.html' && (method === 'GET' || method === 'HEAD')) return serveSummary(req, res, id)
+      if (sub === 'file' && method === 'PUT') {
+        const body = await readJsonBody(req, TEXT_BODY_LIMIT)
+        const saved = writeMeetingText(paths.meetings, id, String(body.name || ''), body.content)
+        return sendJson(res, 200, { saved })
+      }
+      if (sub === 'meta' && method === 'PATCH') {
+        const body = await readJsonBody(req)
+        const title = setMeetingTitle(paths.meetings, id, body.title)
+        return sendJson(res, 200, { title, meta: meetingMeta(dir, id) })
+      }
+      if (sub === 'speaker' && method === 'POST') {
+        const body = await readJsonBody(req)
+        const result = await engineRequest('/speakers/rename', {
+          method: 'POST',
+          body: {
+            id,
+            source: body.source ?? null,
+            speaker: body.speaker,
+            name: typeof body.name === 'string' ? body.name : '',
+          },
+        })
+        return sendJson(res, 200, { ...result, detail: await detail(id) })
+      }
+      if (sub === 'diarize' && method === 'POST') {
+        const result = await engineRequest('/diarize', { method: 'POST', body: { id } })
+        return sendJson(res, 202, { ...result, ok: true })
+      }
+      if (sub === 'generate' && method === 'GET') {
+        const job = generator.getJob(id)
+        return sendJson(res, 200, { job })
+      }
+    }
+
+    return sendError(res, 404, '接口不存在')
+  }
+
+  ctx.effect(() => {
+    return ctx.webServer.register({
+      kind: 'prefix',
+      path: API_PREFIX,
+      auth: 'required',
+      handler: async (req, res) => {
+        if (methodAllowed(req.method)) {
+          res.setHeader('cache-control', 'no-store')
+        }
+        try {
+          await handle(req, res)
+        } catch (error) {
+          if (res.headersSent) {
+            res.destroy?.()
+            return
+          }
+          const status = Number.isInteger(error?.statusCode) && error.statusCode >= 400 && error.statusCode < 600 ? error.statusCode : 500
+          if (status >= 500) log(`api ${req.method} ${req.url} failed: ${error?.stack || error}`)
+          sendError(res, status, error?.message || '服务器内部错误', error?.job ? { job: error.job } : {})
+        }
+      },
+    })
+  }, 'recording-minutes: panel API')
+
+  ctx.effect(
+    () => () => {
+      for (const timer of autoDiarizeTokens.values()) clearTimeout(timer)
+      autoDiarizeTokens.clear()
+    },
+    'recording-minutes: background timers',
+  )
+
+  return { overview, detail, scheduleAutoDiarize }
+}
+
+function methodAllowed(method) {
+  return ['GET', 'HEAD', 'POST', 'PUT', 'PATCH'].includes(String(method || '').toUpperCase())
+}

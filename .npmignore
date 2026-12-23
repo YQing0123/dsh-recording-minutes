@@ -1,0 +1,7 @@
+node_modules/
+.git/
+*.tgz
+.DS_Store
+*.log
+# Keep the npm package lean; the bundled sample recording is local-only.
+skills/audio-meeting-minutes/examples/jiaotou-20261222/

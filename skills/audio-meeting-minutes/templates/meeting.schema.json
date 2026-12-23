@@ -1,0 +1,578 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Audio Meeting Minutes model",
+  "description": "Intermediate evidence-and-view model for a scenario-aware meeting minutes dossier. Required core: meta + summary. Tables/rows are arrays because ordering is meaningful; all rich sections are optional so a short call can still pass.",
+  "type": "object",
+  "required": [
+    "meta",
+    "summary"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": [
+        "title",
+        "date",
+        "duration",
+        "scenario",
+        "scenario_label"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "报告短题，如“数据底座及数据中台调研”"
+        },
+        "title_lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "封面大标题的两行/三行断行"
+        },
+        "deck": {
+          "type": "string"
+        },
+        "kicker": {
+          "type": "string"
+        },
+        "series": {
+          "type": "string"
+        },
+        "meeting_name": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "description": "ISO 日期 YYYY-MM-DD"
+        },
+        "weekday": {
+          "type": "string"
+        },
+        "time": {
+          "type": "string"
+        },
+        "duration": {
+          "type": "string"
+        },
+        "duration_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "scenario": {
+          "type": "string",
+          "description": "主场景 ID，如 requirements_research / project_discussion / problem_solving / resource_coordination / communication_alignment"
+        },
+        "scenario_label": {
+          "type": "string"
+        },
+        "respondent": {
+          "type": "string"
+        },
+        "questioners": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "audio": {
+          "type": "string",
+          "description": "相对 HTML 的音频路径，优先 media/<原文件名>"
+        },
+        "prepared": {
+          "type": "string"
+        },
+        "edition": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "basis": {
+          "type": "string"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "headline",
+        "lead"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "headline": {
+          "type": "string",
+          "description": "一句话判断，不是套话"
+        },
+        "lead": {
+          "type": "string"
+        },
+        "pullquote": {
+          "type": "string"
+        },
+        "reading_tip": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "footer": {
+          "type": "string"
+        }
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "value",
+          "label",
+          "note"
+        ],
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "key_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "no",
+          "title",
+          "body",
+          "tone"
+        ],
+        "properties": {
+          "no": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "impact": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "tone": {
+            "$ref": "#/$defs/tone"
+          }
+        }
+      }
+    },
+    "priority_questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "no",
+          "title",
+          "detail"
+        ],
+        "properties": {
+          "no": {},
+          "title": {},
+          "detail": {},
+          "evidence": {}
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "detail",
+          "tone"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "tone": {
+            "$ref": "#/$defs/tone"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "caveat": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "chapters": {
+      "type": "array",
+      "description": "音频智能章节。start/end 为 mm:ss 显示，start_sec/end_sec 为秒，二者应对应；end_sec 必须 > start_sec 且与上一章不重叠。",
+      "items": {
+        "type": "object",
+        "required": [
+          "start_sec",
+          "end_sec",
+          "title",
+          "summary",
+          "evidence"
+        ],
+        "properties": {
+          "no": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^\\d{1,2}:\\d{2}$"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^\\d{1,2}:\\d{2}$"
+          },
+          "start_sec": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end_sec": {
+            "type": "number",
+            "minimum": 0
+          },
+          "title": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "tone": {
+            "$ref": "#/$defs/tone"
+          }
+        }
+      }
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "lead",
+          "tone",
+          "points"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "tone": {
+            "$ref": "#/$defs/tone"
+          },
+          "lead": {
+            "type": "string"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "diagrams": {
+      "type": "array",
+      "description": "可选。仅放真正有助于理解的图，不要为凑数硬画。kind 支持 mindmap/structure/flow/paths；data 结构见 references/diagram-schema.md。",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "title",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "mindmap",
+              "structure",
+              "flow",
+              "paths"
+            ]
+          },
+          "eyebrow": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "status_board": {
+      "type": "object",
+      "properties": {
+        "confirmed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/statusItem"
+          }
+        },
+        "tentative": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/statusItem"
+          }
+        },
+        "open": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/statusItem"
+          }
+        },
+        "labels": {
+          "type": "object"
+        }
+      }
+    },
+    "scenario_sections": {
+      "type": "array",
+      "description": "场景专属补充模块，由 scenario 决定内容；表格 columns 与每一行 row 的列数必须一致。",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "columns",
+          "rows"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "eyebrow": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "description": "需求调研常见：supply / gaps / roles / rtc 等，由场景决定"
+          },
+          "tone": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array"
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "description": "主表：建议 actions（编号/优先级/建议动作/建议牵头／配合/建议时限/交付物）、questions（编号/优先级/待确认问题/为什么要问清/主要提问对象）、corrections（#/智能纪要表述（节选）/逐字稿的事实/建议采用的口径）。也可按场景自定义。",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "columns",
+          "rows"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "eyebrow": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array"
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "intro": {
+          "type": "string"
+        },
+        "markdown": {
+          "type": "string"
+        }
+      }
+    },
+    "sources": {
+      "type": "object",
+      "properties": {
+        "primary": {
+          "type": "string"
+        },
+        "secondary": {
+          "type": "string"
+        },
+        "audio": {
+          "type": "string"
+        },
+        "old_report": {
+          "type": "string"
+        },
+        "timecode_note": {
+          "type": "string"
+        },
+        "speaker_note": {
+          "type": "string"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "asr_corrections": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "tone": {
+      "enum": [
+        "confirmed",
+        "direction",
+        "open",
+        "mixed",
+        "muted"
+      ]
+    },
+    "statusItem": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

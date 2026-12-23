@@ -1,0 +1,8 @@
+node_modules/
+*.log
+*.tgz
+.DS_Store
+.env
+.env.*
+# Bundled example media is reference material, not part of the plugin release.
+skills/audio-meeting-minutes/examples/jiaotou-20261222/
