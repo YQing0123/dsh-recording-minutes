@@ -215,6 +215,17 @@ export function createVoiceprints(runtime) {
   /** Public list for the settings page; vectors never cross the HTTP boundary. */
   service.list = () => publicList()
 
+  /** Whether any remembered voice can take part in live name matching. */
+  service.hasProfiles = () => canLiveMatch() && readDocument().profiles.length > 0
+
+  /** Reuse the online speaker embedding for a saved-profile lookup. */
+  service.matchLiveVector = (vector, source) => {
+    if (!canLiveMatch() || !vector || vector.length !== 256) return null
+    const document = readDocument()
+    if (!document.profiles.length) return null
+    return matchVoiceprint(vector, document.profiles, source)
+  }
+
   service.rename = (id, name) => {
     const document = readDocument()
     const result = renameProfile(document, { id: String(id ?? ''), name })

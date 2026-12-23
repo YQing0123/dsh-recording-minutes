@@ -11,6 +11,7 @@ import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   getMeetingDetail,
+  isMeetingId,
   listMeetings,
   meetingDirectory,
   meetingMeta,
@@ -101,6 +102,22 @@ function engineErrorMessage(code, status) {
     'already-recutting': '后台正在重新切分录音，请稍候',
     'asr-finalizing': '正在写入最后一句转写，请稍候再试',
     'meeting-busy': '该录音正在进行其他后台任务，请稍候',
+    'nothing-to-delete': '请选择要删除的录音纪要',
+    'stop the meeting first': '录音进行中，请先结束并保存录音，再删除纪要',
+    'stop the re-cut first': '正在处理录音，请稍候再删除',
+    'stop the speaker separation first': '正在识别讲话人，请稍候再删除',
+    'stop the refinement first': '正在优化转写，请稍候再删除',
+    'voiceprints-unavailable': '本机说话人声纹模型尚未就绪，暂时无法记住声音',
+    'not-enough-speech': '这位讲话人的清晰语音还不够，暂时无法记住声纹',
+    'name-missing': '请先填写讲话人姓名',
+    'bad-source': '无效的录音来源',
+    'bad-speaker': '无效的讲话人',
+    'no-such-caption': '这段逐字稿已不存在，请刷新后再试',
+    'voiceprints-busy': '正在处理其他声音任务，请稍候再试',
+    'template-limit': '这位讲话人的声纹模板已达上限',
+    'ambiguous-profile': '已有同名的声纹档案，暂不能自动记住',
+    'no-such-profile': '声纹档案不存在',
+    'failed': '声音处理失败，请稍后再试',
   }
   if (typeof code === 'string' && map[code]) return map[code]
   if (typeof code === 'string' && code.length > 0 && code.length < 120) return code
@@ -414,6 +431,94 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
       const job = generator.getJob(id)
       if (!job) return sendJson(res, 200, { job: null })
       return sendJson(res, 200, { job })
+    }
+    if (path === '/api/meetings/delete' && method === 'POST') {
+      const body = await readJsonBody(req)
+      const raw = Array.isArray(body.ids) ? body.ids : []
+      const ids = [...new Set(raw.map(value => (typeof value === 'string' ? value.trim() : '')).filter(Boolean))]
+      if (ids.length === 0) throw httpError(400, '请选择要删除的录音纪要')
+      if (ids.length > 100) throw httpError(400, '一次最多删除 100 条录音纪要')
+      if (ids.some(id => !isMeetingId(id))) throw httpError(400, '无效的录音纪要编号')
+      const state = await client.status()
+      if (state.status === 'recording') {
+        throw httpError(409, '录音进行中，请先结束并保存录音，再删除纪要')
+      }
+      for (const id of ids) {
+        if (generator.getJob(id)?.status === 'running') {
+          throw httpError(409, '这篇录音的 AI 纪要正在生成，请稍候再删除')
+        }
+      }
+      const result = await engineRequest('/meetings/delete', { method: 'POST', body: { ids } })
+      const deleted = Array.isArray(result.deleted) ? result.deleted : []
+      for (const id of deleted) {
+        const timer = autoDiarizeTokens.get(id)
+        if (timer) clearTimeout(timer)
+        autoDiarizeTokens.delete(id)
+      }
+      if (deleted.length === 0) throw httpError(500, '删除失败，请刷新列表后重试')
+      return sendJson(res, 200, result)
+    }
+
+    const assignRoute = /^\/api\/meetings\/([^/]+)\/speaker\/assign$/.exec(path)
+    if (assignRoute && method === 'POST') {
+      const id = decodeURIComponent(assignRoute[1])
+      meetingDirectory(paths.meetings, id)
+      const body = await readJsonBody(req)
+      if (body.captionId == null || body.captionId === '') throw httpError(400, '缺少要标记的逐字稿片段')
+      if (body.speaker !== 'new') {
+        const number = Number(body.speaker)
+        if (!Number.isInteger(number) || number < 1 || number > 99) throw httpError(400, '请选择要指定的讲话人')
+      }
+      const name = typeof body.name === 'string' ? body.name.trim() : ''
+      await engineRequest('/speakers/assign', {
+        method: 'POST',
+        body: { id, captionId: body.captionId, speaker: body.speaker },
+      })
+      let updated = await detail(id)
+      const assigned = (updated.captions || []).find(item => item && String(item.id) === String(body.captionId))
+      if (!assigned || assigned.speaker == null) {
+        throw httpError(409, '这段发言还没有成功指定讲话人，请刷新后再试')
+      }
+      if (name) {
+        const renamed = await engineRequest('/speakers/rename', {
+          method: 'POST',
+          body: { id, source: assigned.source ?? null, speaker: assigned.speaker, name },
+        })
+        if (renamed && typeof renamed === 'object') updated = await detail(id)
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        captionId: body.captionId,
+        speaker: assigned.speaker,
+        source: assigned.source ?? null,
+        name: name || assigned.speakerName || '',
+      })
+    }
+
+    if (path === '/api/voiceprints' && (method === 'GET' || method === 'HEAD')) {
+      return sendJson(res, 200, await engineRequest('/voiceprints'))
+    }
+
+    const learnRoute = /^\/api\/meetings\/([^/]+)\/voiceprint\/learn$/.exec(path)
+    if (learnRoute && method === 'POST') {
+      const id = decodeURIComponent(learnRoute[1])
+      meetingDirectory(paths.meetings, id)
+      const body = await readJsonBody(req)
+      const name = typeof body.name === 'string' ? body.name.trim() : ''
+      if (!name) throw httpError(400, '请先填写讲话人姓名')
+      const result = await engineRequest('/voiceprints/learn', {
+        method: 'POST',
+        timeoutMs: 120000,
+        body: {
+          id,
+          source: body.source ?? null,
+          speaker: body.speaker,
+          name,
+          ...(body.profileId ? { profileId: String(body.profileId) } : {}),
+          ...(body.replaceTemplateId ? { replaceTemplateId: String(body.replaceTemplateId) } : {}),
+        },
+      })
+      return sendJson(res, 200, result)
     }
 
     const route = /^\/api\/meetings\/([^/]+)(?:\/([^/]+))?$/.exec(path)

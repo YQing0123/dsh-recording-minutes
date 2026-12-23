@@ -1,6 +1,6 @@
 {
   "name": "dsh-recording-minutes",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "实时录音纪要：录制与暂停、系统声与麦克风、音量波动、实时转写、说话人标记、可编辑笔记与图文 AI 纪要",
   "author": "YQing0123",

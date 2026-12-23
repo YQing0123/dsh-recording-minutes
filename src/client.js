@@ -303,6 +303,12 @@ function Icon({ name, size = 18, className, style, strokeWidth = 1.8 }) {
         h('path', { key: 'b', d: 'M20 4v5h-5' }),
       ]
       break
+    case 'trash':
+      children = [
+        h('path', { key: 'a', d: 'M4.5 7h15M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7' }),
+        h('path', { key: 'b', d: 'M10 10.7v5.8M14 10.7v5.8' }),
+      ]
+      break
     case 'external':
       children = [h('path', { key: 'a', d: 'M13 5h6v6M19 5l-8 8M10 6H5v13h13v-5' })]
       break
@@ -2357,19 +2363,43 @@ function TitleEditor({ title, id, onSaved, pushNotice }) {
   )
 }
 
-function SpeakerDialog({ speaker, meetingTitle, onClose, onSave, saving, error }) {
+function SpeakerDialog({ speaker, speakers = [], meetingTitle, onClose, onSave, saving, error }) {
+  const assigning = speaker.assignCaptionId != null
+  const candidates = (Array.isArray(speakers) ? speakers : []).filter(
+    item => (item.source || null) === (speaker.source || null),
+  )
+  const [target, setTarget] = React.useState(assigning ? 'new' : '')
   const [name, setName] = React.useState(speaker.name || '')
+  const [remember, setRemember] = React.useState(true)
   const inputRef = React.useRef(null)
   React.useEffect(() => {
     if (inputRef.current) {
       inputRef.current.focus()
       inputRef.current.select()
     }
-  }, [])
+  }, [target])
+  function chooseTarget(event) {
+    const value = event.target.value
+    setTarget(value)
+    if (value === 'new') {
+      setName('')
+      return
+    }
+    const chosen = candidates.find(item => String(item.speaker) === String(value))
+    setName((chosen && chosen.name) || '')
+  }
   function submit(event) {
     event.preventDefault()
-    onSave(name.trim())
+    const clean = name.trim()
+    if (assigning ? target === 'new' && !clean : !clean) return
+    onSave(clean, {
+      assign: assigning,
+      target: assigning ? (target === 'new' ? 'new' : Number(target)) : undefined,
+      remember: remember && Boolean(clean),
+    })
   }
+  const canSubmit = assigning ? target !== 'new' || Boolean(name.trim()) : Boolean(name.trim())
+  const canRemember = Boolean(name.trim()) && !saving
   return h(
     'div',
     {
@@ -2381,55 +2411,207 @@ function SpeakerDialog({ speaker, meetingTitle, onClose, onSave, saving, error }
     h(
       'form',
       {
-        className: 'rm-modal',
+        className: 'rm-modal rm-speaker-dialog',
         role: 'dialog',
         'aria-modal': 'true',
-        'aria-label': '标记讲话人',
+        'aria-label': assigning ? '指定讲话人' : '标记讲话人',
         onSubmit: submit,
         onKeyDown: event => {
           if (event.key === 'Escape') onClose()
         },
       },
       h('div', { className: 'rm-modal-kicker' }, 'SPEAKER LABEL'),
-      h('h3', { className: 'rm-modal-title' }, '这位讲话人是谁？'),
+      h('h3', { className: 'rm-modal-title' }, assigning ? '这段发言是谁说的？' : '这位讲话人是谁？'),
       h(
         'p',
         { className: 'rm-modal-desc' },
-        `给 ${speaker.label || '讲话人'} 一个真实姓名，这篇纪要里的相关片段会同步更新。` +
-          (speaker.source ? ` 声音来源：${sourceLabel(speaker.source)}。` : ''),
+        assigning
+          ? '这段发言还没有归到任何讲话人。选择一位已有讲话人，或新增讲话人；相关片段会一起更新。' +
+              (speaker.source ? ` 声音来源：${sourceLabel(speaker.source)}。` : '')
+          : `给 ${speaker.label || '讲话人'} 一个真实姓名，这篇纪要里的相关片段会同步更新。` +
+              (speaker.source ? ` 声音来源：${sourceLabel(speaker.source)}。` : ''),
       ),
-      h('input', {
-        ref: inputRef,
-        className: 'rm-modal-input',
-        value: name,
-        maxLength: 40,
-        onChange: event => setName(event.target.value),
-        placeholder: '输入姓名或称呼，例如：张总、产品经理',
-        'aria-label': '讲话人姓名',
-        disabled: saving,
-      }),
+      assigning
+        ? h(
+            'label',
+            { className: 'rm-modal-field' },
+            h('span', null, '标记为'),
+            h(
+              'select',
+              {
+                className: 'rm-modal-select',
+                value: target,
+                onChange: chooseTarget,
+                disabled: saving,
+                'aria-label': '选择讲话人',
+              },
+              h('option', { value: 'new' }, '新增讲话人'),
+              candidates.map(item =>
+                h(
+                  'option',
+                  { key: item.key, value: String(item.speaker) },
+                  item.name ? `${item.label} · ${item.name}` : `${item.label}（未命名）`,
+                ),
+              ),
+            ),
+          )
+        : null,
+      h(
+        'label',
+        { className: 'rm-modal-field' },
+        h('span', null, assigning && target !== 'new' ? '讲话人姓名（可修改）' : '讲话人姓名'),
+        h('input', {
+          ref: inputRef,
+          className: 'rm-modal-input',
+          value: name,
+          maxLength: 40,
+          onChange: event => setName(event.target.value),
+          placeholder: '输入姓名或称呼，例如：张总、产品经理',
+          'aria-label': '讲话人姓名',
+          disabled: saving,
+        }),
+      ),
+      h(
+        'label',
+        { className: cx('rm-speaker-remember', !canRemember && !name.trim() && 'muted') },
+        h('input', {
+          type: 'checkbox',
+          checked: remember && Boolean(name.trim()),
+          onChange: event => setRemember(event.target.checked),
+          disabled: !canRemember,
+        }),
+        h(
+          'span',
+          null,
+          h('strong', null, '记住这个声音，下次自动识别'),
+          h('small', null, '保存姓名后，用这段录音里该讲话人的清晰片段生成声纹档案；下次开会自动匹配称呼。'),
+        ),
+      ),
       error ? h('div', { className: 'rm-error-box' }, error) : null,
+      h(
+        'div',
+        { className: 'rm-modal-actions' },
+        assigning
+          ? null
+          : h(
+              'button',
+              {
+                type: 'button',
+                className: 'rm-btn ghost small left',
+                disabled: saving,
+                onClick: () => onSave('', { remember: false }),
+              },
+              '恢复自动标记',
+            ),
+        h('button', { type: 'button', className: 'rm-btn ghost small', onClick: onClose, disabled: saving }, '取消'),
+        h(
+          'button',
+          { type: 'submit', className: 'rm-btn accent small', disabled: saving || !canSubmit },
+          saving ? '保存中…' : '保存标记',
+        ),
+      ),
+      meetingTitle ? h('p', { className: 'rm-gen-note', style: { marginTop: 10, textAlign: 'center' } }, `当前纪要：${meetingTitle}`) : null,
+    ),
+  )
+}
+
+async function saveSpeakerChange(meetingId, dialog, name, options = {}) {
+  const assigning = options.assign === true
+  let learnSource = dialog.source || null
+  let learnSpeaker = dialog.speaker
+  if (assigning) {
+    const result = await apiRequest(`/api/meetings/${encodeURIComponent(meetingId)}/speaker/assign`, {
+      method: 'POST',
+      body: {
+        captionId: dialog.assignCaptionId,
+        speaker: options.target === 'new' ? 'new' : Number(options.target),
+        ...(name ? { name } : {}),
+      },
+    })
+    learnSource = result && result.source != null ? result.source : null
+    learnSpeaker = result && result.speaker != null ? Number(result.speaker) : null
+  } else {
+    await apiRequest(`/api/meetings/${encodeURIComponent(meetingId)}/speaker`, {
+      method: 'POST',
+      body: { source: dialog.source || null, speaker: dialog.speaker, name },
+    })
+  }
+  let learnError = null
+  if (options.remember === true && name && learnSpeaker != null) {
+    try {
+      await apiRequest(`/api/meetings/${encodeURIComponent(meetingId)}/voiceprint/learn`, {
+        method: 'POST',
+        body: { source: learnSource, speaker: learnSpeaker, name },
+      })
+    } catch (error) {
+      learnError = error
+    }
+  }
+  return { assigning, learnError }
+}
+
+function DeleteMeetingDialog({ meeting, deleting, error, onCancel, onConfirm }) {
+  const cancelRef = React.useRef(null)
+  React.useEffect(() => {
+    if (cancelRef.current) cancelRef.current.focus()
+  }, [])
+  React.useEffect(() => {
+    const onKeyDown = event => {
+      if (event.key === 'Escape' && !deleting) onCancel()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [deleting, onCancel])
+  const title = (meeting && meeting.title) || '未命名录音纪要'
+  return h(
+    'div',
+    {
+      className: 'rm-modal-backdrop',
+      onMouseDown: event => {
+        if (event.target === event.currentTarget && !deleting) onCancel()
+      },
+    },
+    h(
+      'div',
+      {
+        className: 'rm-modal rm-delete-dialog',
+        role: 'alertdialog',
+        'aria-modal': 'true',
+        'aria-label': '删除录音纪要',
+      },
+      h('div', { className: 'rm-modal-kicker' }, '删除后无法恢复'),
+      h('h3', { className: 'rm-modal-title' }, '删除这条录音纪要？'),
+      h(
+        'p',
+        { className: 'rm-modal-desc' },
+        `将永久删除“${title}”的录音、逐字稿、Markdown 纪要、笔记和 AI 总结。删除后无法恢复。`,
+      ),
+      error ? h('div', { className: 'rm-error-box', role: 'alert' }, error) : null,
       h(
         'div',
         { className: 'rm-modal-actions' },
         h(
           'button',
           {
+            ref: cancelRef,
             type: 'button',
-            className: 'rm-btn ghost small left',
-            disabled: saving,
-            onClick: () => onSave(''),
+            className: 'rm-btn ghost small',
+            disabled: deleting,
+            onClick: onCancel,
           },
-          '恢复自动标记',
+          '取消',
         ),
-        h('button', { type: 'button', className: 'rm-btn ghost small', onClick: onClose, disabled: saving }, '取消'),
         h(
           'button',
-          { type: 'submit', className: 'rm-btn accent small', disabled: saving || !name.trim() },
-          saving ? '保存中…' : '保存标记',
+          {
+            type: 'button',
+            className: 'rm-btn danger small',
+            disabled: deleting,
+            onClick: onConfirm,
+          },
+          deleting ? '删除中…' : '确认删除',
         ),
       ),
-      meetingTitle ? h('p', { className: 'rm-gen-note', style: { marginTop: 10, textAlign: 'center' } }, `当前纪要：${meetingTitle}`) : null,
     ),
   )
 }
@@ -2450,6 +2632,8 @@ function HomeView({
   onDownloadModels,
   onOpenSettings,
   onRefresh,
+  onRequestDelete,
+  deletingId,
   onRetry,
   now,
 }) {
@@ -2467,6 +2651,7 @@ function HomeView({
   const coreReady = models.core === true
   const diarizationReady = models.diarization === true
   const systemSupported = support.systemAudio === true
+  const recordingActive = !!activeId || (st && st.status === 'recording')
 
   const activeBaseRef = React.useRef({ ms: 0, at: Date.now() })
   React.useEffect(() => {
@@ -2829,7 +3014,7 @@ function HomeView({
                         : '逐字稿已自动保存，可以继续补充纪要、笔记或生成 AI 总结。')
                   return h(
                     'li',
-                    { key: meeting.id },
+                    { key: meeting.id, className: 'rm-meeting-item' },
                     h(
                       'button',
                       {
@@ -2877,6 +3062,25 @@ function HomeView({
                           h(Icon, { name: 'arrowRight', size: 14 }),
                         ),
                       ),
+                    ),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'rm-meeting-delete',
+                        onClick: () => onRequestDelete(meeting),
+                        disabled: recordingActive || starting || stopping || !!deletingId,
+                        title:
+                          deletingId === meeting.id
+                            ? '正在删除…'
+                            : recordingActive
+                              ? '录音进行中，请先结束并保存录音'
+                              : '删除录音纪要',
+                        'aria-label': `删除录音纪要：${meeting.title || '未命名录音纪要'}`,
+                        'aria-haspopup': 'dialog',
+                        'aria-busy': deletingId === meeting.id ? 'true' : undefined,
+                      },
+                      '删除',
                     ),
                   )
                 }),
@@ -2963,7 +3167,18 @@ function DetailView({
   }
 
   function openSpeakerForCaption(caption) {
-    if (!caption.speakerKey) return
+    if (captionIsPartial(caption)) return
+    if (!caption.speakerKey) {
+      openSpeaker({
+        key: '',
+        source: caption.source || null,
+        speaker: null,
+        name: '',
+        label: caption.speakerLabel || sourceLabel(caption.source) || '未标记讲话人',
+        assignCaptionId: caption.id,
+      })
+      return
+    }
     const found = speakerByKey.get(caption.speakerKey)
     openSpeaker(
       found || {
@@ -2976,22 +3191,29 @@ function DetailView({
     )
   }
 
-  async function saveSpeaker(name) {
+  async function saveSpeaker(name, options = {}) {
     if (!speakerDialog || speakerSaving) return
+    const dialog = speakerDialog
     setSpeakerSaving(true)
     setSpeakerError('')
     try {
-      await apiRequest(`/api/meetings/${encodeURIComponent(selectedId)}/speaker`, {
-        method: 'POST',
-        body: {
-          source: speakerDialog.source || null,
-          speaker: speakerDialog.speaker,
-          name,
-        },
-      })
+      const result = await saveSpeakerChange(selectedId, dialog, name, options)
       setSpeakerDialog(null)
       await onRefreshDetail()
-      pushNotice(name ? `讲话人已标记为“${name}”` : '已恢复自动说话人标记', 'success')
+      const base = result.assigning
+        ? name
+          ? `已为这段发言标记“${name}”`
+          : '已为这段发言指定讲话人'
+        : name
+          ? `讲话人已标记为“${name}”`
+          : '已恢复自动说话人标记'
+      if (result.learnError) {
+        pushNotice(`${base}，但声纹暂未记住：${result.learnError.message || '请稍后再试'}`, 'info')
+      } else if (options.remember === true && name) {
+        pushNotice(`${base}，已记住声纹，下次可自动识别`, 'success')
+      } else {
+        pushNotice(base, 'success')
+      }
     } catch (error) {
       setSpeakerError(error.message || '标记失败')
     } finally {
@@ -3257,7 +3479,7 @@ function DetailView({
                       h(Icon, { name: 'users', size: 12 }),
                       h('span', null, speaker.label),
                       h('span', { className: 'rm-roster-count' }, speaker.count),
-                      speaker.name ? h(Icon, { name: 'edit', size: 10 }) : null,
+                      h(Icon, { name: 'edit', size: 10, style: { opacity: 0.55 } }),
                     ),
                   ),
                 )
@@ -3354,14 +3576,20 @@ function DetailView({
                           'button',
                           {
                             type: 'button',
-                            className: 'rm-speaker-btn',
-                            disabled: !caption.speakerKey || diarizing,
+                            className: cx('rm-speaker-btn', !caption.speakerKey && 'unassigned'),
+                            disabled: diarizing || captionIsPartial(caption),
                             onClick: () => openSpeakerForCaption(caption),
-                            title: caption.speakerKey ? '点击标记讲话人姓名' : '等待识别讲话人',
+                            title: captionIsPartial(caption)
+                              ? '等这句识别完成后再标记讲话人'
+                              : caption.speakerKey
+                                ? '点击标记讲话人姓名'
+                                : '点击为这段发言指定讲话人',
                           },
                           caption.speakerKey ? h(Icon, { name: 'users', size: 11 }) : null,
                           label,
-                          caption.speakerKey ? h(Icon, { name: 'edit', size: 10, style: { opacity: 0.55 } }) : null,
+                          !captionIsPartial(caption)
+                            ? h(Icon, { name: 'edit', size: 10, style: { opacity: 0.55 } })
+                            : null,
                         ),
                         caption.source ? h('span', { className: 'rm-source-tag' }, sourceLabel(caption.source)) : null,
                         captionWasCorrected(caption)
@@ -3485,6 +3713,7 @@ function DetailView({
     speakerDialog
       ? h(SpeakerDialog, {
           speaker: speakerDialog,
+          speakers: asList(detail.speakers),
           meetingTitle: meeting.title || detail.title || '',
           onClose: () => {
             if (!speakerSaving) setSpeakerDialog(null)
@@ -3602,7 +3831,18 @@ function LiveRecordingView({
   }
 
   function openSpeakerForCaption(caption) {
-    if (!caption.speakerKey) return
+    if (captionIsPartial(caption)) return
+    if (!caption.speakerKey) {
+      openSpeaker({
+        key: '',
+        source: caption.source || null,
+        speaker: null,
+        name: '',
+        label: caption.speakerLabel || sourceLabel(caption.source) || '未标记讲话人',
+        assignCaptionId: caption.id,
+      })
+      return
+    }
     const found = speakerByKey.get(caption.speakerKey)
     openSpeaker(
       found || {
@@ -3615,22 +3855,29 @@ function LiveRecordingView({
     )
   }
 
-  async function saveSpeaker(name) {
+  async function saveSpeaker(name, options = {}) {
     if (!speakerDialog || speakerSaving) return
+    const dialog = speakerDialog
     setSpeakerSaving(true)
     setSpeakerError('')
     try {
-      await apiRequest(`/api/meetings/${encodeURIComponent(selectedId)}/speaker`, {
-        method: 'POST',
-        body: {
-          source: speakerDialog.source || null,
-          speaker: speakerDialog.speaker,
-          name,
-        },
-      })
+      const result = await saveSpeakerChange(selectedId, dialog, name, options)
       setSpeakerDialog(null)
       await onRefreshDetail()
-      pushNotice(name ? `讲话人已标记为“${name}”` : '已恢复自动说话人标记', 'success')
+      const base = result.assigning
+        ? name
+          ? `已为这段发言标记“${name}”`
+          : '已为这段发言指定讲话人'
+        : name
+          ? `讲话人已标记为“${name}”`
+          : '已恢复自动说话人标记'
+      if (result.learnError) {
+        pushNotice(`${base}，但声纹暂未记住：${result.learnError.message || '请稍后再试'}`, 'info')
+      } else if (options.remember === true && name) {
+        pushNotice(`${base}，已记住声纹，下次可自动识别`, 'success')
+      } else {
+        pushNotice(base, 'success')
+      }
     } catch (error) {
       setSpeakerError(error.message || '标记失败')
     } finally {
@@ -3868,25 +4115,26 @@ function LiveRecordingView({
                 h(
                   'div',
                   { className: 'rm-caption-speaker-row' },
-                  caption.speakerKey
-                    ? h(
-                        'button',
-                        {
-                          type: 'button',
-                          className: 'rm-caption-speaker-label rm-speaker-btn rm-live-speaker-btn',
-                          onClick: () => openSpeakerForCaption(caption),
-                          disabled: stopping || speakerSaving,
-                          title: `点击标记 ${label} 的姓名`,
-                        },
-                        h(Icon, { name: 'users', size: 11 }),
-                        label,
-                        h(Icon, { name: 'edit', size: 10 }),
-                      )
-                    : h(
-                        'span',
-                        { className: 'rm-caption-speaker-label' },
-                        label,
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: cx(
+                        'rm-caption-speaker-label rm-speaker-btn rm-live-speaker-btn',
+                        !caption.speakerKey && 'unassigned',
                       ),
+                      onClick: () => openSpeakerForCaption(caption),
+                      disabled: stopping || speakerSaving || captionIsPartial(caption),
+                      title: captionIsPartial(caption)
+                        ? '等这句识别完成后再标记讲话人'
+                        : caption.speakerKey
+                          ? `点击标记 ${label} 的姓名`
+                          : '点击为这段发言指定讲话人',
+                    },
+                    h(Icon, { name: 'users', size: 11 }),
+                    label,
+                    !captionIsPartial(caption) ? h(Icon, { name: 'edit', size: 10 }) : null,
+                  ),
                   caption.source ? h('span', { className: 'rm-source-tag' }, sourceLabel(caption.source)) : null,
                   captionWasCorrected(caption)
                     ? h(
@@ -4037,6 +4285,7 @@ function LiveRecordingView({
     speakerDialog
       ? h(SpeakerDialog, {
           speaker: speakerDialog,
+          speakers: asList(detail.speakers),
           meetingTitle: meeting.title || detail.title || '',
           onClose: () => {
             if (!speakerSaving) setSpeakerDialog(null)
@@ -4870,6 +5119,9 @@ function App() {
   const [settings, setSettings] = React.useState(null)
   const [settingsOpen, setSettingsOpen] = React.useState(false)
   const [overlayPending, setOverlayPending] = React.useState(false)
+  const [deleteRequest, setDeleteRequest] = React.useState(null)
+  const [deleteBusy, setDeleteBusy] = React.useState(false)
+  const [deleteError, setDeleteError] = React.useState('')
 
   const ctrlRef = React.useRef(captureBridge.controller)
   const levelRef = React.useRef(0)
@@ -4881,6 +5133,7 @@ function App() {
   const startingRef = React.useRef(false)
   const stoppingRef = React.useRef(false)
   const sourcePendingRef = React.useRef('')
+  const deleteBusyRef = React.useRef(false)
   const aliveRef = React.useRef(true)
   const noticeTimerRef = React.useRef(null)
 
@@ -5364,6 +5617,50 @@ function App() {
     }
   }
 
+  const requestDeleteMeeting = React.useCallback(
+    meeting => {
+      if (!meeting || !meeting.id || deleteBusyRef.current) return
+      const current = overviewRef.current || {}
+      const state = current.state || {}
+      if (current.activeId || state.status === 'recording' || startingRef.current || stoppingRef.current) {
+        pushNotice('录音进行中，请先结束并保存录音，再删除纪要', 'info')
+        return
+      }
+      setDeleteError('')
+      setDeleteRequest({ id: meeting.id, title: meeting.title || '未命名录音纪要' })
+    },
+    [pushNotice],
+  )
+
+  const cancelDeleteMeeting = React.useCallback(() => {
+    if (deleteBusyRef.current) return
+    setDeleteRequest(null)
+    setDeleteError('')
+  }, [])
+
+  const confirmDeleteMeeting = React.useCallback(async () => {
+    if (!deleteRequest || deleteBusyRef.current) return
+    const target = deleteRequest
+    deleteBusyRef.current = true
+    setDeleteBusy(true)
+    setDeleteError('')
+    try {
+      const result = await apiRequest('/api/meetings/delete', { method: 'POST', body: { ids: [target.id] } })
+      const deleted = Array.isArray(result && result.deleted) ? result.deleted : []
+      if (!deleted.includes(target.id)) throw new Error('删除失败，请刷新列表后重试')
+      if (selectedRef.current === target.id) backToList()
+      setDeleteRequest(null)
+      await refreshOverview()
+      pushNotice('录音纪要已删除', 'success')
+    } catch (error) {
+      setDeleteError(error.message || '删除失败，请稍后重试')
+      await refreshOverview()
+    } finally {
+      deleteBusyRef.current = false
+      setDeleteBusy(false)
+    }
+  }, [deleteRequest, backToList, refreshOverview, pushNotice])
+
   const captureConnected = !!(
     ctrlRef.current &&
     ctrlRef.current.state.active &&
@@ -5506,6 +5803,8 @@ function App() {
       onOpenSettings: () => setSettingsOpen(true),
       onRefresh: handleRefreshInterface,
       onDownloadModels: handleDownloadModels,
+      onRequestDelete: requestDeleteMeeting,
+      deletingId: deleteBusy && deleteRequest ? deleteRequest.id : '',
       onRetry: () => refreshOverview(),
       now,
     })
@@ -5515,6 +5814,15 @@ function App() {
     'div',
     { className: 'rm-root' },
     content,
+    deleteRequest
+      ? h(DeleteMeetingDialog, {
+          meeting: deleteRequest,
+          deleting: deleteBusy,
+          error: deleteError,
+          onCancel: cancelDeleteMeeting,
+          onConfirm: confirmDeleteMeeting,
+        })
+      : null,
     notice
       ? h(
           'div',

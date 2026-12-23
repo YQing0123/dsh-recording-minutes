@@ -91,6 +91,18 @@ export function createLiveSpeakers(runtime) {
     }
   }
 
+  function applyVoiceprintName(dir, source, number, match) {
+    if (!match || !match.name) return false
+    const names = runtime.diarization?.loadNames?.(dir) || {}
+    const key = speakerKey(source || null, number)
+    if (names[key]) return false
+    names[key] = match.name
+    runtime.diarization.saveNames(dir, names)
+    runtime.diarization.applyNames(dir, runtime.state.captions)
+    runtime.broadcast({ type: 'speakers', names, dir })
+    return true
+  }
+
   function writeCaption(dir, caption) {
     try {
       appendFileSync(join(dir, MEETING_FILES.transcript), JSON.stringify(caption) + '\n')
@@ -172,8 +184,12 @@ export function createLiveSpeakers(runtime) {
     const source = normalizeSource(caption.source)
     const expected = expectedFor(source)
     if (expected === 1) {
-      offerSingle(caption, source, state.dir, epoch)
-      return
+      const hasSavedVoice =
+        runtime.settings.voiceprintMatching === true && runtime.voiceprints?.hasProfiles?.() === true
+      if (!hasSavedVoice) {
+        offerSingle(caption, source, state.dir, epoch)
+        return
+      }
     }
     if (!canEmbed() || state.liveSpeakersActive !== true) return
     if (!samples || samples.length < MIN_SAMPLES) return
@@ -226,7 +242,7 @@ export function createLiveSpeakers(runtime) {
         let chosen = null
         let score = 1
         if (!best) {
-          if (seconds < MIN_NEW_CLUSTER_SECONDS) continue
+          if (seconds < MIN_NEW_CLUSTER_SECONDS && expected !== 1) continue
           chosen = { number: 1, centroid: probe, weight: 0 }
           list.push(chosen)
         } else if (bestScore >= ATTACH_THRESHOLD || bestScore >= NEW_CLUSTER_BELOW || list.length >= cap) {
@@ -246,8 +262,29 @@ export function createLiveSpeakers(runtime) {
         for (let i = 0; i < 256; i++) next[i] = (chosen.centroid[i] * weight + probe[i] * seconds) / total
         chosen.centroid = unitVector(next)
         chosen.weight = total
+        let voiceMatch = null
+        try {
+          const existingNames = runtime.diarization?.loadNames?.(job.dir) || {}
+          const key = speakerKey(job.source || null, chosen.number)
+          if (!existingNames[key] && runtime.voiceprints?.matchLiveVector) {
+            voiceMatch = runtime.voiceprints.matchLiveVector(probe, job.source)
+            applyVoiceprintName(job.dir, job.source, chosen.number, voiceMatch)
+          }
+        } catch (error) {
+          console.error('[live-speakers] voiceprint lookup failed:', error.message)
+        }
         job.caption._liveSpeakerDir = job.dir
         label(job.caption, job.source, chosen.number, Number(Math.max(0, Math.min(1, score)).toFixed(3)))
+        if (voiceMatch && job.caption.speakerName === voiceMatch.name) {
+          job.caption.voiceMatch = voiceMatch
+          runtime.broadcast({
+            type: 'voiceprints',
+            kind: 'match',
+            dir: job.dir,
+            captionId: job.caption.id,
+            match: voiceMatch,
+          })
+        }
       }
     } finally {
       running = false

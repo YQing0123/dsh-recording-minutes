@@ -541,7 +541,11 @@ export function createCapture(runtime) {
           try {
             const samples = readWavRange(audioPath, t0, t1)
             runtime.liveSpeakers?.offer(caption, samples)
-            if (state.status === 'recording') runtime.voiceprints?.offerLive(caption, samples)
+            // The online clustering pass already has this caption's embedding;
+            // only fall back to the standalone live matcher when it is disabled.
+            if (state.status === 'recording' && state.liveSpeakersActive !== true) {
+              runtime.voiceprints?.offerLive(caption, samples)
+            }
           } catch (error) {
             console.warn('[engine] speaker clip read failed:', error.message)
           }
