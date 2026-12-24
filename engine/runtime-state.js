@@ -18,6 +18,12 @@ export function createRecordingState() {
     paused: false,
     pausedAt: null,
     pausedTotalMs: 0,
+    // The desktop control window lives outside the page after it is spawned.
+    // The renderer tells us when it should be visible (away from the live page,
+    // or when DSH is not the frontmost app); /focus is its "back to recording"
+    // signal, consumed by the always-mounted page overlay.
+    controlVisible: false,
+    focusRequest: 0,
   }
 }
 

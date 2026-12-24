@@ -58,6 +58,7 @@ import { createImportAudio } from './import-audio.js'
  * @param {string} [options.cacheRoot] where the downloaded ONNX Runtime lives; defaults to dataRoot
  * @param {string} options.token
  * @param {string} options.overlayPath
+ * @param {string} options.recordingControlPath
  * @param {string} options.systemAudioPath
  * @param {string} options.language
  * @param {number} options.segmentSeconds
@@ -84,6 +85,7 @@ export function createRuntime(options) {
     language: options.language,
     segmentSeconds: options.segmentSeconds,
     overlayPath: options.overlayPath,
+    recordingControlPath: options.recordingControlPath,
     systemAudioPath: options.systemAudioPath,
     ortReady: options.ortReady === true,
     ortWanted: options.ortWanted === true,
@@ -96,6 +98,7 @@ export function createRuntime(options) {
     // Recording handles, replaced as a meeting starts and stops.
     wavWriter: null,
     overlayProcess: null,
+    recordingControlProcess: null,
     systemAudioProcess: null,
     segmenter: null,
     recognizer: null,

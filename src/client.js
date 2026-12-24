@@ -47,6 +47,7 @@ function captionIsPartial(caption) {
  */
 function captionEffectiveText(caption) {
   if (!caption) return ''
+  if (caption.manualEdited === true) return String(caption.text || '')
   const ai = caption.ai && typeof caption.ai.text === 'string' ? caption.ai.text.trim() : ''
   if (ai) return ai
   const refined = typeof caption.refined === 'string' ? caption.refined.trim() : ''
@@ -107,6 +108,178 @@ function TypewriterCaption({ caption }) {
     text.slice(0, shown),
     h('span', { key: 'typing-caret', className: 'rm-typing-caret', 'aria-hidden': 'true' }),
   ]
+}
+
+/**
+ * A final caption can be corrected in place. Double-click turns the text into a
+ * small textarea; ✓ (or leaving the editor) saves, while ✕/Escape discards the
+ * draft. Recognition frames are disabled until the segment is final.
+ */
+function EditableCaptionText({ caption, disabled = false, disabledReason = '', onSave }) {
+  const original = captionEffectiveText(caption)
+  const partial = captionIsPartial(caption)
+  const canEdit = !disabled && !partial && typeof onSave === 'function'
+  const [editing, setEditing] = React.useState(false)
+  const [draft, setDraft] = React.useState('')
+  const [saving, setSaving] = React.useState(false)
+  const [error, setError] = React.useState('')
+  const areaRef = React.useRef(null)
+
+  React.useEffect(() => {
+    if (!editing) return undefined
+    const area = areaRef.current
+    if (!area) return undefined
+    const timer = requestAnimationFrame(() => {
+      area.focus()
+      const end = area.value.length
+      try {
+        area.setSelectionRange(end, end)
+      } catch {}
+    })
+    return () => cancelAnimationFrame(timer)
+  }, [editing])
+
+  React.useEffect(() => {
+    if (!editing) return
+    const area = areaRef.current
+    if (!area) return
+    area.style.height = 'auto'
+    area.style.height = `${Math.max(26, Math.min(220, area.scrollHeight))}px`
+  }, [editing, draft])
+
+  if (!editing) {
+    return h(
+      'p',
+      {
+        className: cx('rm-caption-text', canEdit && 'rm-caption-editable'),
+        onDoubleClick: event => {
+          if (!canEdit) return
+          event.preventDefault()
+          if (window.getSelection) {
+            try {
+              window.getSelection().removeAllRanges()
+            } catch {}
+          }
+          setDraft(original)
+          setError('')
+          setEditing(true)
+        },
+        title: partial
+          ? '这句话还在识别中，结束后可双击编辑文字'
+          : disabled
+            ? disabledReason || '当前暂时不能编辑文字'
+            : canEdit
+              ? '双击编辑这段文字'
+              : undefined,
+      },
+      h(TypewriterCaption, { caption }),
+    )
+  }
+
+  async function commit() {
+    if (saving) return
+    const text = draft.replace(/\r\n?/g, '\n').trim()
+    if (!text) {
+      setError('逐字稿内容不能为空')
+      return
+    }
+    if (text === original.trim()) {
+      setEditing(false)
+      setError('')
+      return
+    }
+    setSaving(true)
+    setError('')
+    try {
+      await onSave(caption.id, text)
+      setEditing(false)
+    } catch (failure) {
+      setError(failure && failure.message ? failure.message : '保存失败，请重试')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  function cancel() {
+    if (saving) return
+    setEditing(false)
+    setError('')
+    setDraft('')
+  }
+
+  return h(
+    'div',
+    {
+      className: 'rm-caption-editor',
+      onBlur: event => {
+        if (saving) return
+        if (event.currentTarget.contains(event.relatedTarget)) return
+        void commit()
+      },
+    },
+    h('textarea', {
+      ref: areaRef,
+      className: 'rm-caption-editor-input',
+      value: draft,
+      rows: 1,
+      maxLength: 20000,
+      readOnly: saving,
+      'aria-label': '编辑逐字稿文字',
+      onChange: event => {
+        setError('')
+        setDraft(event.target.value)
+      },
+      onKeyDown: event => {
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          cancel()
+        } else if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+          event.preventDefault()
+          void commit()
+        }
+      },
+    }),
+    h(
+      'div',
+      { className: 'rm-caption-editor-foot' },
+      h(
+        'span',
+        { className: cx('rm-caption-editor-note', error && 'error'), role: error ? 'alert' : undefined },
+        error || (saving ? '正在保存…' : 'Esc 取消 · 点击空白处保存'),
+      ),
+      h(
+        'span',
+        { className: 'rm-caption-editor-actions' },
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'rm-caption-editor-btn cancel',
+            title: '取消编辑',
+            'aria-label': '取消编辑',
+            disabled: saving,
+            onMouseDown: event => event.preventDefault(),
+            onClick: cancel,
+          },
+          h(Icon, { name: 'close', size: 14, strokeWidth: 2 }),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'rm-caption-editor-btn save',
+            title: '保存修改',
+            'aria-label': '保存修改',
+            disabled: saving,
+            'aria-busy': saving ? 'true' : undefined,
+            onMouseDown: event => event.preventDefault(),
+            onClick: () => void commit(),
+          },
+          h(Icon, { name: 'check', size: 14, strokeWidth: 2.2 }),
+        ),
+      ),
+    ),
+  )
 }
 
 function sleep(ms) {
@@ -3385,6 +3558,16 @@ function DetailView({
     }).then(() => onRefreshDetail())
   }
 
+  async function saveCaptionText(captionId, text) {
+    const result = await apiRequest(`/api/meetings/${encodeURIComponent(selectedId)}/caption`, {
+      method: 'POST',
+      body: { captionId, text },
+    })
+    await onRefreshDetail()
+    pushNotice('逐字稿已更新', 'success')
+    return result
+  }
+
   const tabs = [
     { id: 'summary', label: 'AI 总结', icon: 'sparkles' },
     { id: 'minutes', label: '录音纪要', icon: 'file' },
@@ -3481,6 +3664,13 @@ function DetailView({
           h(
             'div',
             { className: 'rm-detail-actions' },
+            !live && captions.length > 0
+              ? h(TranscriptExportMenu, {
+                  id: selectedId,
+                  title: meeting.title || detail.title || '录音纪要',
+                  pushNotice,
+                })
+              : null,
             h(
               'button',
               {
@@ -3812,7 +4002,12 @@ function DetailView({
                             )
                           : null,
                       ),
-                      h('p', { className: 'rm-caption-text' }, h(TypewriterCaption, { caption })),
+                      h(EditableCaptionText, {
+                        caption,
+                        disabled: diarizing,
+                        disabledReason: diarizing ? '正在区分讲话人，完成后再编辑文字' : '',
+                        onSave: saveCaptionText,
+                      }),
                     ),
                   )
                 }),
@@ -3851,7 +4046,7 @@ function DetailView({
             { className: 'rm-pane-status' },
             h(Icon, { name: live ? 'shield' : 'check', size: 13 }),
             h('span', { className: 'grow' }, live ? '逐字稿会自动保存在本地' : '逐字稿已保存在本机'),
-            h('span', null, `${captions.length} 段`),
+            h('span', null, `${captions.length} 段 · 双击文字可编辑`),
           ),
         ),
         h(
@@ -3930,6 +4125,117 @@ function DetailView({
           saving: speakerSaving,
           error: speakerError,
         })
+      : null,
+  )
+}
+
+function TranscriptExportMenu({ id, title, pushNotice }) {
+  const [open, setOpen] = React.useState(false)
+  const [busy, setBusy] = React.useState('')
+  const wrapRef = React.useRef(null)
+
+  React.useEffect(() => {
+    if (!open) return undefined
+    function closeOutside(event) {
+      if (wrapRef.current && !wrapRef.current.contains(event.target)) setOpen(false)
+    }
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', closeOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('mousedown', closeOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [open])
+
+  async function download(format) {
+    if (busy) return
+    setOpen(false)
+    setBusy(format)
+    try {
+      const response = await fetch(`${API}/api/meetings/${encodeURIComponent(id)}/export?format=${format}`, {
+        credentials: 'same-origin',
+      })
+      if (!response.ok) {
+        let message = `导出失败（${response.status}）`
+        try {
+          const data = await response.json()
+          if (data && typeof data.error === 'string' && data.error) message = data.error
+        } catch {}
+        throw new Error(message)
+      }
+      const blob = await response.blob()
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      const ext = format === 'docx' ? 'docx' : 'md'
+      const base =
+        String(title || '录音纪要')
+          .replace(/[\\/:*?"<>|\r\n]+/g, '_')
+          .trim()
+          .slice(0, 80) || '录音纪要'
+      link.href = url
+      link.download = `${base}-逐字稿.${ext}`
+      link.style.display = 'none'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 30000)
+      pushNotice(format === 'docx' ? '逐字稿已导出为 Word 文档' : '逐字稿已导出为 Markdown 文件', 'success')
+    } catch (error) {
+      pushNotice(error && error.message ? error.message : '逐字稿导出失败，请重试', 'error')
+    } finally {
+      setBusy('')
+    }
+  }
+
+  return h(
+    'div',
+    { className: 'rm-export-wrap', ref: wrapRef },
+    h(
+      'button',
+      {
+        type: 'button',
+        className: 'rm-btn ghost small rm-export-toggle',
+        'aria-haspopup': 'menu',
+        'aria-expanded': open,
+        'aria-label': '导出逐字稿',
+        disabled: Boolean(busy),
+        title: '导出包含说话人、时长和文本的逐字稿',
+        onClick: () => setOpen(value => !value),
+      },
+      h(Icon, { name: 'download', size: 14 }),
+      busy ? '正在导出…' : '导出逐字稿',
+      h(Icon, { name: 'chevronDown', size: 12, style: { opacity: 0.55 } }),
+    ),
+    open
+      ? h(
+          'div',
+          { className: 'rm-export-pop', role: 'menu', 'aria-label': '选择逐字稿导出格式' },
+          h(
+            'button',
+            {
+              type: 'button',
+              role: 'menuitem',
+              className: 'rm-export-option',
+              onClick: () => download('docx'),
+            },
+            h('strong', null, 'Word 文档'),
+            h('small', null, 'DOCX · 保留说话人、时长和文本排版'),
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              role: 'menuitem',
+              className: 'rm-export-option',
+              onClick: () => download('markdown'),
+            },
+            h('strong', null, 'Markdown 文件'),
+            h('small', null, 'MD · 方便继续编辑或归档'),
+          ),
+        )
       : null,
   )
 }
@@ -4091,6 +4397,16 @@ function LiveRecordingView({
     } finally {
       setSpeakerSaving(false)
     }
+  }
+
+  async function saveCaptionText(captionId, text) {
+    const result = await apiRequest(`/api/meetings/${encodeURIComponent(selectedId)}/caption`, {
+      method: 'POST',
+      body: { captionId, text },
+    })
+    await onRefreshDetail()
+    pushNotice('逐字稿已更新', 'success')
+    return result
   }
 
   function saveNotes(content) {
@@ -4356,7 +4672,12 @@ function LiveRecordingView({
                       )
                     : null,
                 ),
-                h('p', { className: 'rm-caption-text' }, h(TypewriterCaption, { caption })),
+                h(EditableCaptionText, {
+                      caption,
+                      disabled: stopping,
+                      disabledReason: stopping ? '正在结束并保存录音，请稍候' : '',
+                      onSave: saveCaptionText,
+                    }),
               ),
             )
           }),
@@ -4366,7 +4687,7 @@ function LiveRecordingView({
       { className: 'rm-pane-status' },
       h(Icon, { name: 'shield', size: 13 }),
       h('span', { className: 'grow' }, '逐字稿会自动保存在本地'),
-      h('span', null, `${captions.length} 段`),
+      h('span', null, `${captions.length} 段 · 双击文字可编辑`),
     ),
   )
 
@@ -4514,7 +4835,7 @@ const SETTINGS_SECTIONS = [
   { id: 'correct', index: '03', label: 'AI 纠错', hint: '实时字幕的上下文校订', icon: 'sparkles' },
   { id: 'minutes', index: '04', label: 'AI 纪要', hint: '图文总结的模型与提示词', icon: 'file' },
   { id: 'speakers', index: '05', label: '说话人', hint: '人数、声纹与命名', icon: 'users' },
-  { id: 'overlay', index: '06', label: '字幕浮窗', hint: '显示、大小与位置', icon: 'note' },
+  { id: 'overlay', index: '06', label: '浮窗', hint: '录音控制与字幕显示', icon: 'note' },
 ]
 
 function SettingsToggle({ id, checked, onChange, label, hint, disabled }) {
@@ -5539,9 +5860,22 @@ function SettingsView({
       React.Fragment,
       null,
       h('div', { className: 'rm-settings-title-block' },
+        h('div', { className: 'rm-kicker' }, '录音悬浮控制条'),
+        h('h2', null, '录音悬浮控制条'),
+        h('p', null, '录音时离开当前录音页，或在用其他应用，屏幕上会出现一条置顶的紧凑控制条。按住空白处可以拖动它，甚至拖到 DSH 窗口外；点击它就能回到当前录音。'),
+      ),
+      h(SettingsToggle, {
+        id: 'rm-settings-floating-control',
+        checked: draft.floatingControlEnabled !== false,
+        onChange: value => update('floatingControlEnabled', value),
+        label: '离开录音页时显示悬浮控制条',
+        hint: '默认开启。macOS 上会显示为置顶桌面小窗，可按住拖动；只提供暂停、继续和结束并保存。回到录音页后自动收起，关闭后不再显示。',
+      }),
+      h('div', { className: 'rm-settings-divider' }),
+      h('div', { className: 'rm-settings-title-block' },
         h('div', { className: 'rm-kicker' }, '桌面字幕浮窗'),
-        h('h2', null, '字幕浮窗'),
-        h('p', null, '浮窗会在录音时把最新转写显示在桌面上。如果只想在 DSH 页面内查看，可以把它关闭。'),
+        h('h2', null, '桌面字幕浮窗'),
+        h('p', null, '另外，可以把最新转写作为桌面字幕条放在屏幕上方。如果只想在 DSH 页面内查看，把它关闭即可。'),
       ),
       h(SettingsToggle, {
         id: 'rm-settings-overlay-enabled',
@@ -5755,7 +6089,302 @@ function SettingsView({
 
 /* ---------- Workspace shell: polling, capture lifecycle, notices ---------- */
 
-const captureBridge = { controller: null, handlers: null }
+const captureBridge = { controller: null, handlers: null, returnToId: null }
+const clientServices = { layout: null }
+
+const FLOAT_BARS = Array.from({ length: 36 }, (_, index) => 22 + ((index * 37 + (index % 5) * 13) % 66))
+
+/**
+ * Lives in DSH's frame-wide overlay slot. It polls the same overview/settings
+ * as the recording page, so it remains independent when the main page unmounts.
+ * Clicking the card returns to the meeting; its only actions are pause,
+ * continue and save-and-finish.
+ */
+function FloatingRecordingControl() {
+  const readPanelId = () => {
+    try {
+      const info = clientServices.layout && clientServices.layout.panelInfo
+      return info && typeof info.getSnapshot === 'function' ? info.getSnapshot()?.activePanelId ?? null : null
+    } catch {
+      return null
+    }
+  }
+  const [panelId, setPanelId] = React.useState(readPanelId)
+  const [overview, setOverview] = React.useState(null)
+  const [settings, setSettings] = React.useState(null)
+  const [pending, setPending] = React.useState('')
+  const [error, setError] = React.useState('')
+  const [appFocused, setAppFocused] = React.useState(() => {
+    try {
+      return typeof document === 'undefined' ? true : document.hasFocus()
+    } catch {
+      return true
+    }
+  })
+
+  React.useEffect(() => {
+    const onFocus = () => setAppFocused(true)
+    const onBlur = () => setAppFocused(false)
+    const onVisibility = () => setAppFocused(document.visibilityState === 'hidden' ? false : document.hasFocus())
+    window.addEventListener('focus', onFocus)
+    window.addEventListener('blur', onBlur)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      window.removeEventListener('focus', onFocus)
+      window.removeEventListener('blur', onBlur)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [])
+
+  React.useEffect(() => {
+    const sync = () => setPanelId(readPanelId())
+    sync()
+    const timer = setInterval(sync, 320)
+    return () => clearInterval(timer)
+  }, [])
+
+  const refreshOverview = React.useCallback(async () => {
+    try {
+      const next = await apiRequest('/api/overview')
+      if (next) setOverview(next)
+    } catch {}
+  }, [])
+
+  React.useEffect(() => {
+    let alive = true
+    let inFlight = false
+    async function tick() {
+      if (inFlight) return
+      inFlight = true
+      try {
+        const [nextOverview, nextSettings] = await Promise.all([
+          apiRequest('/api/overview'),
+          apiRequest('/api/settings'),
+        ])
+        if (!alive) return
+        if (nextOverview) setOverview(nextOverview)
+        if (nextSettings && nextSettings.settings) setSettings(nextSettings.settings)
+      } catch {
+        /* DSH may briefly replace the API while reloading the plugin. */
+      } finally {
+        inFlight = false
+      }
+    }
+    void tick()
+    const timer = setInterval(tick, 1200)
+    return () => {
+      alive = false
+      clearInterval(timer)
+    }
+  }, [])
+
+  const state = (overview && overview.state) || {}
+  const activeId = overview && overview.activeId
+  const recording = !!(activeId && state.status === 'recording')
+  const nativeControl = !!(state.support && state.support.recordingControl === true)
+  const eligible = recording && settings !== null && settings.floatingControlEnabled !== false
+  // The native window covers BOTH reasons to float: another DSH panel, and DSH
+  // itself losing focus to another app. The DOM fallback can only cover the
+  // first one because it is still painted inside the DSH page.
+  const shouldFloat = eligible && (panelId !== 'recording-minutes' || !appFocused)
+  const visible = shouldFloat && !nativeControl
+  const paused = state.paused === true
+  const focusSeq = Number(state.focusRequest) || 0
+  const focusSeqSeen = React.useRef(null)
+
+  React.useEffect(() => {
+    if (!nativeControl) {
+      focusSeqSeen.current = focusSeq
+      return
+    }
+    const previous = focusSeqSeen.current
+    focusSeqSeen.current = focusSeq
+    if (previous !== null && focusSeq > previous && activeId) returnToRecording()
+  }, [nativeControl, focusSeq, activeId])
+
+  React.useEffect(() => {
+    if (!nativeControl) return
+    let stopped = false
+    let retry = null
+    const send = async () => {
+      try {
+        await apiRequest('/api/control-visibility', { method: 'POST', body: { visible: shouldFloat } })
+      } catch {
+        if (!stopped) retry = window.setTimeout(send, 1500)
+      }
+    }
+    void send()
+    return () => {
+      stopped = true
+      if (retry) window.clearTimeout(retry)
+    }
+  }, [nativeControl, shouldFloat])
+
+  if (!visible) return null
+
+  const captions = asList(state.captions)
+  let latest = null
+  for (let index = captions.length - 1; index >= 0; index -= 1) {
+    if (String(captionEffectiveText(captions[index]) || '').trim()) {
+      latest = captions[index]
+      break
+    }
+  }
+  const latestText = latest ? captionEffectiveText(latest).replace(/\s+/g, ' ').trim() : ''
+  const activeMs = Number(state.activeMs) || 0
+  const meeting = asList(overview && overview.meetings).find(item => item && item.id === activeId)
+  const title = meeting && meeting.title ? meeting.title : '正在进行的录音'
+
+  function returnToRecording() {
+    // The main slot is unmounted while another panel is active, so its React
+    // state is gone. Remember which live meeting to reopen before returning.
+    captureBridge.returnToId = activeId || null
+    try {
+      if (clientServices.layout && typeof clientServices.layout.selectPanel === 'function') {
+        clientServices.layout.selectPanel('recording-minutes')
+      }
+    } catch {}
+    setPanelId('recording-minutes')
+  }
+
+  async function togglePause() {
+    if (pending) return
+    const shouldResume = paused
+    setPending(shouldResume ? 'resume' : 'pause')
+    setError('')
+    try {
+      const result = await apiRequest(shouldResume ? '/api/resume' : '/api/pause', { method: 'POST' })
+      const controller = captureBridge.controller
+      if (controller) {
+        if (shouldResume) controller.resume()
+        else controller.pause()
+      }
+      if (result && result.state) {
+        setOverview(previous => (previous ? { ...previous, state: result.state } : previous))
+      }
+      await refreshOverview()
+    } catch (failure) {
+      setError((failure && failure.message) || '操作失败，请稍后重试')
+      await refreshOverview()
+    } finally {
+      setPending('')
+    }
+  }
+
+  async function finishRecording() {
+    if (pending) return
+    setPending('stop')
+    setError('')
+    try {
+      const controller = captureBridge.controller
+      if (controller) await controller.stop()
+      else await apiRequest('/api/stop', { method: 'POST' })
+      setOverview(previous =>
+        previous ? { ...previous, activeId: null, state: { ...previous.state, status: 'idle', paused: false } } : previous,
+      )
+      await refreshOverview()
+    } catch (failure) {
+      setError((failure && failure.message) || '结束录音失败，请稍后重试')
+      await refreshOverview()
+    } finally {
+      setPending('')
+    }
+  }
+
+  return h(
+    'aside',
+    {
+      className: cx('rm-float-control', paused && 'is-paused'),
+      role: 'region',
+      'aria-label': '录音悬浮控制条',
+      title: '点击卡片空白处回到当前录音',
+      onClick: event => {
+        if (event.target && event.target.closest && event.target.closest('button, input, textarea, select, a')) return
+        returnToRecording()
+      },
+    },
+    h(
+      'div',
+      { className: 'rm-float-head' },
+      h(
+        'div',
+        { className: 'rm-float-heading' },
+        h('span', { className: 'rm-float-dot', 'aria-hidden': 'true' }),
+        h(
+          'span',
+          { className: 'rm-float-status' },
+          h('strong', null, paused ? '录音已暂停' : '正在录音'),
+          h('span', { className: 'rm-float-title' }, title),
+        ),
+      ),
+      h(
+        'button',
+        {
+          type: 'button',
+          className: 'rm-float-return',
+          title: '回到当前录音会议',
+          'aria-label': '回到当前录音会议',
+          onClick: returnToRecording,
+        },
+        '回到录音',
+        h(Icon, { name: 'arrowRight', size: 14 }),
+      ),
+    ),
+    h(
+      'p',
+      { className: 'rm-float-text' },
+      latestText || (paused ? '已暂停，点击继续恢复采集与转写。' : '正在聆听，等待第一句转写…'),
+    ),
+    h(
+      'div',
+      { className: 'rm-float-wave', 'aria-hidden': 'true' },
+      FLOAT_BARS.map((height, index) =>
+        h('span', {
+          key: index,
+          style: {
+            height: `${height}%`,
+            animationDelay: `${-((index % 9) * 0.11)}s`,
+            animationDuration: `${0.9 + (index % 5) * 0.15}s`,
+          },
+        }),
+      ),
+    ),
+    h(
+      'div',
+      { className: 'rm-float-foot' },
+      h('span', { className: 'rm-float-time' }, h(Icon, { name: 'clock', size: 14 }), formatClock(activeMs)),
+      h(
+        'div',
+        { className: 'rm-float-actions' },
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'rm-float-action primary',
+            disabled: !!pending,
+            'aria-busy': pending === 'pause' || pending === 'resume' ? 'true' : undefined,
+            onClick: togglePause,
+          },
+          h(Icon, { name: paused ? 'play' : 'pause', size: 15 }),
+          h('span', null, paused ? '继续' : '暂停'),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'rm-float-action stop',
+            disabled: !!pending,
+            'aria-busy': pending === 'stop' ? 'true' : undefined,
+            onClick: finishRecording,
+          },
+          h(Icon, { name: 'stop', size: 13 }),
+          h('span', null, pending === 'stop' ? '正在保存…' : '结束并保存'),
+        ),
+      ),
+    ),
+    error ? h('div', { className: 'rm-float-error', role: 'alert' }, error) : null,
+  )
+}
 
 function App() {
   ensureStyles()
@@ -5911,6 +6540,22 @@ function App() {
     setDetailError('')
     setDetailLoading(true)
   }, [])
+
+  React.useEffect(() => {
+    const requestedId = captureBridge.returnToId
+    if (!requestedId || !overview) return
+    const recording = !!(overview.activeId === requestedId && overview.state && overview.state.status === 'recording')
+    if (!recording) {
+      captureBridge.returnToId = null
+      return
+    }
+    if (selectedId === requestedId) {
+      captureBridge.returnToId = null
+      return
+    }
+    captureBridge.returnToId = null
+    openMeeting(requestedId)
+  }, [overview, selectedId, openMeeting])
 
   async function handleImportAudio(file) {
     if (!file) return
@@ -6619,9 +7264,10 @@ function SidebarEntryIcon() {
 }
 
 return {
-  inject: ['slots', 'locale'],
+  inject: ['slots', 'locale', 'layout'],
   apply(ctx) {
     ensureStyles()
+    clientServices.layout = ctx.layout || null
     ctx.effect(() => ctx.locale.register(NS, DICT), 'recording-minutes: dictionary')
     ctx.effect(
       () =>
@@ -6654,6 +7300,21 @@ return {
           ),
         ),
       'recording-minutes: page',
+    )
+    ctx.effect(
+      () =>
+        ctx.slots.inject('shell.overlay', () =>
+          ctx.slots.register(
+            {
+              name: 'shell.overlay',
+              id: 'recording-minutes.control',
+              order: 40,
+              locale: NS,
+            },
+            FloatingRecordingControl,
+          ),
+        ),
+      'recording-minutes: floating control',
     )
   },
 }

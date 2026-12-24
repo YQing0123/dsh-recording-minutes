@@ -1,6 +1,6 @@
 /**
- * The two sidecar processes: the caption overlay and the remote-meeting system
- * audio bridge.
+ * The sidecar processes: the caption overlay, the desktop recording control and
+ * the remote-meeting system audio bridge.
  *
  * Both are optional binaries; a missing path simply leaves the corresponding
  * handle null, and a stale child's exit must never clear a newer reference.
@@ -16,7 +16,7 @@ const darwinPidFile = port => join(tmpdir(), `dsh-meeting-system-audio-${port}.p
 
 /** A helper executable as `ps` prints it: the bundle path or its inner binary. */
 const SIDECAR_NAME =
-  /(?:^|\/)(?:MeetingOverlay|SystemAudio)(?:\.app\/Contents\/MacOS\/(?:MeetingOverlay|SystemAudio))?(?=\s|$)/
+  /(?:^|\/)(?:MeetingOverlay|SystemAudio|RecordingControl)(?:\.app\/Contents\/MacOS\/(?:MeetingOverlay|SystemAudio|RecordingControl))?(?=\s|$)/
 const ownsPortPattern = port => new RegExp(`--(?:port|engine-port) ${port}(?![0-9])`)
 
 /**
@@ -89,7 +89,7 @@ export function killStaleSidecars(port) {
   if (process.platform !== 'win32') return
   const ownsPort = `$_.CommandLine -match '--(?:port|engine-port) ${port}(?![0-9])'`
   const script =
-    "Get-CimInstance Win32_Process -Filter \"Name='MeetingOverlay.exe' or Name='SystemAudio.exe'\" | " +
+    "Get-CimInstance Win32_Process -Filter \"Name='MeetingOverlay.exe' or Name='SystemAudio.exe' or Name='RecordingControl.exe'\" | " +
     `Where-Object { ${ownsPort} } | ` +
     'ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }'
   try {
@@ -174,6 +174,43 @@ export function createSidecars(runtime, { spawnProcess = spawn } = {}) {
     } else if (!visible && runtime.overlayProcess) {
       const child = runtime.overlayProcess
       runtime.overlayProcess = null
+      child.kill()
+    }
+  }
+
+  /**
+   * Start or stop the desktop recording control window.
+   *
+   * This is the native, always-on-top sibling of the in-page floating control.
+   * The page still decides *when* it should be visible (away from the live
+   * recording page, or while DSH is not frontmost) and keeps that flag in the
+   * engine state. The window itself can be dragged beyond the DSH window and
+   * stays above normal windows until the meeting ends or the setting is off.
+   * A missing binary leaves the existing DOM overlay in charge.
+   *
+   * @param {boolean} running true for a recording, false otherwise
+   */
+  service.ensureRecordingControl = running => {
+    const { settings } = runtime
+    if (!runtime.recordingControlPath || !existsSync(runtime.recordingControlPath)) return
+    const wanted = running === true && settings.floatingControlEnabled !== false
+    if (wanted && !runtime.recordingControlProcess) {
+      const child = spawnProcess(
+        runtime.recordingControlPath,
+        ['--port', String(runtime.port), '--token', runtime.token],
+        { stdio: 'ignore', detached: false },
+      )
+      runtime.recordingControlProcess = child
+      child.on('exit', () => {
+        if (runtime.recordingControlProcess === child) runtime.recordingControlProcess = null
+      })
+      child.on('error', error => {
+        console.warn('[engine] recording control failed:', error.message)
+        if (runtime.recordingControlProcess === child) runtime.recordingControlProcess = null
+      })
+    } else if (!wanted && runtime.recordingControlProcess) {
+      const child = runtime.recordingControlProcess
+      runtime.recordingControlProcess = null
       child.kill()
     }
   }

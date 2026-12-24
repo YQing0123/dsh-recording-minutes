@@ -461,6 +461,8 @@ export function createCapture(runtime) {
     state.paused = false
     state.pausedAt = null
     state.pausedTotalMs = 0
+    state.controlVisible = false
+    state.focusRequest = 0
     state.dir = dir
     state.startedAt = Date.now()
     state.captions = []
@@ -524,6 +526,7 @@ export function createCapture(runtime) {
     runtime.sidecars.ensureSystemAudio(settings.remoteMeeting === true)
     runtime.broadcast({ type: 'status', status: 'recording', dir })
     runtime.sidecars.ensureOverlay(true)
+    runtime.sidecars.ensureRecordingControl(true)
     console.log(`[engine] meeting started → ${dir}`)
   }
 
@@ -652,6 +655,7 @@ export function createCapture(runtime) {
     runtime.broadcast({ type: 'status', status: 'idle', dir: state.dir })
     console.log(`[engine] meeting stopped (${state.captions.length} captions)`)
     runtime.sidecars.ensureOverlay(false)
+    runtime.sidecars.ensureRecordingControl(false)
     // On macOS the helper stays warm while the setting is enabled, so the next
     // meeting starts on two tracks immediately. Windows still starts/stops its
     // helper with the recording.
@@ -1227,6 +1231,9 @@ export function createCapture(runtime) {
       for (const caption of captions) {
         const final = finals.get(caption.id)
         if (!final) continue
+        // A manual edit is written to the final transcript (and invalidates old
+        // machine revisions), so it must win over the append-only recognition log.
+        if (typeof final.text === 'string') caption.text = final.text
         if (final.source) caption.source = final.source
         if (final.speaker) {
           caption.speaker = final.speaker

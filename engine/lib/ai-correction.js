@@ -36,6 +36,8 @@ export function applyAiCorrections(dir, captions) {
   }
   if (!document || document.version !== 1 || !document.corrections) return
   for (const caption of captions) {
+    // A hand-edited line is the reader's own wording, not recognition to revise.
+    if (caption.manualEdited === true) continue
     const item = document.corrections[caption.id]
     if (!item || typeof item.text !== 'string') continue
     const text = normalizeRevisedText(item.text, caption.text)
@@ -50,6 +52,22 @@ export function applyAiCorrections(dir, captions) {
     }
     caption.aiRevision = 1
   }
+}
+
+/** Forget one saved revision after the recognized text was edited by hand. */
+export function removeAiCorrection(dir, captionId) {
+  let document
+  try {
+    document = JSON.parse(readFileSync(join(dir, MEETING_FILES.aiCorrections), 'utf8'))
+  } catch {
+    return
+  }
+  if (!document || document.version !== 1 || !document.corrections) return
+  const key = String(captionId)
+  if (!Object.prototype.hasOwnProperty.call(document.corrections, key)) return
+  const corrections = { ...document.corrections }
+  delete corrections[key]
+  writeFileAtomic(join(dir, MEETING_FILES.aiCorrections), JSON.stringify({ version: 1, corrections }, null, 2))
 }
 
 /** Persist only the revision and its provenance; the diff is derived on load. */

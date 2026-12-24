@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Build the macOS sidecars (MeetingOverlay.app and SystemAudio.app) as universal
-# binaries, stamp the package version into their Info.plists, and sign them.
+# Build the macOS sidecars (MeetingOverlay.app, SystemAudio.app and
+# RecordingControl.app) as universal binaries, stamp the package version into
+# their Info.plists, and sign them.
 #
 # Run on macOS with Xcode / the Command Line Tools:
 #   bash scripts/build-macos-sidecars.sh [output-dir]
@@ -63,4 +64,5 @@ build_app() {
 }
 
 build_app MeetingOverlay 12.0
+build_app RecordingControl 12.0
 build_app SystemAudio 14.2

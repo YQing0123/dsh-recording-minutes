@@ -88,6 +88,7 @@ export function writeFinalTranscript(dir, captions) {
     speaker: caption.speaker ?? null,
     speakerConfidence: caption.speakerConfidence ?? null,
     refined: caption.refined,
+    ...(caption.manualEdited === true ? { manualEdited: true } : {}),
   })
   // A bounded live window or a saved-meeting job may hand us only the rows it
   // touched. Never let that turn a complete final transcript into a tail.

@@ -35,6 +35,7 @@ import {
   setMeetingTitle,
   writeMeetingText,
 } from './recording-store.js'
+import { buildTranscriptExport, normalizeExportFormat } from './transcript-export.js'
 
 // DSH 0.3 WebRoute paths are absolute pathnames without a trailing slash;
 // a trailing slash only matches `/recording-minutes//...` under its matcher.
@@ -325,6 +326,9 @@ function engineErrorMessage(code, status) {
     'bad-source': '无效的录音来源',
     'bad-speaker': '无效的讲话人',
     'no-such-caption': '这段逐字稿已不存在，请刷新后再试',
+    'caption-not-final': '这段文字还在识别中，请等这句结束后再编辑',
+    'empty-caption-text': '逐字稿内容不能为空',
+    'caption-text-too-long': '这段文字太长了，请拆分后保存',
     'voiceprints-busy': '正在处理其他声音任务，请稍候再试',
     'template-limit': '这位讲话人的声纹模板已达上限',
     'ambiguous-profile': '已有同名的声纹档案，暂不能自动记住',
@@ -726,6 +730,12 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
       const result = await engineRequest('/resume', { method: 'POST', body: {} })
       return sendJson(res, 200, { ...result, state: await client.status() })
     }
+    if (path === '/api/control-visibility' && method === 'POST') {
+      const body = await readJsonBody(req)
+      if (typeof body.visible !== 'boolean') throw httpError(400, '缺少悬浮控制条可见状态')
+      const result = await engineRequest('/control-visibility', { method: 'POST', body: { visible: body.visible } })
+      return sendJson(res, 200, result)
+    }
     if (path === '/api/stop' && method === 'POST') {
       const result = await stopRecording()
       return sendJson(res, 200, { ...result, state: await client.status() })
@@ -860,6 +870,27 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
       return sendJson(res, 200, await engineRequest('/voiceprints'))
     }
 
+    const exportRoute = /^\/api\/meetings\/([^/]+)\/export$/.exec(path)
+    if (exportRoute && (method === 'GET' || method === 'HEAD')) {
+      const id = decodeURIComponent(exportRoute[1])
+      meetingDirectory(paths.meetings, id)
+      const format = normalizeExportFormat(url.searchParams.get('format'))
+      if (!format) throw httpError(400, '仅支持导出 Word（docx）或 Markdown（md）格式')
+      const data = await detail(id)
+      if (data.isRecording) throw httpError(409, '录音进行中，请先结束并保存录音，再导出逐字稿')
+      const result = buildTranscriptExport(data, format)
+      const ext = format === 'docx' ? 'docx' : 'md'
+      res.writeHead(200, {
+        'content-type': result.contentType,
+        'content-length': result.body.length,
+        'content-disposition': `attachment; filename="transcript-${id}.${ext}"; filename*=UTF-8''${encodeURIComponent(result.filename)}`,
+        'cache-control': 'no-store',
+        'x-content-type-options': 'nosniff',
+      })
+      res.end(method === 'HEAD' ? undefined : result.body)
+      return
+    }
+
     const learnRoute = /^\/api\/meetings\/([^/]+)\/voiceprint\/learn$/.exec(path)
     if (learnRoute && method === 'POST') {
       const id = decodeURIComponent(learnRoute[1])
@@ -901,6 +932,14 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
         const body = await readJsonBody(req)
         const title = setMeetingTitle(paths.meetings, id, body.title)
         return sendJson(res, 200, { title, meta: meetingMeta(dir, id) })
+      }
+      if (sub === 'caption' && method === 'POST') {
+        const body = await readJsonBody(req)
+        const result = await engineRequest('/captions/update', {
+          method: 'POST',
+          body: { id, captionId: body.captionId, text: typeof body.text === 'string' ? body.text : '' },
+        })
+        return sendJson(res, 200, result)
       }
       if (sub === 'speaker' && method === 'POST') {
         const body = await readJsonBody(req)

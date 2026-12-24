@@ -213,7 +213,12 @@ export function createTranslate(runtime) {
         const missing = autoMissing(caption, targets, service.epoch)
         // AI correction is a live-display feature. It starts when the switch was
         // turned on and never runs over an already saved meeting by itself.
-        const correct = aiEnabled && view.mode === 'live' && Number(caption.at ?? 0) >= aiSince && !caption.ai
+        const correct =
+          aiEnabled &&
+          view.mode === 'live' &&
+          Number(caption.at ?? 0) >= aiSince &&
+          !caption.ai &&
+          caption.manualEdited !== true
         // A new revision must refresh every eligible translation too: even one
         // already produced from the raw wording belongs to the old text. The
         // empty-translations clone asks "which targets could this line have?"
@@ -308,6 +313,9 @@ export function createTranslate(runtime) {
     let translationCount = 0
     for (const entry of entries) {
       const caption = byId.get(entry?.id)
+      // Do not let a request that started before a manual edit (or one built
+      // from the edited text) revise the person's own wording.
+      if (caption && caption.manualEdited === true) continue
       if (!caption || typeof entry.baseText !== 'string' || entry.baseText !== caption.text) continue
       const baseRevision = Number(entry.baseAiRevision ?? 0) || 0
       if ((caption.aiRevision ?? 0) !== baseRevision) continue

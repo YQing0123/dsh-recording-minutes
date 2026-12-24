@@ -148,6 +148,26 @@ export const recordingRoutes = [
     },
   },
   {
+    method: 'POST',
+    pattern: '/focus',
+    handler: (ctx, req, res) => {
+      if (ctx.state.status !== 'recording') return sendJson(req, res, 409, { error: 'no-active-recording' })
+      ctx.state.focusRequest = (Number(ctx.state.focusRequest) || 0) + 1
+      return sendJson(req, res, 200, { ok: true, seq: ctx.state.focusRequest, dir: ctx.state.dir })
+    },
+  },
+  {
+    method: 'POST',
+    pattern: '/control-visibility',
+    handler: (ctx, req, res) => {
+      readJsonBody(req, res, payload => {
+        if (typeof payload.visible !== 'boolean') return sendJson(req, res, 400, { error: 'invalid-visible' })
+        ctx.state.controlVisible = payload.visible
+        return sendJson(req, res, 200, { visible: ctx.state.controlVisible })
+      })
+    },
+  },
+  {
     method: '*',
     pattern: '/start',
     handler: startOrStop,

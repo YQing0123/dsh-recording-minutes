@@ -69,6 +69,7 @@ export function apply(ctx) {
     cacheRoot: resolved.cacheRoot,
     stateRoot: resolved.stateRoot,
     overlay: sidecars.overlay,
+    recordingControl: sidecars.recordingControl,
     systemAudio,
   }
   const logging = createLogging({ logDir: resolved.logs })

@@ -52,6 +52,9 @@ export const settingsRoutes = [
           ctx.overlayProcess = null
           if (wasRecording) ctx.sidecars.ensureOverlay(true)
         }
+        if ('floatingControlEnabled' in patch) {
+          ctx.sidecars.ensureRecordingControl?.(state.status === 'recording')
+        }
         sendJson(req, res, 200, settings)
       })
     },

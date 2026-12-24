@@ -104,6 +104,7 @@ const runtime = createRuntime({
   cacheRoot: CACHE_ROOT,
   token: TOKEN,
   overlayPath: args.overlay ?? '',
+  recordingControlPath: args['recording-control'] ?? '',
   systemAudioPath: args['system-audio'] ?? '',
   language: args.language ?? 'auto',
   segmentSeconds: Number(args['segment-seconds'] ?? 12),
@@ -341,6 +342,7 @@ async function shutdown() {
   // button is gone with us.
   try {
     runtime.sidecars.ensureOverlay(false)
+    runtime.sidecars.ensureRecordingControl(false)
     runtime.sidecars.ensureSystemAudio(false)
   } catch {}
   try {

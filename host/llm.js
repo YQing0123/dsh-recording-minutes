@@ -29,6 +29,35 @@ export function createLlm({ ctx, client, lifecycle, log, logThrottled }) {
   /** Upper bound for one model call; `ctx.llm.stream` has no timeout of its own. */
   const LLM_TIMEOUT_MS = Math.max(2000, Number(process.env.DSH_MEETING_TRANSLATE_TIMEOUT_MS) || 30000)
 
+  /**
+   * `ctx.llm.stream` reports adapter failures as a terminal `finish` chunk, not
+   * by throwing. Keep the known account/credential cases understandable in the
+   * recording UI; everything else still carries the provider's own message
+   * (which is what the user needs to act on) and stable failure code.
+   */
+  const failureMessage = failure => {
+    const code = String(failure?.code || 'LLM_FAILED')
+    const messages = {
+      ACCOUNT_SIGN_IN_REQUIRED: 'DeepSeek 账号未登录或登录已失效。请重新登录 DeepSeek 账号，或在录音纪要的「AI 纪要」中选择其他模型 / 自动选择后重试。',
+      ACCOUNT_TOKEN_INVALID: 'DeepSeek 账号登录凭据已失效。请重新登录 DeepSeek 账号，或改用其他模型 / 自动选择后重试。',
+      ACCOUNT_QUOTA_EXCEEDED: 'DeepSeek 账号余额不足，请充值或改用其他模型后重试。',
+      QUOTA: '模型额度不足，请检查账号额度或改用其他模型后重试。',
+      RATE_LIMIT: '模型请求过于频繁，请稍后重试或改用其他模型。',
+      AUTH: '所选模型的鉴权失败，请在 DeepSeek Harness 中检查模型凭据，或改用其他模型。',
+      MISSING_CREDENTIAL: '所选模型尚未配置凭据，请在 DeepSeek Harness 中完成配置，或改用自动选择。',
+      INVALID_CREDENTIAL: '所选模型的凭据无效，请在 DeepSeek Harness 中重新配置。',
+      NO_ADAPTER: '所选模型的提供方当前不可用，请刷新后重新选择模型。',
+      CONTEXT_WINDOW_EXCEEDED: '逐字稿超出了所选模型的上下文长度，请改用上下文更长的模型。',
+      TIMEOUT: '所选模型等待超时，未能返回内容。请稍后重试，或在「AI 纪要」中切换其他模型 / 自动选择。',
+      ABORTED: '模型调用被中止，请重试或在「AI 纪要」中切换其他模型。',
+    }
+    const detail = typeof failure?.message === 'string' ? failure.message.trim() : ''
+    if (messages[code]) {
+      return detail && detail !== code ? `${messages[code]}（${detail}）` : messages[code]
+    }
+    return detail ? `模型调用失败（${code}）：${detail}` : `模型调用失败（${code}）`
+  }
+
   /** Publish the provider/model catalogue to the engine so the page can offer a picker. */
   const publishRoutes = async () => {
     if (routesPublished || lifecycle.disposed) return
@@ -166,6 +195,7 @@ export function createLlm({ ctx, client, lifecycle, log, logThrottled }) {
     let reasoningChars = 0
     let firstTextAt = 0
     let usage = null
+    let finishFailure = null
     const startedAt = Date.now()
     const deadline = startedAt + timeoutMs
     const iterator = openIterator(
@@ -188,6 +218,14 @@ export function createLlm({ ctx, client, lifecycle, log, logThrottled }) {
         if (chunk.type === 'text-delta') {
           if (firstTextAt === 0) firstTextAt = Date.now()
           out += chunk.text
+        } else if (chunk.type === 'finish') {
+          // Adapter errors (missing login, quota, network, ...) arrive here.
+          // Before this was ignored and an explicit model that failed looked
+          // like the model simply returned nothing.
+          const reason = chunk.reason
+          if (reason && (reason.kind === 'error' || reason.kind === 'aborted')) {
+            finishFailure = reason.failure || { code: reason.kind === 'aborted' ? 'ABORTED' : 'LLM_FAILED' }
+          }
         } else if (reasoning && chunk.type === 'reasoning-delta') {
           reasoningChars += chunk.text.length
         } else if (reasoning && chunk.type === 'usage') {
@@ -204,6 +242,17 @@ export function createLlm({ ctx, client, lifecycle, log, logThrottled }) {
       } catch {
         // Best-effort close of a stream that is already being abandoned.
       }
+    }
+    if (finishFailure) {
+      log(
+        `llm ${picked.provider}|${picked.model}${label ? ` ${label}` : ''} failed` +
+          ` code=${finishFailure.code || 'LLM_FAILED'}` +
+          ` status=${finishFailure.status ?? '-'} message=${String(finishFailure.message || '').slice(0, 240)}`,
+      )
+      const error = new Error(failureMessage(finishFailure))
+      error.code = finishFailure.code || 'LLM_FAILED'
+      if (finishFailure.status) error.status = finishFailure.status
+      throw error
     }
     const finishedAt = Date.now()
     const total = finishedAt - startedAt

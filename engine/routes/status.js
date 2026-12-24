@@ -33,6 +33,7 @@ function viewFor(ctx) {
       whisper: whisperSupported(),
       recut: recutSupported(),
       overlay: Boolean(ctx.overlayPath && existsSync(ctx.overlayPath)),
+      recordingControl: Boolean(ctx.recordingControlPath && existsSync(ctx.recordingControlPath)),
       systemAudio: Boolean(ctx.systemAudioPath && existsSync(ctx.systemAudioPath)),
     },
     translation: ctx.translate.view(),
