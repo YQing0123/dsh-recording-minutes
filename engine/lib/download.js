@@ -41,7 +41,20 @@ const NPM_ORIGIN = 'https://registry.npmjs.org/'
 const HF_DEFAULT_MIRRORS = ['https://hf-mirror.com']
 const GITHUB_DEFAULT_MIRRORS = ['https://gh-proxy.org/', 'https://ghproxy.net/', 'https://gh-proxy.com/']
 const NPM_DEFAULT_MIRRORS = ['https://registry.npmmirror.com']
+const PYTHON_ORIGIN = 'https://www.python.org/ftp/python/'
+const PYTHON_DEFAULT_MIRRORS = ['https://mirrors.huaweicloud.com/python']
 const OFF_VALUES = new Set(['off', 'none', 'false', '0', 'disabled'])
+
+const SOURCE_GROUPS = [
+  { category: 'hf', label: 'Hugging Face', origin: HF_ORIGIN, defaults: HF_DEFAULT_MIRRORS, envKeys: ['DSH_RECORDING_MINUTES_HF_MIRROR', 'HF_ENDPOINT'] },
+  { category: 'github', label: 'GitHub', origin: GITHUB_ORIGIN, defaults: GITHUB_DEFAULT_MIRRORS, envKeys: ['DSH_RECORDING_MINUTES_GITHUB_MIRROR'] },
+  { category: 'npm', label: 'npm', origin: NPM_ORIGIN, defaults: NPM_DEFAULT_MIRRORS, envKeys: ['DSH_RECORDING_MINUTES_NPM_MIRROR'] },
+  { category: 'python', label: 'Python 运行时', origin: PYTHON_ORIGIN, defaults: PYTHON_DEFAULT_MIRRORS, envKeys: ['DSH_RECORDING_MINUTES_PYTHON_MIRROR'] },
+]
+
+/** Written by the bootstrap service after a latency probe or a manual choice. */
+let preferredSource = 'auto'
+let bestSources = {}
 
 function mirrorList(value, fallback) {
   const raw = String(value ?? '').trim()
@@ -56,23 +69,135 @@ function mirrorList(value, fallback) {
  * Candidate URLs for a download: mirrors first, then the official address.
  * A comma-separated environment value replaces the built-in mirror list.
  */
-export function candidateUrls(url, env = process.env) {
-  let mirrors = []
-  if (url.startsWith(HF_ORIGIN)) {
-    const configured =
-      String(env.DSH_RECORDING_MINUTES_HF_MIRROR ?? '').trim() || String(env.HF_ENDPOINT ?? '').trim()
-    const chosen = configured ? mirrorList(configured, HF_DEFAULT_MIRRORS) : HF_DEFAULT_MIRRORS
-    mirrors = chosen.map(mirror => `${mirror}/${url.slice(HF_ORIGIN.length)}`)
-  } else if (url.startsWith(GITHUB_ORIGIN)) {
-    mirrors = mirrorList(env.DSH_RECORDING_MINUTES_GITHUB_MIRROR, GITHUB_DEFAULT_MIRRORS).map(
-      mirror => `${mirror}/${url}`,
-    )
-  } else if (url.startsWith(NPM_ORIGIN)) {
-    mirrors = mirrorList(env.DSH_RECORDING_MINUTES_NPM_MIRROR, NPM_DEFAULT_MIRRORS).map(
-      mirror => `${mirror}/${url.slice(NPM_ORIGIN.length)}`,
-    )
+function groupForUrl(url) {
+  if (typeof url !== 'string') return null
+  return SOURCE_GROUPS.find(group => url.startsWith(group.origin)) || null
+}
+
+function configuredMirrors(group, env = process.env) {
+  const configured = group.envKeys.map(key => String(env[key] ?? '').trim()).find(Boolean)
+  return configured ? mirrorList(configured, group.defaults) : group.defaults
+}
+
+function sourceHost(origin) {
+  return origin.replace(/^https?:\/\//, '').replace(/\/+$/, '')
+}
+
+function sourcesForGroup(group, env) {
+  const mirrors = configuredMirrors(group, env)
+  const sources = mirrors.map((origin, index) => ({
+    id: `${group.category}:${sourceHost(origin) || `mirror-${index + 1}`}`,
+    category: group.category,
+    label: `${group.label} 镜像${mirrors.length > 1 ? ` ${index + 1}` : ''}`,
+    host: sourceHost(origin),
+    origin: origin.replace(/\/+$/, ''),
+    mirror: true,
+  }))
+  sources.push({
+    id: `${group.category}:official`,
+    category: group.category,
+    label: `${group.label} 官方`,
+    host: sourceHost(group.origin),
+    origin: group.origin,
+    mirror: false,
+  })
+  return sources
+}
+
+/** All download routes the bootstrap panel shows, including the official fallback. */
+export function downloadSourceCatalog(env = process.env) {
+  return SOURCE_GROUPS.flatMap(group => sourcesForGroup(group, env))
+}
+
+function candidateForSource(group, source, url) {
+  if (!source.mirror) return url
+  if (group.category === 'github') return `${source.origin}/${url}`
+  return `${source.origin}/${url.slice(group.origin.length)}`
+}
+
+/**
+ * Remember the user's chosen source and the fastest mirror from the last probe.
+ * `best` maps a category ('hf' / 'github' / 'npm' / 'python') to a source id.
+ */
+export function configureDownloadSources({ preference = 'auto', best = {} } = {}) {
+  preferredSource = typeof preference === 'string' && preference ? preference : 'auto'
+  bestSources = best && typeof best === 'object' ? { ...best } : {}
+}
+
+export function currentDownloadSources() {
+  return { preference: preferredSource, best: { ...bestSources } }
+}
+
+/**
+ * Probe every source with a one-byte range request. HEAD is deliberately not
+ * used: several of the proxies do not implement it, while a tiny GET works for
+ * all of them. Only time to response headers is measured here.
+ */
+export async function probeDownloadSources({ targets = {}, env = process.env, timeoutMs = 12000 } = {}) {
+  const catalog = downloadSourceCatalog(env)
+  const sources = await Promise.all(catalog.map(async source => {
+    const group = groupForUrl(targets[source.category] || '')
+    if (!group) return { ...source, url: '', ok: false, status: 0, latencyMs: null, error: '无测试地址' }
+    const url = candidateForSource(group, source, targets[source.category])
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
+    const started = performance.now()
+    let status = 0
+    let response
+    try {
+      response = await fetch(url, {
+        method: 'GET',
+        headers: { Range: 'bytes=0-0' },
+        redirect: 'follow',
+        signal: controller.signal,
+      })
+      status = response.status
+      const ok = status >= 200 && status < 400
+      return {
+        ...source, url, status, ok,
+        latencyMs: Math.max(1, Math.round(performance.now() - started)),
+        error: ok ? '' : `HTTP ${status}`,
+      }
+    } catch (error) {
+      return {
+        ...source, url, status, ok: false, latencyMs: null,
+        error: error?.name === 'AbortError' ? '连接超时' : (error?.message || String(error)),
+      }
+    } finally {
+      clearTimeout(timer)
+      try { await response?.body?.cancel() } catch {}
+    }
+  }))
+  const best = {}
+  for (const source of sources) {
+    if (!source.ok) continue
+    if (!best[source.category] || source.latencyMs < sources.find(item => item.id === best[source.category]).latencyMs) {
+      best[source.category] = source.id
+    }
   }
-  return [...new Set([...mirrors, url])]
+  return { sources, best, probedAt: new Date().toISOString(), timeoutMs }
+}
+
+/**
+ * Candidate URLs for a download. A manual preference wins for its category;
+ * otherwise the fastest source from the last probe is promoted to the front.
+ * The remaining mirrors and the official URL stay as fallbacks.
+ */
+export function candidateUrls(url, env = process.env) {
+  const group = groupForUrl(url)
+  if (!group) return [url]
+  const candidates = sourcesForGroup(group, env).map(source => ({
+    id: source.id,
+    url: candidateForSource(group, source, url),
+  }))
+  const wanted = preferredSource !== 'auto' && preferredSource.startsWith(`${group.category}:`)
+    ? preferredSource
+    : (bestSources[group.category] || '')
+  if (wanted) {
+    const index = candidates.findIndex(candidate => candidate.id === wanted)
+    if (index > 0) candidates.unshift(...candidates.splice(index, 1))
+  }
+  return [...new Set(candidates.map(candidate => candidate.url))]
 }
 
 /**
@@ -94,10 +219,17 @@ export async function downloadFile(url, target, report, expectedSha256 = '') {
   for (const candidate of candidates) {
     const name = candidate.split('/').pop()
     rmSync(temp, { force: true })
-    report({ label: name, received: 0, total: 0 })
+    // Windows' PowerShell path has no response headers of its own. A tiny range
+    // request gives us the total size before the real transfer starts, so the
+    // progress bar can show a real percentage instead of an endless "准备中".
+    let plannedTotal = 0
+    if (process.platform === 'win32') {
+      plannedTotal = await probeContentLength(candidate)
+    }
+    report({ label: name, received: 0, total: plannedTotal })
     try {
       if (process.platform === 'win32') {
-        await downloadWithPowerShell(candidate, temp, name, report)
+        await downloadWithPowerShell(candidate, temp, name, report, plannedTotal)
       } else {
         await downloadWithFetch(candidate, temp, name, report)
       }
@@ -159,7 +291,31 @@ export function downloadProblem(path, name, expectedSha256 = '') {
   return null
 }
 
-function downloadWithPowerShell(url, temp, name, report) {
+async function probeContentLength(url, timeoutMs = 15000) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  let response
+  try {
+    response = await fetch(url, {
+      method: 'GET',
+      headers: { Range: 'bytes=0-0' },
+      redirect: 'follow',
+      signal: controller.signal,
+    })
+    const range = response.headers.get('content-range') || ''
+    const matched = /bytes (?:\d+-\d+|\*)\/(\d+)/.exec(range)
+    if (matched) return Number(matched[1]) || 0
+    if (response.status === 200) return Number(response.headers.get('content-length') || 0)
+    return 0
+  } catch {
+    return 0
+  } finally {
+    clearTimeout(timer)
+    try { await response?.body?.cancel() } catch {}
+  }
+}
+
+function downloadWithPowerShell(url, temp, name, report, total = 0) {
   return new Promise((resolve, reject) => {
     // PowerShell string literals are single-quoted; a quote inside a path has
     // to be doubled. Users' Windows profile names may contain an apostrophe.
@@ -190,7 +346,7 @@ function downloadWithPowerShell(url, temp, name, report) {
       } catch {
         size = 0
       }
-      report({ label: name, received: size, total: 0 })
+      report({ label: name, received: size, total })
       if (size === lastSize) stalled += 1
       else {
         stalled = 0

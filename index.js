@@ -6,7 +6,7 @@
  * `~/.dsh/data/dsh-recording-minutes/meetings`, models in the matching cache
  * directory and logs in the matching state directory.
  */
-import { mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { dirname, join } from 'node:path'
@@ -19,6 +19,7 @@ import { createLlm } from './host/llm.js'
 import { createLogging } from './host/logger.js'
 import { createRecordingApi } from './host/recording-api.js'
 import { createRecordingGenerator } from './host/recording-generator.js'
+import { pythonRuntimeExecutable } from './engine/bootstrap.js'
 import { createTranslateLoop } from './host/translate-loop.js'
 import { resolveMeetingPaths } from './lib/paths.js'
 import { migrateLegacyData } from './host/data-migration.js'
@@ -92,12 +93,16 @@ export function apply(ctx) {
   }
   context.client = createEngineClient({ port: PORT, token, log: logging.log })
   context.llm = createLlm(context)
+  const runtimePython = pythonRuntimeExecutable(paths.cacheRoot)
 
   const generator = createRecordingGenerator({
     llm: context.llm,
     paths: { root: ROOT, meetings: paths.meetings },
     log: logging.makeLogger('recording-minutes'),
     lifecycle,
+    // The engine downloads the embedded Python into the plugin cache. Prefer it
+    // over an arbitrary system Python that may be missing markdown.
+    getPreferredPython: () => (runtimePython && existsSync(runtimePython) ? runtimePython : null),
   })
   const engine = createEngineProcess({
     ...paths,

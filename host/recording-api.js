@@ -767,6 +767,22 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
       })
       return sendJson(res, 200, result)
     }
+    if (path === '/api/bootstrap/state' && (method === 'GET' || method === 'HEAD')) {
+      return sendJson(res, 200, await engineRequest('/bootstrap/state'))
+    }
+    if (path === '/api/bootstrap/probe' && method === 'POST') {
+      return sendJson(res, 200, await engineRequest('/bootstrap/probe', { method: 'POST', body: {}, timeoutMs: 30000 }))
+    }
+    if (path === '/api/bootstrap/source' && method === 'POST') {
+      const body = await readJsonBody(req)
+      return sendJson(res, 200, await engineRequest('/bootstrap/source', {
+        method: 'POST',
+        body: { preference: String(body.preference || 'auto') },
+      }))
+    }
+    if (path === '/api/bootstrap/python/install' && method === 'POST') {
+      return sendJson(res, 202, await engineRequest('/bootstrap/python/install', { method: 'POST', body: {} }))
+    }
     if (path === '/api/settings' && (method === 'GET' || method === 'HEAD')) {
       return sendJson(res, 200, { settings: await engineRequest('/settings') })
     }

@@ -45,6 +45,7 @@ function viewFor(ctx) {
     refinement: ctx.refinement.view(),
     remoteAudioState: ctx.sidecars.view(),
     downloadState: ctx.download.view(),
+    bootstrap: ctx.bootstrap?.status() ?? null,
     overlayLines: ctx.overlayLineCount(),
     caps: ctx.caps,
   })

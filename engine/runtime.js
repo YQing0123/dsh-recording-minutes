@@ -40,6 +40,7 @@ import { createTranslate } from './translate.js'
 import { createCapture } from './capture.js'
 import { createDiarization } from './diarization.js'
 import { createDownloadService } from './download-state.js'
+import { createBootstrap } from './bootstrap.js'
 import { createRecut } from './recut-job.js'
 import { createSidecars } from './sidecars.js'
 import { createVoiceprints } from './voiceprints.js'
@@ -167,6 +168,7 @@ export function createRuntime(options) {
   // The capability probes `/state` reports, cached so a poll is not six stats.
   runtime.capabilities = createCapabilities(runtime.models, runtime.cacheRoot)
   runtime.download = createDownloadService()
+  runtime.bootstrap = createBootstrap(runtime)
   runtime.meetingWork = createMeetingWork()
 
   runtime.minutes = createMinutesService()

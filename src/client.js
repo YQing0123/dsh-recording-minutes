@@ -2841,6 +2841,430 @@ function DeleteMeetingDialog({ meeting, deleting, error, onCancel, onConfirm }) 
   )
 }
 
+/* ---------- First-run environment setup ---------- */
+
+const BOOTSTRAP_CATEGORY_NAMES = {
+  hf: 'Hugging Face',
+  github: 'GitHub',
+  npm: 'npm',
+  python: 'Python 运行时',
+}
+
+function BootstrapDialog({ bootstrap, download, onClose, onRefresh, pushNotice }) {
+  const [status, setStatus] = React.useState(bootstrap || null)
+  const [probing, setProbing] = React.useState(false)
+  const [probeError, setProbeError] = React.useState('')
+  const [actionBusy, setActionBusy] = React.useState(false)
+  const [actionError, setActionError] = React.useState('')
+  const [sourceBusy, setSourceBusy] = React.useState(false)
+  const aliveRef = React.useRef(true)
+  const probedRef = React.useRef(false)
+
+  React.useEffect(() => {
+    aliveRef.current = true
+    return () => {
+      aliveRef.current = false
+    }
+  }, [])
+
+  React.useEffect(() => {
+    if (bootstrap && aliveRef.current) setStatus(previous => ({ ...(previous || {}), ...bootstrap }))
+  }, [bootstrap])
+
+  React.useEffect(() => {
+    const onKeyDown = event => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [onClose])
+
+  const refreshParent = React.useCallback(() => {
+    try {
+      const pending = onRefresh && onRefresh()
+      if (pending && typeof pending.catch === 'function') pending.catch(() => {})
+    } catch {}
+  }, [onRefresh])
+
+  const runProbe = React.useCallback(async () => {
+    setProbing(true)
+    setProbeError('')
+    try {
+      const next = await apiRequest('/api/bootstrap/probe', { method: 'POST', body: {} })
+      if (aliveRef.current && next) setStatus(previous => ({ ...(previous || {}), ...next }))
+      refreshParent()
+    } catch (error) {
+      if (aliveRef.current) setProbeError(error.message || '下载源测速失败，请稍后重试')
+    } finally {
+      if (aliveRef.current) setProbing(false)
+    }
+  }, [refreshParent])
+
+  React.useEffect(() => {
+    if (probedRef.current) return
+    probedRef.current = true
+    runProbe().catch(() => {})
+  }, [runProbe])
+
+  if (!status) {
+    return h(
+      'div',
+      { className: 'rm-modal-backdrop' },
+      h(
+        'div',
+        { className: 'rm-modal rm-setup-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': '初始化检查' },
+        h('div', { className: 'rm-md-state' }, h(Icon, { name: 'loading', size: 18, className: 'rm-spin' }), '正在读取初始化状态…'),
+      ),
+    )
+  }
+
+  const models = status.models || {}
+  const python = status.python || {}
+  const pythonInstall = python.install || {}
+  const needCore = models.core !== true
+  const needSpeaker = models.speaker !== true
+  const needPython = python.ready !== true
+  const needModels = needCore || needSpeaker
+  const downloadActive = !!(download && download.active)
+  const pythonActive = !!pythonInstall.active
+  const busy = actionBusy || downloadActive || pythonActive
+  const allReady = status.ready === true
+  const pythonCanAuto = python.supported !== false
+  const sources = Array.isArray(status.sources) ? status.sources : []
+  const reachable = sources.filter(source => source.ok === true)
+  const fastest = reachable
+    .slice()
+    .sort((a, b) => Number(a.latencyMs || 999999) - Number(b.latencyMs || 999999))[0]
+  const preference = status.preference || 'auto'
+  const effective = status.effective || {}
+  const percent = (value, total) =>
+    Number(total) > 0 ? Math.max(0, Math.min(100, Math.round((Number(value) / Number(total)) * 100))) : null
+  const downloadPct = download ? percent(download.received, download.total) : null
+  const pythonPct = pythonInstall.total > 0 ? Math.round(Math.max(0, Math.min(1, Number(pythonInstall.progress) || 0)) * 100) : null
+  const downloadFailed = !!(download && download.failed && !download.active)
+  const sourceLabel = source => {
+    const parts = [source.label || source.id, source.host || ''].filter(Boolean)
+    const timing = source.ok
+      ? `${source.latencyMs != null ? `${source.latencyMs} ms` : '已连通'}`
+      : (source.error || (status.probed ? '不可用' : '待测速'))
+    return `${parts.join(' · ')}（${timing}）`
+  }
+
+  async function chooseSource(event) {
+    const nextPreference = event.target.value
+    setSourceBusy(true)
+    setActionError('')
+    try {
+      const next = await apiRequest('/api/bootstrap/source', { method: 'POST', body: { preference: nextPreference } })
+      if (aliveRef.current && next) setStatus(previous => ({ ...(previous || {}), ...next }))
+      refreshParent()
+      pushNotice(nextPreference === 'auto' ? '下载源已切换为自动选择' : '已固定下载源，其余类型仍自动选择', 'success')
+      await runProbe()
+    } catch (error) {
+      if (aliveRef.current) setActionError(error.message || '切换下载源失败，请稍后重试')
+    } finally {
+      if (aliveRef.current) setSourceBusy(false)
+    }
+  }
+
+  async function installMissing() {
+    if (busy) return
+    if (!needModels && !(needPython && pythonCanAuto)) return
+    setActionBusy(true)
+    setActionError('')
+    try {
+      if (needModels && !downloadActive) {
+        await apiRequest('/api/models/download', {
+          method: 'POST',
+          body: { core: needCore, diarization: needSpeaker },
+        })
+      }
+      if (needPython && pythonCanAuto && !pythonActive) {
+        await apiRequest('/api/bootstrap/python/install', { method: 'POST', body: {} })
+      }
+      refreshParent()
+    } catch (error) {
+      if (aliveRef.current) setActionError(error.message || '无法开始初始化，请稍后重试')
+      refreshParent()
+    } finally {
+      if (aliveRef.current) setActionBusy(false)
+    }
+  }
+
+  const row = ({ key, ok, pending, iconName, title, description, badge, tone }) =>
+    h(
+      'li',
+      { key, className: cx('rm-setup-row', ok && 'ok', !ok && 'missing') },
+      h('span', { className: 'rm-setup-row-icon' }, h(Icon, { name: iconName, size: 18 })),
+      h(
+        'span',
+        { className: 'rm-setup-row-copy' },
+        h('strong', { className: 'rm-setup-row-title' }, title),
+        h('span', { className: 'rm-setup-row-desc' }, description),
+      ),
+      h('span', { className: cx('rm-setup-status', ok && 'ok', tone || '') }, badge),
+    )
+
+  const coreRow = row({
+    key: 'core',
+    ok: !needCore,
+    pending: needCore && downloadActive,
+    iconName: 'wave',
+    title: '语音识别与语音活动检测',
+    description: needCore ? '用于实时转写和生成逐字稿' : '模型已安装，可以离线转写',
+    badge: !needCore ? '已就绪' : downloadActive ? '下载中' : '待安装',
+  })
+  const speakerRow = row({
+    key: 'speaker',
+    ok: !needSpeaker,
+    pending: needSpeaker && downloadActive,
+    iconName: 'users',
+    title: '说话人识别与声纹模型',
+    description: needSpeaker ? '用于区分讲话人并保存声纹' : '模型已安装，可以区分讲话人',
+    badge: !needSpeaker ? '已就绪' : downloadActive ? '下载中' : '待安装',
+  })
+  const pythonRow = row({
+    key: 'python',
+    ok: !needPython,
+    pending: needPython && pythonActive,
+    iconName: 'file',
+    title: 'AI 纪要运行环境',
+    description: !needPython
+      ? 'Python 3 与 Markdown 组件已就绪'
+      : !pythonCanAuto
+        ? '请安装 Python 3 并安装 markdown 库，或设置 DSH_RECORDING_MINUTES_PYTHON 后重启 DSH'
+        : `自动下载内置 Python ${python.version || '3'} 与 Markdown 组件，无需单独安装`,
+    badge: !needPython ? '已就绪' : !pythonCanAuto ? '需手动安装' : pythonActive ? '安装中' : '待安装',
+    tone: needPython && !pythonCanAuto ? 'warn' : '',
+  })
+
+  const effectiveText = Object.keys(BOOTSTRAP_CATEGORY_NAMES)
+    .map(category => {
+      const id = effective[category]
+      const found = sources.find(source => source.id === id)
+      if (!found) return ''
+      return `${BOOTSTRAP_CATEGORY_NAMES[category]} → ${found.host}`
+    })
+    .filter(Boolean)
+    .join(' · ')
+
+  return h(
+    'div',
+    { className: 'rm-modal-backdrop rm-setup-backdrop' },
+    h(
+      'div',
+      {
+        className: 'rm-modal rm-setup-dialog',
+        role: 'dialog',
+        'aria-modal': 'true',
+        'aria-label': '初始化检查',
+      },
+      h(
+        'section',
+        {
+          className: cx('rm-setup-net', !probing && reachable.length > 0 ? 'ok' : reachable.length === 0 && status.probed ? 'fail' : 'pending'),
+          'aria-label': '下载源连接状态',
+        },
+        h(
+          'div',
+          { className: 'rm-setup-net-line' },
+          h('span', { className: 'rm-setup-net-dot', 'aria-hidden': true }),
+          h(
+            'div',
+            { className: 'rm-setup-net-copy' },
+            h(
+              'strong',
+              null,
+              probing
+                ? '正在检测下载源连接状态…'
+                : status.probed
+                  ? `下载源网络连接：${reachable.length}/${sources.length} 个可用`
+                  : '下载源尚未测速',
+            ),
+            probing
+              ? '正在并行测试各源延迟，请稍候'
+              : fastest
+                ? `自动选择延迟最低的线路：${fastest.host} · ${fastest.latencyMs} ms`
+                : status.probed
+                  ? '当前没有可用的探测源，下载时将自动回退至官方源'
+                  : '点击重新测速以选择最快的镜像源',
+          ),
+          h(
+            'button',
+            { type: 'button', className: 'rm-btn small rm-setup-probe', disabled: probing, onClick: () => runProbe() },
+            h(Icon, { name: 'refresh', size: 13, className: probing ? 'rm-spin' : undefined }),
+            probing ? '测速中' : '重新测速',
+          ),
+        ),
+        h(
+          'div',
+          { className: 'rm-setup-source-line' },
+          h(
+            'label',
+            { htmlFor: 'rm-setup-source', className: 'rm-setup-source-label' },
+            '下载源',
+          ),
+          h(
+            'select',
+            {
+              id: 'rm-setup-source',
+              className: 'rm-setup-source-select',
+              value: preference,
+              disabled: sourceBusy || probing,
+              'aria-label': '选择下载源',
+              onChange: chooseSource,
+            },
+            h('option', { value: 'auto' }, '自动选择最优线路（推荐）'),
+            sources.map(source =>
+              h('option', { key: source.id, value: source.id, disabled: status.probed && !source.ok }, sourceLabel(source)),
+            ),
+          ),
+          h(
+            'span',
+            { className: 'rm-setup-source-hint' },
+            preference === 'auto'
+              ? '每次测速后自动切换到各自类别中延迟最低的源'
+              : '已固定所选来源；其他下载类别仍自动选最快源',
+          ),
+        ),
+        effectiveText && !probing
+          ? h('div', { className: 'rm-setup-effective' }, `当前生效：${effectiveText}`)
+          : null,
+      ),
+      h(
+        'div',
+        { className: 'rm-setup-body' },
+        h(
+          'div',
+          { className: 'rm-setup-head' },
+          h('div', { className: 'rm-setup-kicker' }, '本地运行环境 · 初始化检查'),
+          h(
+            'button',
+            { type: 'button', className: 'rm-setup-close', 'aria-label': '关闭初始化检查', onClick: onClose },
+            h(Icon, { name: 'close', size: 17 }),
+          ),
+        ),
+        h(
+          'h2',
+          { className: 'rm-setup-title' },
+          allReady ? '本地运行环境已就绪' : '开始前，先准备好本地运行环境',
+        ),
+        h(
+          'p',
+          { className: 'rm-setup-lead' },
+          allReady
+            ? '模型、Python 运行环境和 Markdown 组件均已检查通过，现在可以开始录音纪要了。'
+            : '一次完成检测与安装，之后转写和 AI 纪要都可以在本机离线运行。音频与文字不会上传到云端。',
+        ),
+        probeError
+          ? h('div', { className: 'rm-error-box rm-setup-alert', role: 'alert' }, probeError)
+          : null,
+        actionError
+          ? h('div', { className: 'rm-error-box rm-setup-alert', role: 'alert' }, actionError)
+          : null,
+        downloadActive
+          ? h(
+              'div',
+              { className: 'rm-setup-progress' },
+              h(
+                'div',
+                { className: 'rm-setup-progress-head' },
+                h('span', null, `正在下载模型${download.label ? ` · ${download.label}` : ''}`),
+                h('strong', null, downloadPct != null ? `${downloadPct}%` : ''),
+              ),
+              h(
+                'div',
+                { className: cx('rm-setup-bar', downloadPct == null && 'indeterminate'), role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': downloadPct == null ? undefined : downloadPct },
+                h('span', { style: downloadPct != null ? { width: `${downloadPct}%` } : undefined }),
+              ),
+              h(
+                'span',
+                { className: 'rm-setup-progress-note' },
+                download && Number(download.total) > 0
+                  ? `${formatBytes(download.received)} / ${formatBytes(download.total)} · 下载完成后自动校验并安装`
+                  : download && Number(download.received) > 0
+                    ? `已下载 ${formatBytes(download.received)} · 正在获取文件大小`
+                    : '正在连接所选下载源，等待第一个数据块…',
+              ),
+            )
+          : null,
+        pythonActive
+          ? h(
+              'div',
+              { className: 'rm-setup-progress' },
+              h(
+                'div',
+                { className: 'rm-setup-progress-head' },
+                h('span', null, pythonInstall.phase === 'extracting' ? '正在解压并配置 Python 运行时' : '正在下载 Python 运行时'),
+                h('strong', null, pythonPct != null ? `${pythonPct}%` : ''),
+              ),
+              h(
+                'div',
+                { className: 'rm-setup-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pythonPct == null ? undefined : pythonPct },
+                h('span', { style: { width: `${pythonPct == null ? 8 : pythonPct}%` } }),
+              ),
+              h('span', { className: 'rm-setup-progress-note' }, '仅首次安装，完成后无需联网即可生成 AI 纪要'),
+            )
+          : null,
+        downloadFailed
+          ? h(
+              'div',
+              { className: 'rm-error-box rm-setup-alert', role: 'alert' },
+              `模型下载未完成：${download.label || '请检查网络后重试'}`,
+            )
+          : null,
+        pythonInstall.phase === 'error' && pythonInstall.error
+          ? h(
+              'div',
+              { className: 'rm-error-box rm-setup-alert', role: 'alert' },
+              `Python 运行时安装失败：${pythonInstall.error}`,
+            )
+          : null,
+        h('ul', { className: 'rm-setup-list' }, coreRow, speakerRow, pythonRow),
+        h(
+          'p',
+          { className: 'rm-setup-footnote' },
+          h(Icon, { name: 'shield', size: 13 }),
+          '下载完成后自动校验文件完整性。实时草稿增强模型为可选项，可在全局设置中按需下载。',
+        ),
+        allReady
+          ? h(
+              'div',
+              { className: 'rm-setup-actions' },
+              h('span', { className: 'rm-setup-done-note' }, h(Icon, { name: 'check', size: 15 }), '全部检查通过'),
+              h(
+                'button',
+                { type: 'button', className: 'rm-btn accent', onClick: onClose },
+                '进入录音纪要',
+              ),
+            )
+          : h(
+              'div',
+              { className: 'rm-setup-actions' },
+              h(
+                'button',
+                { type: 'button', className: 'rm-btn ghost', onClick: onClose },
+                busy ? '后台安装，稍后再说' : '稍后再说',
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'rm-btn accent',
+                  disabled: busy || !(needModels || (needPython && pythonCanAuto)),
+                  onClick: installMissing,
+                },
+                busy
+                  ? h(Icon, { name: 'loading', size: 15, className: 'rm-spin' })
+                  : h(Icon, { name: 'download', size: 15 }),
+                actionBusy ? '正在启动安装…' : busy ? '正在安装…' : needModels || (needPython && pythonCanAuto) ? '一键安装缺失环境' : '暂无可自动安装的项',
+              ),
+            ),
+      ),
+    ),
+  )
+}
+
 /* ---------- Landing page with recorder console and meeting history ---------- */
 
 function HomeView({
@@ -2858,6 +3282,7 @@ function HomeView({
   onImportAudio,
   importUpload,
   onOpenSettings,
+  onOpenBootstrap,
   onRefresh,
   onRequestDelete,
   deletingId,
@@ -2868,6 +3293,7 @@ function HomeView({
   const support = (st && st.support) || {}
   const models = (st && st.models) || {}
   const download = (st && st.download) || null
+  const bootstrap = (st && st.bootstrap) || null
   const activeId = overview && overview.activeId ? overview.activeId : null
   const meetings = overview && Array.isArray(overview.meetings) ? overview.meetings : []
   const downloading = !!(download && download.active)
@@ -2925,11 +3351,14 @@ function HomeView({
     activeBaseRef.current.ms +
     (st && st.status === 'recording' && !st.paused ? Math.max(0, now - activeBaseRef.current.at) : 0)
 
-  const startDisabled = !st || !coreReady || !!activeId || starting || stopping
+  const envBlocked = !!(bootstrap && (bootstrap.models?.core !== true || bootstrap.python?.ready !== true))
+  const startDisabled = !st || !coreReady || !!activeId || starting || stopping || envBlocked
   const startHint = !st
     ? '正在连接本地录音服务'
     : activeId
       ? '已有一段录音正在进行'
+      : envBlocked
+        ? '请先完成运行环境初始化'
       : !coreReady
         ? '请先下载本地语音模型'
         : '实时转写 · 自动保存 · 本地处理'
@@ -2974,6 +3403,18 @@ function HomeView({
             { className: 'rm-top-pill' },
             h(Icon, { name: 'sparkles', size: 13 }),
             'AI 图文纪要',
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: cx('rm-top-pill rm-top-setup', bootstrap && bootstrap.ready === false && 'warn'),
+              onClick: onOpenBootstrap,
+              'aria-label': '初始化检查',
+              title: '检查模型、Python 运行环境和下载源',
+            },
+            h(Icon, { name: 'shield', size: 13 }),
+            bootstrap && bootstrap.ready === false ? '环境待初始化' : '初始化检查',
           ),
           h(
             'button',
@@ -5176,6 +5617,7 @@ function SettingsView({
   onDownloadAsrModel,
   onRemoveAsrModel,
   onRefresh,
+  onOpenBootstrap,
 }) {
   const st = (overview && overview.state) || {}
   const locked = st.status === 'recording'
@@ -5980,6 +6422,18 @@ function SettingsView({
           {
             type: 'button',
             className: 'rm-btn',
+            onClick: onOpenBootstrap,
+            'aria-label': '初始化检查',
+            title: '检查模型、Python 运行环境和下载源',
+          },
+          h(Icon, { name: 'shield', size: 14 }),
+          '初始化检查',
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'rm-btn',
             onClick: onRefresh,
             'aria-label': '刷新界面',
             title: '重新加载 DSH 界面，以显示最新版本的插件界面',
@@ -6408,6 +6862,7 @@ function App() {
   const [deleteBusy, setDeleteBusy] = React.useState(false)
   const [deleteError, setDeleteError] = React.useState('')
   const [importUpload, setImportUpload] = React.useState(null)
+  const [bootstrapOpen, setBootstrapOpen] = React.useState(false)
 
   const ctrlRef = React.useRef(captureBridge.controller)
   const levelRef = React.useRef(0)
@@ -6423,6 +6878,20 @@ function App() {
   const importUploadRef = React.useRef(null)
   const aliveRef = React.useRef(true)
   const noticeTimerRef = React.useRef(null)
+  const bootstrapDismissedRef = React.useRef(false)
+  const bootstrapState = overview && overview.state ? overview.state.bootstrap || null : null
+  const bootstrapReady = !!(bootstrapState && bootstrapState.ready === true)
+
+  React.useEffect(() => {
+    if (bootstrapState && bootstrapState.ready === false && !bootstrapDismissedRef.current) {
+      setBootstrapOpen(true)
+    }
+  }, [bootstrapState !== null, bootstrapReady])
+
+  const closeBootstrap = React.useCallback(() => {
+    bootstrapDismissedRef.current = true
+    setBootstrapOpen(false)
+  }, [])
 
   const pushNotice = React.useCallback((text, type = 'info', action = null) => {
     if (!text) return
@@ -6744,6 +7213,10 @@ function App() {
       if (st.status === 'recording') {
         if (current.activeId) openMeeting(current.activeId)
         throw new Error('当前已有一段录音正在进行')
+      }
+      if (st.bootstrap && (st.bootstrap.models?.core !== true || st.bootstrap.python?.ready !== true)) {
+        setBootstrapOpen(true)
+        throw new Error('请先完成运行环境初始化：语音模型、Python 运行环境与 Markdown 组件')
       }
       if (!st.models || st.models.core !== true) {
         throw new Error('首次使用前，请先下载本地语音识别模型')
@@ -7075,6 +7548,7 @@ function App() {
       onDownloadAsrModel: handleDownloadAsrModel,
       onRemoveAsrModel: handleRemoveAsrModel,
       onRefresh: handleRefreshInterface,
+      onOpenBootstrap: () => setBootstrapOpen(true),
     })
   } else if (selectedId && !detail) {
     const loadingTitle = detailError
@@ -7195,6 +7669,10 @@ function App() {
       onStopOrphan: handleStopOrphan,
       onOpenMeeting: openMeeting,
       onOpenSettings: () => setSettingsOpen(true),
+      onOpenBootstrap: () => {
+        bootstrapDismissedRef.current = false
+        setBootstrapOpen(true)
+      },
       onRefresh: handleRefreshInterface,
       onDownloadModels: handleDownloadModels,
       onImportAudio: handleImportAudio,
@@ -7210,6 +7688,15 @@ function App() {
     'div',
     { className: 'rm-root' },
     content,
+    bootstrapOpen && bootstrapState
+      ? h(BootstrapDialog, {
+          bootstrap: bootstrapState,
+          download: overview && overview.state ? overview.state.download || null : null,
+          onClose: closeBootstrap,
+          onRefresh: refreshOverview,
+          pushNotice,
+        })
+      : null,
     deleteRequest
       ? h(DeleteMeetingDialog, {
           meeting: deleteRequest,

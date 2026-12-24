@@ -9,7 +9,8 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { delimiter, dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import {
   atomicWrite,
   existsMeeting,
@@ -22,6 +23,18 @@ import {
 const TONES = new Set(['confirmed', 'direction', 'open', 'mixed', 'muted'])
 const DIAGRAM_KINDS = new Set(['mindmap', 'structure', 'flow', 'paths'])
 const SKILL_TITLE = 'audio-meeting-minutes'
+// markdown is pure Python. Shipping it beside the plugin lets a freshly
+// downloaded embedded Python render the report without pip or a network call.
+const VENDOR_PYDEPS = join(dirname(fileURLToPath(import.meta.url)), '..', 'vendor', 'pydeps')
+
+function pythonEnvironment(env = process.env) {
+  return {
+    ...env,
+    PYTHONIOENCODING: 'utf-8',
+    PYTHONUTF8: '1',
+    PYTHONPATH: [env.PYTHONPATH, VENDOR_PYDEPS].filter(Boolean).join(delimiter),
+  }
+}
 
 const pad2 = value => String(value).padStart(2, '0')
 
@@ -691,7 +704,7 @@ function probePython(candidate, env = process.env) {
       encoding: 'utf8',
       timeout: 10000,
       windowsHide: true,
-      env: { ...env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' },
+      env: pythonEnvironment(env),
     })
     if (result.status !== 0) return null
     // `py -3` is only a launcher. Keep the concrete interpreter path it
@@ -708,8 +721,10 @@ function probePython(candidate, env = process.env) {
 }
 
 /** 选中第一个既能运行、又带 markdown 库（用于分析章节）的 Python；没有则返回 null。 */
-export function findPython({ env = process.env, osPlatform = process.platform, home = homedir(), probe = probePython } = {}) {
-  for (const candidate of pythonCandidates(env, osPlatform, home)) {
+export function findPython({ env = process.env, osPlatform = process.platform, home = homedir(), probe = probePython, extra = [] } = {}) {
+  const candidates = pythonCandidates(env, osPlatform, home)
+  if (Array.isArray(extra)) candidates.push(...extra)
+  for (const candidate of candidates) {
     try {
       const executable = probe(candidate, env)
       if (typeof executable === 'string' && executable.trim()) return executable.trim()
@@ -724,7 +739,7 @@ function runProcess(command, args, options = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       cwd: options.cwd,
-      env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' },
+      env: pythonEnvironment(),
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true,
     })
@@ -779,11 +794,19 @@ export function parseValidation(stdout) {
   return null
 }
 
-export function createRecordingGenerator({ llm, paths, log = () => {}, lifecycle = { disposed: false } }) {
+export function createRecordingGenerator({ llm, paths, log = () => {}, lifecycle = { disposed: false }, getPreferredPython = null }) {
   const jobs = new Map()
   const skillDir = join(paths.root, 'skills', SKILL_TITLE)
   const skill = loadSkill(skillDir)
-  let python = findPython()
+  const preferredPython = () => {
+    try {
+      const value = typeof getPreferredPython === 'function' ? getPreferredPython() : ''
+      return typeof value === 'string' && value.trim() ? value.trim() : null
+    } catch {
+      return null
+    }
+  }
+  let python = preferredPython() || findPython()
   if (!python) log('generate: 未找到可用的 Python 3（需要 markdown 库），首次生成前会再次探测')
   const validateScript = join(skillDir, 'scripts', 'validate_meeting.py')
   const renderScript = join(skillDir, 'scripts', 'render.py')
@@ -839,7 +862,7 @@ export function createRecordingGenerator({ llm, paths, log = () => {}, lifecycle
     if (captions.length === 0 && !notes.trim()) {
       throw new Error('这场录音还没有转写文本或人工笔记，暂时无法生成纪要。请完成录音后重试。')
     }
-    if (!python) python = findPython()
+    if (!python) python = preferredPython() || findPython()
     if (!python) {
       const error = new Error(
         '未找到可用的 Python 3 运行环境（需要 markdown 库），无法校验并生成 AI 纪要。请安装 Python 3 后执行“python -m pip install markdown”，或把环境变量 DSH_RECORDING_MINUTES_PYTHON 设为 python 可执行文件的完整路径后重试。',

@@ -20,6 +20,7 @@ export function buildStateView({
   refinement,
   remoteAudioState,
   downloadState,
+  bootstrap,
   overlayLines,
   caps,
 }) {
@@ -62,6 +63,7 @@ export function buildStateView({
     importJob: importJob ?? null,
     support,
     download: downloadState ?? null,
+    bootstrap: bootstrap ?? null,
     translateTo: settings.translateTo ?? 'off',
     overlayLines,
     minutesModel: settings.minutesModel ?? 'auto',
