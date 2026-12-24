@@ -8,6 +8,7 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Worker } from 'node:worker_threads'
 import { hostModulesDir } from './lib/deps.js'
+import { resolveLiveAsr } from './lib/asr-models.js'
 import { createSegmenter } from './lib/asr.js'
 import { captionId, normalizeLang } from './lib/caption.js'
 import { modelStatus } from './lib/models.js'
@@ -111,6 +112,18 @@ export function createCapture(runtime) {
   let speechWorker = null
   let speechJobSeq = 0
   const speechJobs = new Map()
+  /**
+   * X-ASR is deliberately a second, independent worker. The optional streaming
+   * model must never block, delay or break the SenseVoice worker that still
+   * produces every final caption. If this worker fails, the old preview path
+   * takes over on the next frame.
+   */
+  let liveWorker = null
+  let liveWorkerModelId = null
+  let liveModelId = null
+  let liveFallback = false
+  let liveSeq = 0
+  const liveStreams = new Map()
   /** Final jobs that have been queued but not answered yet. */
   let pendingFinals = 0
   /** Set while a stopped meeting drains its last finals and writes its final files. */
@@ -183,6 +196,169 @@ export function createCapture(runtime) {
         reject(error)
       }
     })
+  }
+
+  function liveFailure(error, worker = liveWorker) {
+    liveFallback = true
+    liveStreams.clear()
+    if (worker && liveWorker === worker) {
+      liveWorker = null
+      liveWorkerModelId = null
+      try {
+        worker.terminate()
+      } catch {}
+    }
+    const message = String(error?.message || error || '流式识别失败')
+    if (runtime.state.status === 'recording') {
+      runtime.state.asrLive = {
+        modelId: liveModelId,
+        active: false,
+        reason: 'worker-error',
+        message,
+      }
+    }
+    console.warn(`[engine] 流式识别失败，已回退到 SenseVoice 预览: ${message}`)
+  }
+
+  function liveDraftLanguage(text, settings) {
+    return lockedMeetingLanguage(settings) ?? (/[\u3400-\u9fff]/.test(text) ? 'zh' : 'en')
+  }
+
+  function applyLiveDraft(active, text) {
+    const { state, settings } = runtime
+    if (!text || !isMeaningfulText(text)) return
+    const key = active.key
+    let entry = partials.get(key)
+    if (!entry) {
+      entry = { caption: null, lastAt: 0, pending: false }
+      partials.set(key, entry)
+    }
+    const now = Date.now()
+    const lang = liveDraftLanguage(text, settings)
+    let caption = entry.caption
+    if (!caption) {
+      state.seq += 1
+      caption = {
+        seq: state.seq,
+        id: captionId(state.seq),
+        t0: roundToHundredths(active.t0),
+        t1: roundToHundredths(active.t1),
+        text,
+        lang,
+        at: now,
+        partial: true,
+        ...(active.source ? { source: active.source } : {}),
+      }
+      entry.caption = caption
+      state.captions.push(caption)
+      if (state.captions.length > runtime.caps.maxCaptions) state.captions.shift()
+    } else {
+      if (caption.text === text) {
+        caption.t0 = roundToHundredths(active.t0)
+        caption.t1 = roundToHundredths(active.t1)
+        return
+      }
+      caption.text = text
+      caption.t0 = roundToHundredths(active.t0)
+      caption.t1 = roundToHundredths(active.t1)
+      caption.lang = lang
+    }
+    entry.lastAt = now
+    writeCaptionLine(caption, active.dir)
+    runtime.broadcast({ type: 'caption', caption })
+  }
+
+  function handleLiveMessage(message) {
+    if (!message || typeof message !== 'object') return
+    if (message.type === 'fatal') {
+      liveFailure(new Error(message.message || '流式识别失败'))
+      return
+    }
+    if (message.type !== 'result') return
+    const active = liveStreams.get(message.key)
+    if (!active || active.id !== message.id) return
+    const { state, settings } = runtime
+    if (state.status !== 'recording' || state.paused || state.dir !== active.dir) return
+    if (settings.streamPreview === false) return
+    applyLiveDraft(active, String(message.text || '').trim())
+  }
+
+  function ensureLiveWorker() {
+    if (liveWorker) return liveWorker
+    if (!liveModelId) throw new Error('未启用流式识别模型')
+    const worker = new Worker(new URL('./lib/stream-asr-worker.js', import.meta.url), {
+      workerData: {
+        models: runtime.models,
+        modelId: liveModelId,
+        threads: 2,
+        hostModules: hostModulesDir(),
+      },
+    })
+    worker.unref?.()
+    worker.on('message', handleLiveMessage)
+    worker.on('error', error => {
+      console.error('[engine] 流式识别 worker 异常:', error?.message || error)
+      if (liveWorker === worker) liveFailure(error, worker)
+    })
+    worker.on('exit', code => {
+      if (liveWorker !== worker) return
+      if (code !== 0) liveFailure(new Error(`流式识别 worker 退出（${code}）`), worker)
+      else {
+        liveWorker = null
+        liveWorkerModelId = null
+      }
+    })
+    liveWorker = worker
+    liveWorkerModelId = liveModelId
+    return worker
+  }
+
+  function startLiveStream(source, preview) {
+    const worker = ensureLiveWorker()
+    const key = partialKey(source)
+    const id = `live-${++liveSeq}`
+    const active = {
+      key,
+      id,
+      source,
+      dir: runtime.state.dir,
+      t0: preview.t0,
+      t1: preview.t1,
+    }
+    liveStreams.set(key, active)
+    try {
+      worker.postMessage({ type: 'start', key, id, samples: preview.samples })
+    } catch (error) {
+      liveStreams.delete(key)
+      throw error
+    }
+    return active
+  }
+
+  function feedLiveStream(active, samples) {
+    const worker = ensureLiveWorker()
+    active.t1 += samples.length / SAMPLE_RATE
+    worker.postMessage({ type: 'audio', key: active.key, id: active.id, samples })
+  }
+
+  function endLiveStream(source) {
+    const key = partialKey(source)
+    const active = liveStreams.get(key)
+    if (!active) return
+    liveStreams.delete(key)
+    try {
+      liveWorker?.postMessage({ type: 'end', key, id: active.id })
+    } catch {}
+  }
+
+  function endAllLiveStreams() {
+    for (const source of [...liveStreams.keys()]) endLiveStream(source)
+  }
+
+  function markLiveStarted() {
+    const previous = runtime.state.asrLive
+    if (previous && previous.active && !previous.reason) return
+    runtime.state.asrLive = { modelId: liveModelId, active: true, reason: null }
   }
 
   function maybeCompleteClosing() {
@@ -290,6 +466,31 @@ export function createCapture(runtime) {
     state.captions = []
     state.seq = 0
     partials.clear()
+    liveStreams.clear()
+    liveFallback = false
+    const live = resolveLiveAsr(runtime.models, settings)
+    liveModelId = live.installed ? live.id : null
+    if (liveWorker && liveWorkerModelId !== liveModelId) {
+      const oldWorker = liveWorker
+      liveWorker = null
+      liveWorkerModelId = null
+      try {
+        oldWorker.terminate()
+      } catch {}
+    }
+    const previewEnabled = settings.streamPreview !== false
+    state.asrLive = {
+      modelId: live.id || settings.asrLiveModel || null,
+      active: Boolean(liveModelId && previewEnabled),
+      reason: !previewEnabled
+        ? 'preview-disabled'
+        : liveModelId
+          ? null
+          : settings.asrLiveModel === 'sensevoice'
+            ? 'legacy'
+            : 'model-missing',
+      ...(live.id && !live.installed ? { message: '所选流式模型尚未下载' } : {}),
+    }
     runtime.diarization.resetJob()
     state.speakerCount = 0
     state.speakerQuality = null
@@ -336,6 +537,12 @@ export function createCapture(runtime) {
     if (state.status !== 'recording' || state.paused) return false
     state.paused = true
     state.pausedAt = Date.now()
+    // Drop the open draft streams on pause. No audio is accepted while paused;
+    // the next unpaused frame starts a fresh stream from the VAD snapshot.
+    endAllLiveStreams()
+    if (state.asrLive?.active === true && !state.asrLive.reason) {
+      state.asrLive = { ...state.asrLive, active: false, reason: 'paused' }
+    }
     runtime.broadcast({ type: 'status', status: 'recording', paused: true, dir: state.dir })
     return true
   }
@@ -346,6 +553,9 @@ export function createCapture(runtime) {
     if (state.pausedAt) state.pausedTotalMs = (state.pausedTotalMs ?? 0) + (Date.now() - state.pausedAt)
     state.pausedAt = null
     state.paused = false
+    if (state.asrLive?.reason === 'paused') {
+      state.asrLive = { ...state.asrLive, active: true, reason: null }
+    }
     runtime.broadcast({ type: 'status', status: 'recording', paused: false, dir: state.dir })
     return true
   }
@@ -355,7 +565,7 @@ export function createCapture(runtime) {
    * open the bounded backfill window.
    */
   service.stop = () => {
-    const { state } = runtime
+    const { state, settings } = runtime
     if (state.status !== 'recording') return
     if (state.paused && state.pausedAt) {
       state.pausedTotalMs = (state.pausedTotalMs ?? 0) + (Date.now() - state.pausedAt)
@@ -381,6 +591,9 @@ export function createCapture(runtime) {
       }
     }
     tail.sort((a, b) => a.t0 - b.t0)
+    // Flush has closed every VAD stream. Drop the draft streams before the tail
+    // finals take over their caption ids, so no late partial can reopen one.
+    endAllLiveStreams()
     for (const segment of tail) service.emit(segment)
     // A preview that never produced a VAD-closable segment still must not leave
     // a caret spinning after the recording ends.
@@ -405,6 +618,14 @@ export function createCapture(runtime) {
           captions: state.captions.length,
           language: runtime.language,
           models: runtime.models,
+          // Snapshot the recognition path this recording actually took. These
+          // ids stay with the saved meeting even after the next model switch.
+          asr: {
+            requestedLiveModel: state.asrLive?.modelId ?? settings.asrLiveModel ?? null,
+            liveStreaming: state.asrLive?.active === true,
+            liveFallbackReason: state.asrLive?.reason ?? null,
+            finalModel: settings.asrFinalModel || 'sensevoice',
+          },
         },
         null,
         2,
@@ -422,6 +643,7 @@ export function createCapture(runtime) {
       )
     }
     state.status = 'idle'
+    if (state.asrLive) state.asrLive = { ...state.asrLive, active: false }
     runtime.voiceprints?.resetLive()
     // The only window in which the host may still fill gaps on its own. It is
     // bounded, and it is not re-opened by a restart: a restored meeting has no
@@ -751,6 +973,11 @@ export function createCapture(runtime) {
       runtime.wavWriter.write(mixed)
     }
 
+    const { settings } = runtime
+    const previewEnabled = settings.streamPreview !== false
+    if (!previewEnabled) endAllLiveStreams()
+    const liveMinRms = Number(settings.minRms ?? 0.002)
+
     // Each source has its own VAD clock: both start at worklet frame zero and
     // every frame carries both channels, so their timestamps share one timeline.
     for (let channel = 0; channel < tracked.sources.length; channel++) {
@@ -758,11 +985,52 @@ export function createCapture(runtime) {
       if (!tracked.segmenters[source]) {
         tracked.segmenters[source] = segmenterFor(runtime, source)
       }
-      for (const segment of tracked.segmenters[source].feed(channels[channel])) {
+      const segmenter = tracked.segmenters[source]
+      const key = partialKey(source)
+      const liveCapable = previewEnabled && liveModelId && !liveFallback
+      const hadLive = liveStreams.has(key)
+      const segments = segmenter.feed(channels[channel])
+      for (const segment of segments) {
         segment.source = source
+        // Close the draft stream before its final job is queued. service.emit
+        // reads partials synchronously, so this is what lets the final reuse
+        // the same caption id and replace text typewriter-style.
+        if (hadLive || liveStreams.has(key)) endLiveStream(source)
         service.emit(segment)
       }
-      service.emitPartial(source, tracked.segmenters[source])
+      if (!previewEnabled) continue
+      if (!liveCapable) {
+        service.emitPartial(source, segmenter)
+        continue
+      }
+      try {
+        if (segments.length > 0) {
+          // A closed utterance may share this frame with the start of the next
+          // one. Start its draft only after the previous final was queued.
+          if (segmenter.hasActiveSpeech()) {
+            const next = segmenter.preview()
+            if (next && segmentRms(next.samples) >= liveMinRms) {
+              startLiveStream(source, next)
+              markLiveStarted()
+            }
+          }
+        } else {
+          const active = liveStreams.get(key)
+          if (active) {
+            if (segmenter.hasActiveSpeech()) feedLiveStream(active, channels[channel])
+            else endLiveStream(source)
+          } else if (segmenter.hasActiveSpeech()) {
+            const preview = segmenter.preview()
+            if (preview && segmentRms(preview.samples) >= liveMinRms) {
+              startLiveStream(source, preview)
+              markLiveStarted()
+            }
+          }
+        }
+      } catch (error) {
+        if (!liveFallback) liveFailure(error)
+        service.emitPartial(source, segmenter)
+      }
     }
   }
 

@@ -1,6 +1,6 @@
 {
   "name": "dsh-recording-minutes",
-  "version": "1.0.1",
+  "version": "1.2.2",
   "type": "module",
   "description": "实时录音纪要：录制与暂停、系统声与麦克风、音量波动、实时转写、说话人标记、可编辑笔记与图文 AI 纪要",
   "author": "YQing0123",
@@ -42,6 +42,7 @@
     "sidecar",
     "locale/*.json",
     "docs/THIRD_PARTY.md",
+    "docs/ASR_MODELS.md",
     "docs/screenshots",
     "icon.svg",
     "scripts",
@@ -91,6 +92,10 @@
   },
   "scripts": {
     "build:client": "node scripts/build-client.mjs",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "test:asr": "node --test scripts/test-asr-models.mjs",
+    "test": "npm run check && npm run test:asr && npm run test:download && npm run test:generator",
+    "test:generator": "node --test scripts/test-generator-python.mjs",
+    "test:download": "node --test scripts/test-download-mirrors.mjs"
   }
 }

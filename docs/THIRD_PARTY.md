@@ -30,3 +30,15 @@ downloaded separately and remain under their own licenses.
 SenseVoice, Silero VAD and Whisper are downloaded separately and keep their
 respective upstream licenses. See each model card in the downloaded cache for
 the exact terms.
+
+## Real-time ASR model
+
+- **X-ASR-zh-en** — source project
+  [Gilgamesh-J/X-ASR](https://github.com/Gilgamesh-J/X-ASR), Apache License 2.0.
+  The plugin downloads the sherpa-onnx transducer conversion (480 ms or 960 ms
+  chunk, int8, with punctuation and true case) from the official
+  [sherpa-onnx `asr-models` release](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models).
+  Both archives are pinned by SHA-256 in `lib/asr-catalog.js` and downloaded on
+  demand only; they are not bundled with the plugin. The public WER/CER
+  figures shown in the settings chooser are the vendor-reported model-card
+  numbers, not measurements made by this plugin.

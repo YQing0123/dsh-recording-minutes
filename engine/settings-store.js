@@ -17,6 +17,14 @@ import { closeSync, copyFileSync, fsyncSync, openSync, readFileSync, renameSync,
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { DEFAULT_SETTINGS, defaultSettingsForPlatform } from '../lib/contracts.js'
+import {
+  DEFAULT_FINAL_ASR_MODEL,
+  DEFAULT_LIVE_ASR_MODEL,
+  LEGACY_LIVE_ASR_MODEL,
+  isFinalAsrModel,
+  isLegacyLiveAsrModel,
+  isLiveAsrModel,
+} from '../lib/asr-catalog.js'
 
 export { DEFAULT_SETTINGS }
 
@@ -188,6 +196,11 @@ function normalizeValues(stored, platform = process.platform) {
     micProcessing: normalizeMicProcessing(merged.micProcessing),
     micDeviceId: normalizeMicDeviceId(merged.micDeviceId),
     farField: normalizeBoolean(merged.farField, defaults.farField),
+    asrLiveModel:
+      merged.asrLiveModel === LEGACY_LIVE_ASR_MODEL || isLiveAsrModel(merged.asrLiveModel)
+        ? merged.asrLiveModel
+        : DEFAULT_LIVE_ASR_MODEL,
+    asrFinalModel: isFinalAsrModel(merged.asrFinalModel) ? merged.asrFinalModel : DEFAULT_FINAL_ASR_MODEL,
     streamPreview: normalizeBoolean(merged.streamPreview, defaults.streamPreview),
   }
 }

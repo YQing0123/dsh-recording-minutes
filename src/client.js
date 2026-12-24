@@ -3,6 +3,13 @@ const NS = 'recording-minutes'
 // The host registers its prefix handler directly under the DSH web origin.
 const API = '/recording-minutes'
 const DICT = { title: '录音纪要' }
+// Injected by scripts/build-client.mjs from lib/asr-catalog.js. In an old
+// bundle without the injected value the section simply stays hidden.
+const ASR_CATALOG = (typeof __RM_ASR_CATALOG__ === 'object' && __RM_ASR_CATALOG__) || {
+  models: [],
+  benchmarks: { columns: [], results: {} },
+  defaults: {},
+}
 const STAGE_ITEMS = [
   { key: 'draft', label: '梳理摘要、章节与关键观点' },
   { key: 'validate', label: '校验结构与证据引用' },
@@ -198,6 +205,45 @@ async function apiRequest(path, options = {}) {
   return data
 }
 
+/** Raw multipart-free upload with byte progress; apiRequest always sends JSON. */
+function uploadAudioFile(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', `${API}/api/import/audio?name=${encodeURIComponent(file.name || 'audio.wav')}`)
+    xhr.withCredentials = true
+    xhr.setRequestHeader('content-type', 'application/octet-stream')
+    xhr.upload.onprogress = event => {
+      if (typeof onProgress === 'function' && event.lengthComputable && event.total > 0) {
+        onProgress(Math.max(0, Math.min(1, event.loaded / event.total)))
+      }
+    }
+    xhr.onerror = () => reject(new Error('无法连接到录音纪要服务，请确认插件已加载'))
+    xhr.onabort = () => reject(new Error('音频上传已取消'))
+    xhr.onload = () => {
+      let data = null
+      try {
+        data = xhr.responseText ? JSON.parse(xhr.responseText) : null
+      } catch {
+        data = xhr.responseText || null
+      }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        if (typeof onProgress === 'function') onProgress(1)
+        resolve(data || {})
+        return
+      }
+      const message =
+        data && typeof data === 'object' && typeof data.error === 'string'
+          ? data.error
+          : `音频上传失败（${xhr.status || '网络错误'}）`
+      const error = new Error(message)
+      error.status = xhr.status
+      error.data = data
+      reject(error)
+    }
+    xhr.send(file)
+  })
+}
+
 function Icon({ name, size = 18, className, style, strokeWidth = 1.8 }) {
   let children = null
   switch (name) {
@@ -271,6 +317,9 @@ function Icon({ name, size = 18, className, style, strokeWidth = 1.8 }) {
       break
     case 'download':
       children = [h('path', { key: 'a', d: 'M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14' })]
+      break
+    case 'upload':
+      children = [h('path', { key: 'a', d: 'M12 16V5M7.5 9L12 4.5 16.5 9M5 20h14' })]
       break
     case 'users':
       children = [
@@ -1185,6 +1234,9 @@ function SummaryPanel({ detail, id, routes, settings, onRefresh, pushNotice }) {
       label: `${route.name || route.model} · ${route.provider}`,
     }))
   const summaryUrl = `${API}/api/meetings/${encodeURIComponent(id)}/summary.html?v=${encodeURIComponent(String(detail.summaryUpdatedAt || ''))}`
+  // The desktop shell denies new dsh-app:// windows; this absolute http(s)
+  // link is signed by the host and is forwarded to the system browser.
+  const summaryOpenUrl = detail.summaryOpenUrl || summaryUrl
   const stamp = detail.summaryUpdatedAt ? formatShortDate(new Date(detail.summaryUpdatedAt).toISOString()) : ''
 
   React.useEffect(() => {
@@ -1254,7 +1306,7 @@ function SummaryPanel({ detail, id, routes, settings, onRefresh, pushNotice }) {
             {
               type: 'button',
               className: 'rm-btn ghost small',
-              onClick: () => window.open(summaryUrl, '_blank', 'noopener,noreferrer'),
+              onClick: () => window.open(summaryOpenUrl, '_blank', 'noopener,noreferrer'),
             },
             h(Icon, { name: 'external', size: 14 }),
             '新窗口',
@@ -2630,6 +2682,8 @@ function HomeView({
   onStopOrphan,
   onOpenMeeting,
   onDownloadModels,
+  onImportAudio,
+  importUpload,
   onOpenSettings,
   onRefresh,
   onRequestDelete,
@@ -2652,6 +2706,43 @@ function HomeView({
   const diarizationReady = models.diarization === true
   const systemSupported = support.systemAudio === true
   const recordingActive = !!activeId || (st && st.status === 'recording')
+  const importJob = st && st.importJob && typeof st.importJob === 'object' ? st.importJob : null
+  const importJobActive = !!(importJob && importJob.active)
+  const uploadActive = !!(importUpload && importUpload.active)
+  const uploadFailed = !!(importUpload && importUpload.failed)
+  const importBusy = uploadActive || importJobActive
+  const importBlocked = recordingActive || starting || stopping || importBusy || !coreReady
+  const importInputRef = React.useRef(null)
+  const importPct = uploadActive
+    ? Math.round(Math.max(0, Math.min(1, Number(importUpload.progress) || 0)) * 100)
+    : importJobActive
+      ? Math.round(Math.max(0, Math.min(1, Number(importJob.progress) || 0)) * 100)
+      : 0
+  const importHint = recordingActive
+    ? '录音进行中，结束并保存后可导入'
+    : !coreReady
+      ? '请先在设置中下载语音识别模型'
+      : uploadActive
+        ? '正在上传音频'
+        : importJobActive
+          ? '正在解析音频'
+          : '支持 WAV、FLAC、MP3、AAC 等格式'
+  const importButtonLabel = uploadActive
+    ? `上传中 ${importPct}%`
+    : importJobActive
+      ? `解析中 ${importPct}%`
+      : '导入音频解析'
+  const importButtonTitle = uploadFailed ? `上次导入失败：${importUpload.error || '请确认音频文件完整后重试'}` : importHint
+
+  function chooseImportFile() {
+    if (importBlocked) return
+    if (importInputRef.current) importInputRef.current.click()
+  }
+
+  function acceptImportFile(file) {
+    if (!file || importBlocked || typeof onImportAudio !== 'function') return
+    onImportAudio(file)
+  }
 
   const activeBaseRef = React.useRef({ ms: 0, at: Date.now() })
   React.useEffect(() => {
@@ -2978,7 +3069,42 @@ function HomeView({
             h('h2', { className: 'rm-section-title' }, '历史录音纪要'),
             h('span', { className: 'rm-count-pill' }, meetings.length),
           ),
-          h('span', { className: 'rm-section-sub' }, '最近的录音会显示在最前面；所有记录都保存在本机'),
+          h(
+            'div',
+            { className: 'rm-history-tools' },
+            h(
+              'span',
+              { className: 'rm-section-sub rm-history-formats', id: 'rm-import-formats' },
+              '支持 WAV、FLAC、MP3、AAC 等格式',
+            ),
+            h('input', {
+              ref: importInputRef,
+              type: 'file',
+              className: 'rm-import-input',
+              accept: '.wav,.flac,.mp3,.aac,.m4a,.mp4,.mov,.ogg,.oga,.opus,.wma,.aif,.aiff,.webm,.mkv,audio/*',
+              tabIndex: -1,
+              'aria-hidden': true,
+              onChange: event => {
+                const file = event.target.files && event.target.files[0]
+                event.target.value = ''
+                acceptImportFile(file)
+              },
+            }),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'rm-btn small rm-history-import-btn',
+                onClick: chooseImportFile,
+                disabled: importBlocked,
+                title: importButtonTitle,
+                'aria-describedby': 'rm-import-formats',
+                'aria-busy': importBusy || undefined,
+              },
+              h(Icon, { name: uploadActive ? 'loading' : 'upload', size: 13, className: uploadActive ? 'rm-spin' : undefined }),
+              importButtonLabel,
+            ),
+          ),
         ),
         !overview && !loadError
           ? h(
@@ -3037,6 +3163,9 @@ function HomeView({
                           { className: 'rm-row-top' },
                           h('span', { className: 'rm-row-title' }, meeting.title || '未命名录音纪要'),
                           isLiveRow ? h('span', { className: 'rm-chip accent' }, h(Icon, { name: 'wave', size: 11 }), '录音中') : null,
+                          meeting.source === 'import'
+                            ? h('span', { className: 'rm-chip' }, h(Icon, { name: 'upload', size: 11 }), '导入音频')
+                            : null,
                           meeting.hasSummary ? h('span', { className: 'rm-chip green' }, '已生成 AI 纪要') : null,
                           meeting.hasNotes ? h('span', { className: 'rm-chip' }, '含笔记') : null,
                         ),
@@ -3262,6 +3391,33 @@ function DetailView({
     { id: 'notes', label: '笔记', icon: 'note' },
   ]
   const jobRunning = detail.job && detail.job.status === 'running'
+  const importJob = detail.importJob && typeof detail.importJob === 'object' ? detail.importJob : null
+  const importing = detail.isImporting === true || !!(importJob && importJob.active)
+  const importFailed = !!(importJob && importJob.failed)
+  const importPct = Math.round(Math.max(0, Math.min(1, Number(importJob && importJob.progress) || 0)) * 100)
+  const importPhaseText =
+    importJob && importJob.phase
+      ? ({ loading: '准备音频', vad: '分析语音', transcribe: '转写中', saving: '保存逐字稿' }[importJob.phase] ||
+        '正在转写')
+      : '正在准备转写'
+  const importFailureText =
+    (importJob && importJob.message && String(importJob.message).trim()) ||
+    ({
+      'no-speech': '没有识别到清晰的语音内容',
+      'import-busy': '已有音频正在导入，请稍后重试',
+      'meeting-busy': '这篇记录正在处理其他任务，请稍后再试',
+      'model-missing': '本地语音识别模型尚未就绪',
+    }[importJob && importJob.error] ||
+      '请检查音频内容，或删除这篇记录后重新导入。')
+  const importFailureNoticeRef = React.useRef('')
+
+  React.useEffect(() => {
+    if (!importFailed || !importJob) return
+    const key = `${selectedId || ''}:${importJob.id || importJob.meetingId || ''}`
+    if (!key || importFailureNoticeRef.current === key) return
+    importFailureNoticeRef.current = key
+    pushNotice(`音频转写未完成：${importFailureText}`, 'error')
+  }, [importFailed, importJob, importFailureText, selectedId, pushNotice])
 
   const transcriptEmpty = captions.length === 0
 
@@ -3436,6 +3592,50 @@ function DetailView({
             ),
           )
         : null,
+      importing
+        ? h(
+            'div',
+            { className: 'rm-import-detail-box', role: 'status' },
+            h(
+              'div',
+              { className: 'rm-import-detail-row' },
+              h(Icon, { name: 'upload', size: 15 }),
+              h('span', { className: 'rm-import-detail-text' }, '正在导入音频并生成逐字稿', h('small', null, `${importPhaseText}${importPct > 0 ? ` · ${importPct}%` : ''}`)),
+              h('span', { className: 'rm-import-detail-pct' }, importPct > 0 ? `${importPct}%` : '处理中'),
+            ),
+            h(
+              'div',
+              { className: 'rm-import-progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': importPct },
+              h('div', {
+                className: cx('rm-import-progress-bar', importPct <= 0 && 'indeterminate'),
+                style: importPct > 0 ? { width: `${importPct}%` } : undefined,
+              }),
+            ),
+            h(
+              'p',
+              { className: 'rm-import-detail-note' },
+              importJob && importJob.phase === 'transcribe'
+                ? '可以离开页面，后台会继续转写。完成后将自动识别讲话人，然后即可修改逐字稿和生成 AI 总结。'
+                : '音频处理完成后会自动识别讲话人，然后即可修改逐字稿和生成 AI 总结。',
+            ),
+          )
+        : importFailed
+          ? h(
+              'div',
+              { className: 'rm-import-detail-box error', role: 'alert' },
+              h(
+                'div',
+                { className: 'rm-import-detail-row' },
+                h(Icon, { name: 'alert', size: 15 }),
+                h(
+                  'span',
+                  { className: 'rm-import-detail-text' },
+                  '音频转写未完成',
+                  h('small', null, importFailureText),
+                ),
+              ),
+            )
+          : null,
       h(
         'div',
         { className: 'rm-detail-grid' },
@@ -3539,7 +3739,15 @@ function DetailView({
                     ? paused
                       ? '当前不会采集音频或转写。点击右上角的“继续”，新内容会继续出现在这里。'
                       : '保持自然说话。识别出的片段会带着时间和讲话人标记，一条一条出现在这里。'
-                    : '首次录音需要先下载本地语音模型。若这段录音没有捕获到声音，可以返回首页重新开始一段录音。',
+                    : importing
+                      ? '正在处理这段音频。转写完成后，逐字稿会自动出现在这里。'
+                      : importFailed
+                        ? `${importFailureText}。可以删除这篇记录后重新导入音频。`
+                        : diarizing
+                          ? '逐字稿正在区分讲话人，稍后会自动更新。'
+                          : detail.source === 'import'
+                            ? '这段音频里没有识别出清晰的语音内容。'
+                            : '首次录音需要先下载本地语音模型。若这段录音没有捕获到声音，可以返回首页重新开始一段录音。',
                 ),
               )
             : h(
@@ -4343,6 +4551,300 @@ function SettingsField({ id, label, hint, children, wide }) {
   )
 }
 
+function AsrSetupSection({
+  models,
+  benchmarks,
+  statuses,
+  selectedLive,
+  streamPreview,
+  download,
+  downloading,
+  locked,
+  onSelect,
+  onDownload,
+  onRemove,
+}) {
+  const catalogModels = Array.isArray(models) && models.length ? models : ASR_CATALOG.models || []
+  const liveModels = catalogModels
+    .filter(model => Array.isArray(model.roles) && (model.roles.includes('live') || model.roles.includes('legacy-live')))
+    .slice()
+    .sort((a, b) => Number(!!a.builtin) - Number(!!b.builtin) || (Number(a.chunkMs) || 0) - (Number(b.chunkMs) || 0))
+  if (!liveModels.length) return null
+
+  const bench = benchmarks || { columns: [], results: {}, note: '' }
+  const resultOf = model => (model && model.benchmarkId ? (bench.results || {})[model.benchmarkId] : null)
+  const cellText = value => (typeof value === 'number' && Number.isFinite(value) ? `${value.toFixed(2)}%` : '—')
+  const labelFor = model => (model.roles.includes('legacy-live') ? `${model.shortName} 旧预览` : model.shortName)
+  const displayName = model => (model.roles.includes('legacy-live') ? 'SenseVoice 整句预览（内置）' : model.name)
+  const selectedInstalled = liveModels.some(model => model.id === selectedLive && (statuses[model.id]?.installed === true || model.builtin))
+  const previewOn = streamPreview !== false
+  const recommendedId =
+    (ASR_CATALOG.defaults && ASR_CATALOG.defaults.live) ||
+    (liveModels.find(model => model.recommended && !model.builtin) || {}).id ||
+    ''
+  const recommendedModel = liveModels.find(model => model.id === recommendedId)
+  const downloadFailed = !!(download && download.failed)
+
+  function fact(text) {
+    return h('span', { className: 'rm-asr-fact' }, text)
+  }
+
+  function points(title, items) {
+    if (!Array.isArray(items) || !items.length) return null
+    return h(
+      'div',
+      { className: 'rm-asr-points' },
+      h('strong', null, title),
+      h('ul', null, items.map((item, index) => h('li', { key: index }, item))),
+    )
+  }
+
+  function modelCard(model) {
+    const status = statuses[model.id] || {}
+    const installed = model.builtin === true || status.installed === true
+    const selected = selectedLive === model.id
+    const thisDownload = downloading && download && String(download.label || '').includes(model.shortName)
+    return h(
+      'article',
+      { key: model.id, className: cx('rm-asr-card', selected && 'selected') },
+      h(
+        'div',
+        { className: 'rm-asr-card-head' },
+        h(
+          'div',
+          { className: 'rm-asr-card-title-wrap' },
+          h(
+            'div',
+            { className: 'rm-asr-card-title' },
+            h('span', null, displayName(model)),
+            model.recommended && !model.builtin
+              ? h('span', { className: 'rm-asr-badge accent' }, '默认推荐')
+              : null,
+            selected ? h('span', { className: 'rm-asr-badge' }, '当前选用') : null,
+          ),
+          h('p', { className: 'rm-asr-card-desc' }, model.description),
+        ),
+        h(
+          'span',
+          { className: cx('rm-asr-status', installed ? 'ok' : 'warn') },
+          h('span', { className: 'rm-asr-status-dot' }),
+          installed ? '已安装' : thisDownload ? '下载中…' : '未安装',
+        ),
+      ),
+      h(
+        'div',
+        { className: 'rm-asr-facts' },
+        fact(model.languages ? `语言：${model.languages}` : ''),
+        model.speedLabel ? fact(model.speedLabel) : null,
+        !model.builtin ? fact(`模型 ${formatBytes(model.installedBytes)} · 下载包 ${formatBytes(model.downloadBytes)}`) : null,
+      ),
+      h(
+        'div',
+        { className: 'rm-asr-detail' },
+        points('适合', model.advantages),
+        points('取舍', model.limits),
+      ),
+      model.bestFor || model.speedDetail
+        ? h(
+            'p',
+            { className: 'rm-asr-bestfor' },
+            h('strong', null, '怎么选：'),
+            model.bestFor || '',
+            model.speedDetail ? h('span', { className: 'rm-asr-speed-detail' }, model.speedDetail) : null,
+          )
+        : null,
+      h(
+        'div',
+        { className: 'rm-asr-card-foot' },
+        h(
+          'button',
+          {
+            type: 'button',
+            className: cx('rm-btn small', selected ? 'accent' : 'ghost', 'rm-asr-select'),
+            'aria-pressed': selected,
+            disabled: locked === true,
+            title: locked === true ? '录音进行中，结束并保存录音后再切换模型' : undefined,
+            onClick: () => onSelect(model.id),
+          },
+          h('span', { className: 'rm-asr-radio' }),
+          selected ? '已设为实时草稿' : '设为实时草稿',
+        ),
+        h(
+          'div',
+          { className: 'rm-asr-card-actions' },
+          !installed
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'rm-btn small accent',
+                  disabled: downloading || locked === true,
+                  onClick: () => onDownload(model.id),
+                },
+                h(Icon, { name: 'download', size: 13 }),
+                thisDownload ? '下载中…' : `下载 · ${formatBytes(model.downloadBytes)}`,
+              )
+            : null,
+          installed && !model.builtin && !selected
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'rm-btn small ghost',
+                  disabled: downloading || locked === true,
+                  onClick: () => onRemove(model.id),
+                },
+                h(Icon, { name: 'trash', size: 13 }),
+                '移除',
+              )
+            : null,
+        ),
+      ),
+      selected && !installed
+        ? h(
+            'p',
+            { className: 'rm-asr-warning' },
+            previewOn
+              ? '尚未安装：当前会回退到 SenseVoice 旧整句预览；下载完成后即可使用真流式草稿。'
+              : '尚未安装，且“实时浮现字幕”已关闭：录音时不会显示草稿；下载模型并开启实时字幕后才会显示。',
+          )
+        : null,
+      selected && installed && !previewOn
+        ? h('p', { className: 'rm-asr-warning' }, '已选择实时草稿模型，但“实时浮现字幕”当前关闭；开启后才会显示草稿。')
+        : null,
+    )
+  }
+
+  const bestByColumn = {}
+  for (const column of bench.columns || []) {
+    const values = liveModels
+      .map(model => resultOf(model)?.[column.key])
+      .filter(value => typeof value === 'number' && Number.isFinite(value))
+    bestByColumn[column.key] = values.length ? Math.min(...values) : null
+  }
+
+  return h(
+    React.Fragment,
+    null,
+    h(
+      'div',
+      { className: 'rm-asr-head' },
+      h('div', { className: 'rm-settings-title-block rm-asr-title' },
+        h('div', { className: 'rm-kicker' }, '可选调优模型'),
+        h('h3', null, '识别模型与实时字幕'),
+        h('p', null, '实时模型只决定“说话过程中”的草稿；停顿后的最终逐字稿始终由内置 SenseVoice 整句重识别并覆盖草稿。'),
+      ),
+    ),
+    h(
+      'div',
+      { className: cx('rm-asr-final', previewOn ? 'on' : 'off') },
+      h('span', { className: 'rm-asr-final-label' }, '最终识别'),
+      h(
+        'div',
+        null,
+        h('strong', null, 'SenseVoice int8（内置，无需下载）'),
+        h('small', null, 'VAD 断句后在句末输出整句终稿；切换实时草稿模型不会改变最终识别的准确率与语言范围。'),
+      ),
+      h('span', { className: 'rm-asr-final-state' }, previewOn ? '实时字幕已开启' : '实时字幕已关闭'),
+    ),
+    h(
+      'div',
+      { className: 'rm-asr-intro' },
+      h('span', null, '当前实时草稿：'),
+      h('strong', null, labelFor(liveModels.find(model => model.id === selectedLive) || liveModels[0])),
+      !selectedInstalled ? h('span', { className: 'rm-asr-intro-warn' }, '（未安装所选模型，将回退或不出草稿）') : null,
+      locked === true ? h('span', { className: 'rm-asr-intro-warn' }, '（录音进行中，模型选择已锁定）') : null,
+      recommendedModel && selectedLive !== recommendedId && locked !== true
+        ? h(
+            'button',
+            {
+              type: 'button',
+              className: 'rm-btn small ghost rm-asr-reset',
+              onClick: () => onSelect(recommendedId),
+            },
+            '恢复推荐 480ms',
+          )
+        : null,
+    ),
+    downloadFailed
+      ? h('p', { className: 'rm-asr-warning' }, `上次下载失败：${download.label || '请检查网络后重试'}。可以再次点击对应模型的下载按钮重试。`)
+      : null,
+    h('div', { className: 'rm-asr-cards' }, liveModels.map(modelCard)),
+    h(
+      'div',
+      { className: 'rm-asr-bench' },
+      h(
+        'div',
+        { className: 'rm-asr-bench-head' },
+        h('strong', null, '模型对比参考'),
+        h('small', null, '公开基准 · 越低越好；流式行与离线 SenseVoice 行不可直接当作同一排名'),
+      ),
+      h(
+        'div',
+        { className: 'rm-asr-table-wrap' },
+        h(
+          'table',
+          { className: 'rm-asr-table' },
+          h(
+            'thead',
+            null,
+            h(
+              'tr',
+              null,
+              h('th', null, '模型'),
+              (bench.columns || []).map(column =>
+                h('th', { key: column.key, title: column.title }, column.label),
+              ),
+            ),
+          ),
+          h(
+            'tbody',
+            null,
+            liveModels.map(model => {
+              const row = resultOf(model) || {}
+              return h(
+                'tr',
+                { key: model.id, className: selectedLive === model.id ? 'selected' : undefined },
+                h('th', { scope: 'row' }, labelFor(model)),
+                (bench.columns || []).map(column =>
+                  h(
+                    'td',
+                    {
+                      key: column.key,
+                      title: `${column.title || column.label}：${cellText(row[column.key])}`,
+                      className: row[column.key] === bestByColumn[column.key] ? 'best' : undefined,
+                    },
+                    cellText(row[column.key]),
+                  ),
+                ),
+              )
+            }),
+          ),
+        ),
+      ),
+      h(
+        'p',
+        { className: 'rm-asr-bench-note' },
+        bench.source || '',
+        bench.note ? ` ${bench.note}` : '',
+        bench.sourceUrl
+          ? h(
+              'a',
+              { href: bench.sourceUrl, target: '_blank', rel: 'noreferrer' },
+              '查看来源',
+              h(Icon, { name: 'external', size: 11 }),
+            )
+          : null,
+      ),
+      h(
+        'p',
+        { className: 'rm-asr-bench-note' },
+        '数值来自上游模型卡，未做本机实测；实际表现会受口音、远场、背景声和麦克风影响。',
+      ),
+    ),
+  )
+}
+
 function SettingsView({
   overview,
   settings: initialSettings,
@@ -4350,9 +4852,12 @@ function SettingsView({
   onSaved,
   pushNotice,
   onDownloadModels,
+  onDownloadAsrModel,
+  onRemoveAsrModel,
   onRefresh,
 }) {
   const st = (overview && overview.state) || {}
+  const locked = st.status === 'recording'
   const [tab, setTab] = React.useState('models')
   const [saved, setSaved] = React.useState(initialSettings || null)
   const [draft, setDraft] = React.useState(initialSettings || null)
@@ -4361,6 +4866,8 @@ function SettingsView({
   const [saving, setSaving] = React.useState(false)
   const [devices, setDevices] = React.useState([])
   const [justSaved, setJustSaved] = React.useState(false)
+  const [pendingAsr, setPendingAsr] = React.useState(null)
+  const [pendingSwitch, setPendingSwitch] = React.useState(null)
 
   async function loadSettings() {
     setLoading(true)
@@ -4400,6 +4907,22 @@ function SettingsView({
     }
   }, [])
 
+  React.useEffect(() => {
+    if (!pendingSwitch) return
+    const status = st && st.asrModels ? st.asrModels[pendingSwitch] : null
+    if (status && status.installed === true) {
+      const target = asList(ASR_CATALOG.models).find(model => model.id === pendingSwitch)
+      setDraft(prev => (prev ? { ...prev, asrLiveModel: pendingSwitch } : prev))
+      setPendingSwitch(null)
+      pushNotice(`已下载${target ? ` ${target.shortName}` : '模型'}并选中，点击保存设置后从下一场录音生效`, 'success')
+      return
+    }
+    if (st && st.download && st.download.failed) {
+      setPendingSwitch(null)
+      pushNotice('模型下载失败，原设置未改变；请重试', 'error')
+    }
+  }, [pendingSwitch, st && st.asrModels, st && st.download && st.download.failed])
+
   const update = (key, value) => {
     setJustSaved(false)
     setDraft(prev => (prev ? { ...prev, [key]: value } : prev ? { ...prev } : prev))
@@ -4409,6 +4932,15 @@ function SettingsView({
 
   async function handleSave() {
     if (!draft || saving) return
+    if (
+      locked &&
+      saved &&
+      ((draft.asrLiveModel || '') !== (saved.asrLiveModel || '') ||
+        (draft.asrFinalModel || '') !== (saved.asrFinalModel || ''))
+    ) {
+      pushNotice('录音进行中不能切换识别模型，请先结束录音后再保存选择', 'info')
+      return
+    }
     setSaving(true)
     try {
       const data = await apiRequest('/api/settings', { method: 'POST', body: draft })
@@ -4454,6 +4986,104 @@ function SettingsView({
     ['en', 'English'],
     ['ja', '日本語'],
   ]
+  const asrStatuses = (st && st.asrModels) || {}
+  const selectedLiveModel =
+    (draft && draft.asrLiveModel) ||
+    (ASR_CATALOG.defaults && ASR_CATALOG.defaults.live) ||
+    ''
+  const asrCatalogue = asList(ASR_CATALOG.models)
+  const currentLiveModel = asrCatalogue.find(model => model.id === selectedLiveModel) || null
+  const pendingAsrModel = asrCatalogue.find(model => model.id === pendingAsr) || null
+  const pendingSwitchModel = asrCatalogue.find(model => model.id === pendingSwitch) || null
+
+  function renderAsrSwitchConfirm() {
+    if (!pendingAsrModel) return null
+    const target = pendingAsrModel
+    const targetStatus = asrStatuses[target.id] || {}
+    const targetInstalled = target.builtin === true || targetStatus.installed === true
+    const isLegacy = Array.isArray(target.roles) && target.roles.includes('legacy-live')
+    const fromLabel = currentLiveModel
+      ? currentLiveModel.builtin
+        ? 'SenseVoice 旧预览（非增量）'
+        : currentLiveModel.shortName
+      : '未选择'
+    const toLabel = target.builtin ? 'SenseVoice 旧预览（非增量）' : target.shortName
+    const switchLine = isLegacy
+      ? '改用 SenseVoice 整句重解预览（约每 1.2 秒更新）；终稿仍为 SenseVoice。'
+      : currentLiveModel && currentLiveModel.builtin
+        ? '启用真正的增量实时草稿；终稿仍为 SenseVoice，不改变纪要流程。'
+        : '继续使用增量实时草稿；终稿仍为 SenseVoice。'
+    const sizeLine = targetInstalled
+      ? `目标已安装，占用约 ${formatBytes(target.installedBytes)}，无需新增下载。`
+      : `需下载约 ${formatBytes(target.downloadBytes)}，安装后占用约 ${formatBytes(target.installedBytes)}；SenseVoice 终稿保留，现有模型不会被自动删除。`
+    const rows = [
+      ['角色', switchLine],
+      ['磁盘', sizeLine],
+      ['速度', `${target.speedLabel || '—'}。${target.speedDetail || '本机尚未实测，请以实测为准。'}`],
+      ['适用', target.bestFor || '—'],
+      ['限制', Array.isArray(target.limits) ? target.limits.join('；') : '—'],
+      ['生效', '点击保存设置后，从下一场录音开始生效；录音进行中不可切换。'],
+    ]
+    return h(
+      'div',
+      { className: 'rm-asr-confirm', role: 'dialog', 'aria-label': '切换实时字幕引擎确认' },
+      h(
+        'div',
+        { className: 'rm-asr-confirm-head' },
+        h('strong', null, '切换实时字幕引擎？'),
+        h('span', null, '先确认差异，再保存选择'),
+      ),
+      h(
+        'div',
+        { className: 'rm-asr-confirm-flow' },
+        h('span', null, fromLabel),
+        h('b', null, '→'),
+        h('span', null, toLabel),
+      ),
+      h(
+        'dl',
+        { className: 'rm-asr-confirm-list' },
+        ...rows.flatMap(([label, value]) => [
+          h('dt', { key: `dt-${label}` }, label),
+          h('dd', { key: `dd-${label}` }, value),
+        ]),
+      ),
+      h(
+        'div',
+        { className: 'rm-asr-confirm-actions' },
+        h('button', { type: 'button', className: 'rm-btn small ghost', onClick: () => setPendingAsr(null) }, '取消'),
+        targetInstalled
+          ? h(
+              'button',
+              {
+                type: 'button',
+                className: 'rm-btn small accent',
+                disabled: locked === true,
+                onClick: () => {
+                  update('asrLiveModel', target.id)
+                  setPendingAsr(null)
+                  pushNotice(`已选择 ${toLabel}，点击保存设置后从下一场录音生效`, 'info')
+                },
+              },
+              '确认切换',
+            )
+          : h(
+              'button',
+              {
+                type: 'button',
+                className: 'rm-btn small accent',
+                disabled: downloading || locked === true,
+                onClick: () => {
+                  setPendingSwitch(target.id)
+                  setPendingAsr(null)
+                  if (onDownloadAsrModel) onDownloadAsrModel(target.id)
+                },
+              },
+              downloading ? '下载完成后切换' : '下载并切换',
+            ),
+      ),
+    )
+  }
 
   const modelCard = ({ key, title, desc, ready, action, label }) =>
     h(
@@ -4556,6 +5186,32 @@ function SettingsView({
           label: '下载说话人模型',
         }),
       ),
+      ASR_CATALOG.models && ASR_CATALOG.models.length
+        ? h(AsrSetupSection, {
+            models: ASR_CATALOG.models,
+            benchmarks: ASR_CATALOG.benchmarks,
+            statuses: asrStatuses,
+            selectedLive: selectedLiveModel,
+            streamPreview: draft.streamPreview,
+            download,
+            downloading,
+            locked,
+            onSelect: id => {
+              if (id === selectedLiveModel || locked) return
+              setPendingAsr(id)
+            },
+            onDownload: id => onDownloadAsrModel && onDownloadAsrModel(id),
+            onRemove: id => onRemoveAsrModel && onRemoveAsrModel(id),
+          })
+        : null,
+      pendingSwitchModel
+        ? h(
+            'p',
+            { className: 'rm-asr-warning' },
+            `正在下载 ${pendingSwitchModel.shortName}；完成后会自动选中，点击保存设置后从下一场录音生效。`,
+          )
+        : null,
+      renderAsrSwitchConfirm(),
       h('div', { className: 'rm-settings-divider' }),
       h(
         'div',
@@ -4594,7 +5250,7 @@ function SettingsView({
         checked: draft.streamPreview !== false,
         onChange: value => update('streamPreview', value),
         label: '实时浮现字幕',
-        hint: '可选：说话中约每 1.2 秒更新一次并逐字浮现；默认关闭，停顿后直接显示整句，更省 CPU。',
+        hint: '显示说话过程中的实时草稿。X-ASR 为真流式；SenseVoice 旧预览约每 1.2 秒重解当前整句。关闭后只在停顿句末显示终稿，更省 CPU。',
       }),
       h('p', { className: 'rm-settings-note' }, '下载与模型参数只保存在本机；模型类设置在下一场录音生效。'),
     )
@@ -5122,6 +5778,7 @@ function App() {
   const [deleteRequest, setDeleteRequest] = React.useState(null)
   const [deleteBusy, setDeleteBusy] = React.useState(false)
   const [deleteError, setDeleteError] = React.useState('')
+  const [importUpload, setImportUpload] = React.useState(null)
 
   const ctrlRef = React.useRef(captureBridge.controller)
   const levelRef = React.useRef(0)
@@ -5134,6 +5791,7 @@ function App() {
   const stoppingRef = React.useRef(false)
   const sourcePendingRef = React.useRef('')
   const deleteBusyRef = React.useRef(false)
+  const importUploadRef = React.useRef(null)
   const aliveRef = React.useRef(true)
   const noticeTimerRef = React.useRef(null)
 
@@ -5254,6 +5912,57 @@ function App() {
     setDetailLoading(true)
   }, [])
 
+  async function handleImportAudio(file) {
+    if (!file) return
+    const liveOverview = overviewRef.current || {}
+    const state = liveOverview.state || {}
+    const currentImport = importUploadRef.current
+    if ((currentImport && currentImport.active) || (state.importJob && state.importJob.active)) {
+      pushNotice('已有一段音频正在导入，请稍候', 'info')
+      return
+    }
+    if (state.status === 'recording') {
+      pushNotice('录音进行中，请先结束并保存录音，再导入音频', 'info')
+      return
+    }
+    if (file.size > 1024 * 1024 * 1024) {
+      pushNotice('音频文件过大，最大支持 1 GB', 'error')
+      return
+    }
+    const token = Date.now() + Math.random()
+    const initial = { active: true, token, name: file.name || 'audio', size: file.size, progress: 0 }
+    importUploadRef.current = initial
+    if (aliveRef.current) setImportUpload(initial)
+    try {
+      const result = await uploadAudioFile(file, progress => {
+        const current = importUploadRef.current
+        if (!current || current.token !== token) return
+        const updated = { ...current, progress }
+        importUploadRef.current = updated
+        if (aliveRef.current) setImportUpload(updated)
+      })
+      if (!result || !result.meetingId) throw new Error('音频导入未创建会议记录')
+      importUploadRef.current = null
+      if (aliveRef.current) setImportUpload(null)
+      pushNotice('音频已接收，正在转写并识别讲话人', 'info')
+      await refreshOverview()
+      if (aliveRef.current) openMeeting(result.meetingId)
+    } catch (error) {
+      const failed = {
+        active: false,
+        failed: true,
+        token,
+        name: file.name || 'audio',
+        size: file.size,
+        error: error.message || '音频上传失败',
+      }
+      importUploadRef.current = failed
+      if (aliveRef.current) setImportUpload(failed)
+      pushNotice(failed.error, 'error')
+      await refreshOverview()
+    }
+  }
+
   const backToList = React.useCallback(() => {
     selectedRef.current = null
     detailSeqRef.current += 1
@@ -5327,7 +6036,10 @@ function App() {
       const live = !!(data && data.isRecording)
       const busy = !!(
         data &&
-        ((data.job && data.job.status === 'running') || (data.engine && data.engine.diarizing))
+        ((data.job && data.job.status === 'running') ||
+          (data.engine && data.engine.diarizing) ||
+          data.isImporting === true ||
+          (data.importJob && data.importJob.active === true))
       )
       timer = setTimeout(tick, live ? 650 : busy ? 1000 : 2200)
     }
@@ -5595,6 +6307,41 @@ function App() {
     }
   }
 
+  async function handleDownloadAsrModel(id) {
+    const download = overviewRef.current && overviewRef.current.state && overviewRef.current.state.download
+    if (download && download.active) {
+      pushNotice('本地模型正在下载中，请稍候', 'info')
+      return
+    }
+    const model = (ASR_CATALOG.models || []).find(item => item.id === id)
+    try {
+      await apiRequest('/api/models/asr/download', { method: 'POST', body: { id } })
+      pushNotice(`开始下载${model ? ` ${model.shortName}` : '可选识别模型'}，请保持网络连接`, 'info')
+      await refreshOverview()
+    } catch (error) {
+      pushNotice(error.message || '无法开始下载识别模型', 'error')
+      await refreshOverview()
+    }
+  }
+
+  async function handleRemoveAsrModel(id) {
+    const model = (ASR_CATALOG.models || []).find(item => item.id === id)
+    const name = model ? model.shortName : '该模型'
+    const leave =
+      typeof window === 'undefined' || typeof window.confirm !== 'function'
+        ? true
+        : window.confirm(`确定移除 ${name} 吗？下次使用前需要重新下载；已保存的设置和录音不会受影响。`)
+    if (!leave) return
+    try {
+      await apiRequest('/api/models/asr/remove', { method: 'POST', body: { id } })
+      pushNotice(`已移除 ${name}`, 'success')
+      await refreshOverview()
+    } catch (error) {
+      pushNotice(error.message || '无法移除识别模型', 'error')
+      await refreshOverview()
+    }
+  }
+
   async function handleToggleOverlay() {
     if (overlayPendingRef.current) return
     const current = settingsRef.current || {}
@@ -5680,6 +6427,8 @@ function App() {
       },
       pushNotice,
       onDownloadModels: handleDownloadModels,
+      onDownloadAsrModel: handleDownloadAsrModel,
+      onRemoveAsrModel: handleRemoveAsrModel,
       onRefresh: handleRefreshInterface,
     })
   } else if (selectedId && !detail) {
@@ -5803,6 +6552,8 @@ function App() {
       onOpenSettings: () => setSettingsOpen(true),
       onRefresh: handleRefreshInterface,
       onDownloadModels: handleDownloadModels,
+      onImportAudio: handleImportAudio,
+      importUpload,
       onRequestDelete: requestDeleteMeeting,
       deletingId: deleteBusy && deleteRequest ? deleteRequest.id : '',
       onRetry: () => refreshOverview(),

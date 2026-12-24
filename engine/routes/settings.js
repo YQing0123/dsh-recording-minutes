@@ -18,6 +18,17 @@ export const settingsRoutes = [
     handler: (ctx, req, res) => {
       readJsonBody(req, res, patch => {
         const { state, settings } = ctx
+        // Model choice belongs to the next recording. A save popup may still
+        // contain an old field; compare against the live value so unchanged
+        // drafts can keep saving their other preferences during a meeting.
+        const modelChanged =
+          (Object.prototype.hasOwnProperty.call(patch, 'asrLiveModel') &&
+            patch.asrLiveModel !== settings.asrLiveModel) ||
+          (Object.prototype.hasOwnProperty.call(patch, 'asrFinalModel') &&
+            patch.asrFinalModel !== settings.asrFinalModel)
+        if (modelChanged && (state.status === 'recording' || ctx.capture.isFinalizing?.())) {
+          return sendJson(req, res, 409, { error: 'stop the meeting first' })
+        }
         const previousTargets = Array.isArray(settings.translateTo) ? [...settings.translateTo] : []
         const previousAiCorrect = settings.aiCorrect === true
         ctx.settingsStore.patch(patch)

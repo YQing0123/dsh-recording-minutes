@@ -39,6 +39,7 @@ function viewFor(ctx) {
     retranslate: ctx.translate.retranslateView(),
     recut: ctx.recut.view(),
     speakerJob: ctx.diarization.view(),
+    importJob: ctx.importAudio?.view() ?? null,
     minutes: ctx.minutes.view(),
     refinement: ctx.refinement.view(),
     remoteAudioState: ctx.sidecars.view(),

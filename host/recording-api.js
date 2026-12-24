@@ -6,10 +6,27 @@
  * only validates input, exposes narrow read/write operations and proxies
  * recording controls to the loopback-only engine.
  */
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
-import { basename, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import {
+  closeSync,
+  createReadStream,
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  readSync,
+  renameSync,
+  rmSync,
+  statSync,
+} from 'node:fs'
+import { once } from 'node:events'
+import { spawn } from 'node:child_process'
+import { basename, extname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+import {
+  atomicWrite,
   getMeetingDetail,
   isMeetingId,
   listMeetings,
@@ -22,8 +39,32 @@ import {
 // DSH 0.3 WebRoute paths are absolute pathnames without a trailing slash;
 // a trailing slash only matches `/recording-minutes//...` under its matcher.
 const API_PREFIX = '/recording-minutes'
+// Summary pages opened from the desktop app cannot use dsh-app:// URLs: the
+// Electron main process only sends absolute http(s) URLs to the system browser.
+// A short-lived signed link lets that browser fetch just the rendered summary
+// without a DSH session cookie, and expires on restart, timeout or replacement.
+const PUBLIC_SUMMARY_PREFIX = '/recording-minutes-public'
+const SUMMARY_LINK_TTL_MS = 12 * 60 * 60 * 1000
 const JSON_BODY_LIMIT = 2 * 1024 * 1024
 const TEXT_BODY_LIMIT = 6 * 1024 * 1024
+const IMPORT_BODY_LIMIT = 1024 * 1024 * 1024
+const IMPORT_EXTENSIONS = new Set([
+  'wav',
+  'flac',
+  'mp3',
+  'aac',
+  'm4a',
+  'mp4',
+  'mov',
+  'ogg',
+  'oga',
+  'opus',
+  'wma',
+  'aif',
+  'aiff',
+  'webm',
+  'mkv',
+])
 const VENDOR_DIR = fileURLToPath(new URL('../vendor/', import.meta.url))
 const VENDOR_ASSETS = new Set([
   'markdown-it.min.js',
@@ -86,12 +127,183 @@ async function readJsonBody(req, limit = JSON_BODY_LIMIT) {
   }
 }
 
+/** Resolve a Homebrew/system ffmpeg even when the desktop app has a minimal PATH. */
+function ffmpegBinary() {
+  for (const candidate of [
+    process.env.FFMPEG_PATH,
+    '/opt/homebrew/bin/ffmpeg',
+    '/usr/local/bin/ffmpeg',
+    '/usr/bin/ffmpeg',
+  ]) {
+    if (candidate && existsSync(candidate)) return candidate
+  }
+  return 'ffmpeg'
+}
+
+function runFFmpeg(input, output, timeoutMs = 30 * 60 * 1000) {
+  return new Promise((resolve, reject) => {
+    let child
+    try {
+      child = spawn(
+        ffmpegBinary(),
+        [
+          '-hide_banner',
+          '-loglevel',
+          'error',
+          '-nostdin',
+          '-y',
+          '-i',
+          input,
+          '-vn',
+          '-ac',
+          '1',
+          '-ar',
+          '16000',
+          '-c:a',
+          'pcm_s16le',
+          '-f',
+          'wav',
+          output,
+        ],
+        { stdio: ['ignore', 'ignore', 'pipe'] },
+      )
+    } catch (error) {
+      reject(error)
+      return
+    }
+    let stderr = ''
+    let settled = false
+    const finish = (error) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      if (error) reject(error)
+      else resolve()
+    }
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL')
+      finish(Object.assign(new Error('音频转换超时'), { code: 'ETIMEDOUT' }))
+    }, timeoutMs)
+    if (typeof timer.unref === 'function') timer.unref()
+    child.stderr.on('data', (chunk) => {
+      stderr = `${stderr}${chunk}`.slice(-4000)
+    })
+    child.on('error', (error) => finish(error))
+    child.on('close', (code) => {
+      if (code === 0) return finish()
+      finish(
+        Object.assign(new Error(stderr.trim() || `ffmpeg 退出码 ${code}`), {
+          code: 'E_FFMPEG',
+          stderr,
+        }),
+      )
+    })
+  })
+}
+
+/** Stream one uploaded media file to disk with a hard byte ceiling. */
+async function saveUpload(req, dest, limit) {
+  const out = createWriteStream(dest, { flags: 'wx' })
+  let size = 0
+  const done = new Promise((resolve, reject) => {
+    out.once('finish', resolve)
+    out.once('error', reject)
+  })
+  try {
+    for await (const chunk of req) {
+      size += chunk.length
+      if (size > limit) {
+        const error = httpError(413, '音频文件过大，最大支持 1 GB')
+        error.code = 'E_TOO_LARGE'
+        throw error
+      }
+      if (!out.write(chunk)) await once(out, 'drain')
+    }
+    out.end()
+    await done
+    return size
+  } catch (error) {
+    out.destroy()
+    try {
+      await done
+    } catch {}
+    throw error
+  }
+}
+
+/** Allocate a fresh YYYYMMDD-HHMMSS meeting directory for an imported file. */
+function freshImportDir(root) {
+  mkdirSync(root, { recursive: true })
+  const pad = (value) => String(value).padStart(2, '0')
+  const now = new Date()
+  const day = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`
+  for (let offset = 0; offset < 120; offset += 1) {
+    const at = new Date(now.getTime() + offset * 1000)
+    const id = `${day}-${pad(at.getHours())}${pad(at.getMinutes())}${pad(at.getSeconds())}`
+    const dir = join(root, id)
+    if (existsSync(dir)) continue
+    try {
+      mkdirSync(dir)
+      return { dir, at }
+    } catch (error) {
+      if (error && error.code === 'EEXIST') continue
+      throw error
+    }
+  }
+  throw httpError(500, '无法创建导入记录，请稍后重试')
+}
+
+/** Read the duration of ffmpeg's mono 16-bit WAV without loading its audio data. */
+function wavDurationSeconds(filePath) {
+  let fd
+  try {
+    const fullSize = statSync(filePath).size
+    const header = Buffer.alloc(Math.min(fullSize, 65536))
+    fd = openSync(filePath, 'r')
+    const read = readSync(fd, header, 0, header.length, 0)
+    if (read < 44 || header.toString('ascii', 0, 4) !== 'RIFF' || header.toString('ascii', 8, 12) !== 'WAVE') return 0
+    let offset = 12
+    let byteRate = 0
+    let dataSize = 0
+    while (offset + 8 <= read) {
+      const id = header.toString('ascii', offset, offset + 4)
+      const size = header.readUInt32LE(offset + 4)
+      if (id === 'fmt ' && offset + 16 <= read) byteRate = header.readUInt32LE(offset + 16)
+      if (id === 'data') {
+        dataSize = size > 0 && size <= fullSize - offset - 8 ? size : fullSize - offset - 8
+        break
+      }
+      offset += 8 + size + (size % 2)
+    }
+    if (!byteRate || !dataSize) return 0
+    return Math.round((dataSize / byteRate) * 1000) / 1000
+  } catch {
+    return 0
+  } finally {
+    if (fd !== undefined) {
+      try {
+        closeSync(fd)
+      } catch {}
+    }
+  }
+}
+
+function importedTitle(originalName, extension) {
+  const stem = originalName.slice(0, Math.max(0, originalName.length - extension.length - 1))
+  const clean = stem.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim()
+  const chars = Array.from(clean || '导入音频')
+  return chars.length > 120 ? `${chars.slice(0, 119).join('')}…` : chars.join('')
+}
+
 /** Engine error codes → concise Chinese messages for the panel. */
 function engineErrorMessage(code, status) {
   const map = {
     busy: '模型正在下载，请等待当前下载完成',
     'models-missing': '请先下载语音识别模型',
     'nothing-to-download': '所需模型已经安装完成',
+    'unknown-asr-model': '未知的识别模型',
+    'builtin-model': '内置模型不可移除',
+    'model-in-use': '请先切换到其他模型，再移除这个模型',
     'diarization-model-missing': '请先下载说话人识别模型',
     'meeting-recording': '录音进行中，暂时不能执行该操作',
     'no-audio': '该录音没有可用的音频文件',
@@ -117,6 +329,10 @@ function engineErrorMessage(code, status) {
     'template-limit': '这位讲话人的声纹模板已达上限',
     'ambiguous-profile': '已有同名的声纹档案，暂不能自动记住',
     'no-such-profile': '声纹档案不存在',
+    'import-busy': '正在导入其他音频，请稍候',
+    'no-speech': '没有识别到清晰的语音内容',
+    'bad-audio-format': '音频格式不受支持，请转换成 WAV、FLAC、MP3 或 AAC 后重试',
+    'import-failed': '音频导入识别失败，请稍后重试',
     'failed': '声音处理失败，请稍后再试',
   }
   if (typeof code === 'string' && map[code]) return map[code]
@@ -126,6 +342,27 @@ function engineErrorMessage(code, status) {
 
 export function createRecordingApi({ ctx, client, paths, token, port, log = () => {}, generator, lifecycle = { disposed: false } }) {
   const autoDiarizeTokens = new Map()
+  const summaryLinkSecret = randomBytes(32)
+
+  function summarySignature(id, mtimeMs, expires) {
+    return createHmac('sha256', summaryLinkSecret)
+      .update(`${id}\n${mtimeMs}\n${expires}`)
+      .digest('base64url')
+  }
+
+  /** Absolute http(s) link for the system browser, or null when no origin exists. */
+  function summaryOpenUrl(id) {
+    try {
+      const file = join(meetingDirectory(paths.meetings, id), 'summary.html')
+      const mtimeMs = statSync(file).mtimeMs
+      const expires = Date.now() + SUMMARY_LINK_TTL_MS
+      const sig = summarySignature(id, mtimeMs, expires)
+      const origin = ctx.webServer.getOrigin()
+      return `${origin}${PUBLIC_SUMMARY_PREFIX}/meeting/${encodeURIComponent(id)}/summary.html?expires=${expires}&sig=${encodeURIComponent(sig)}`
+    } catch {
+      return null
+    }
+  }
 
   async function engineRequest(path, { method = 'GET', body, timeoutMs = 30000 } = {}) {
     const controller = new AbortController()
@@ -178,9 +415,13 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
     const state = await client.status()
     const activeId = state && state.status === 'recording' && typeof state.dir === 'string' ? basename(state.dir) : null
     const diarizeId = state && typeof state.diarizeDir === 'string' ? basename(state.diarizeDir) : null
+    const importJob = state && state.importJob && typeof state.importJob === 'object' ? state.importJob : null
     return {
       ...value,
+      summaryOpenUrl: summaryOpenUrl(id),
       isRecording: activeId === id,
+      isImporting: Boolean(importJob && importJob.active && importJob.meetingId === id),
+      importJob: importJob && importJob.meetingId === id ? importJob : null,
       job: generator.getJob(id),
       engine: {
         status: state.status,
@@ -190,6 +431,98 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
         diarizeProgress: state.diarizeProgress || null,
         diarization: state.diarization || null,
       },
+    }
+  }
+
+  /**
+   * Receive one local audio upload, convert it to the same mono 16 kHz WAV a
+   * recording produces, create its meeting record and start transcription in
+   * the engine. All later features see an ordinary saved meeting.
+   */
+  async function importAudioUpload(req, rawName) {
+    const state = await client.status()
+    if (state.status === 'recording') throw httpError(409, '录音进行中，请先结束录音再导入音频')
+    if (state.importJob && state.importJob.active) throw httpError(409, '正在导入其他音频，请稍候')
+    if (!state.models || state.models.core !== true) throw httpError(400, '请先下载语音识别模型')
+
+    const cleanName = basename(String(rawName || '').replace(/\\/g, '/'))
+      .replace(/[\u0000-\u001f]/g, '')
+      .trim()
+    const extension = extname(cleanName).slice(1).toLowerCase()
+    if (!cleanName || !IMPORT_EXTENSIONS.has(extension)) {
+      throw httpError(415, '仅支持导入 WAV、FLAC、MP3、AAC、M4A 等常见音频格式')
+    }
+    const declared = Number(req.headers['content-length'] || 0)
+    if (Number.isFinite(declared) && declared > IMPORT_BODY_LIMIT) {
+      throw httpError(413, '音频文件过大，最大支持 1 GB')
+    }
+
+    const tmpRoot = join(paths.dataRoot, 'imports')
+    mkdirSync(tmpRoot, { recursive: true })
+    const stage = mkdtempSync(join(tmpRoot, 'upload-'))
+    let createdDir = null
+    try {
+      const inputPath = join(stage, `source.${extension}`)
+      const wavPath = join(stage, 'audio.wav')
+      const received = await saveUpload(req, inputPath, IMPORT_BODY_LIMIT)
+      if (received === 0) throw httpError(400, '没有收到音频文件内容')
+      try {
+        await runFFmpeg(inputPath, wavPath)
+      } catch (error) {
+        if (error && error.code === 'ENOENT') {
+          throw httpError(500, '未找到 ffmpeg，无法转换音频，请先安装 ffmpeg 后重试')
+        }
+        if (error && error.code === 'ETIMEDOUT') throw httpError(504, '音频转换超时，请分割文件后重试')
+        log(`[import] ffmpeg failed: ${String(error && (error.stderr || error.message)).trim().slice(-600)}`)
+        throw httpError(400, '音频文件无法解码，请确认格式正确且文件完整')
+      }
+      if (!existsSync(wavPath) || statSync(wavPath).size <= 44) {
+        throw httpError(400, '音频文件没有可用的音轨')
+      }
+      const created = freshImportDir(paths.meetings)
+      createdDir = created.dir
+      renameSync(wavPath, join(createdDir, 'audio.wav'))
+      const durationSeconds = wavDurationSeconds(join(createdDir, 'audio.wav'))
+      const now = new Date().toISOString()
+      const originalName = cleanName.slice(0, 200)
+      atomicWrite(
+        join(createdDir, 'meta.json'),
+        JSON.stringify(
+          {
+            startedAt: created.at.toISOString(),
+            durationSeconds,
+            captions: 0,
+            language: 'auto',
+            source: 'import',
+            originalName,
+            importedAt: now,
+          },
+          null,
+          2,
+        ),
+      )
+      atomicWrite(
+        join(createdDir, 'recording-meta.json'),
+        JSON.stringify({ title: importedTitle(originalName, extension), updatedAt: now }, null, 2),
+      )
+      const meetingId = basename(createdDir)
+      void engineRequest('/import/transcribe', {
+        method: 'POST',
+        body: { id: meetingId },
+        timeoutMs: 4 * 60 * 60 * 1000,
+      }).catch((error) => {
+        log(`[import] transcription failed for ${meetingId}: ${error.message}`)
+      })
+      return { meetingId, started: true }
+    } catch (error) {
+      if (createdDir) {
+        try {
+          rmSync(createdDir, { recursive: true, force: true })
+        } catch {}
+      }
+      throw error
+    } finally {
+      rmSync(stage, { recursive: true, force: true })
     }
   }
 
@@ -301,7 +634,7 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
     stream.pipe(res)
   }
 
-  function serveSummary(req, res, id) {
+  function serveSummary(req, res, id, audioQuery = '') {
     const dir = meetingDirectory(paths.meetings, id)
     const file = join(dir, 'summary.html')
     let html
@@ -309,6 +642,15 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
       html = readFileSync(file, 'utf8')
     } catch {
       return sendError(res, 404, '尚未生成 AI 纪要 HTML')
+    }
+    // The independent HTML keeps its audio player next to the page. An
+    // authenticated iframe resolves `audio.wav` to the same-origin API; a
+    // system-browser tab resolves it under the public prefix, so give that
+    // one URL the same short-lived signature as the HTML instead of exposing
+    // the recording without a token.
+    if (audioQuery) {
+      const escaped = audioQuery.replace(/&/g, '&amp;')
+      html = html.replace(/(\bsrc\s*=\s*)["']audio\.wav["']/g, `$1"audio.wav${escaped}"`)
     }
     res.writeHead(200, {
       'content-type': 'text/html; charset=utf-8',
@@ -355,6 +697,9 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
     if (path === '/api/overview' && (method === 'GET' || method === 'HEAD')) {
       return sendJson(res, 200, await overview())
     }
+    if (path === '/api/import/audio' && method === 'POST') {
+      return sendJson(res, 202, await importAudioUpload(req, url.searchParams.get('name')))
+    }
     if (path === '/api/start' && method === 'POST') {
       const body = await readJsonBody(req)
       return sendJson(res, 200, await startRecording(body))
@@ -395,6 +740,22 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
         },
       })
       return sendJson(res, 202, result)
+    }
+    if (path === '/api/models/asr/download' && method === 'POST') {
+      const body = await readJsonBody(req)
+      const result = await engineRequest('/models/asr/download', {
+        method: 'POST',
+        body: { id: String(body.id || '') },
+      })
+      return sendJson(res, 202, result)
+    }
+    if (path === '/api/models/asr/remove' && method === 'POST') {
+      const body = await readJsonBody(req)
+      const result = await engineRequest('/models/asr/remove', {
+        method: 'POST',
+        body: { id: String(body.id || '') },
+      })
+      return sendJson(res, 200, result)
     }
     if (path === '/api/settings' && (method === 'GET' || method === 'HEAD')) {
       return sendJson(res, 200, { settings: await engineRequest('/settings') })
@@ -567,6 +928,43 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
     return sendError(res, 404, '接口不存在')
   }
 
+  /** Serve one summary HTML and its audio through a short-lived signed URL. */
+  function handlePublicSummary(req, res) {
+    const method = req.method || 'GET'
+    if (method !== 'GET' && method !== 'HEAD') return sendError(res, 405, '仅支持读取摘要')
+    const url = new URL(String(req.url || '/'), 'http://localhost')
+    const route = /^\/recording-minutes-public\/meeting\/([^/]+)\/(summary\.html|audio\.wav)$/.exec(url.pathname)
+    let id = ''
+    let resource = ''
+    try {
+      id = decodeURIComponent(route ? route[1] : '')
+      resource = route ? route[2] : ''
+    } catch {}
+    if (!route || !isMeetingId(id)) return sendError(res, 404, '摘要不存在')
+    const expires = Number(url.searchParams.get('expires'))
+    const supplied = String(url.searchParams.get('sig') || '')
+    let mtimeMs = 0
+    try {
+      mtimeMs = statSync(join(meetingDirectory(paths.meetings, id), 'summary.html')).mtimeMs
+    } catch {
+      return sendError(res, 404, '摘要不存在')
+    }
+    const expected = summarySignature(id, mtimeMs, expires)
+    const a = Buffer.from(supplied)
+    const b = Buffer.from(expected)
+    if (
+      !Number.isFinite(expires) ||
+      expires < Date.now() ||
+      a.length !== b.length ||
+      !timingSafeEqual(a, b)
+    ) {
+      return sendError(res, 403, '摘要链接已失效，请回到录音纪要重新打开')
+    }
+    if (resource === 'audio.wav') return serveAudio(req, res, id, false)
+    const audioQuery = `?expires=${encodeURIComponent(String(expires))}&sig=${encodeURIComponent(supplied)}`
+    return serveSummary(req, res, id, audioQuery)
+  }
+
   ctx.effect(() => {
     return ctx.webServer.register({
       kind: 'prefix',
@@ -590,6 +988,26 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
       },
     })
   }, 'recording-minutes: panel API')
+
+  ctx.effect(() => {
+    return ctx.webServer.register({
+      kind: 'prefix',
+      path: PUBLIC_SUMMARY_PREFIX,
+      auth: 'anonymous',
+      handler: async (req, res) => {
+        try {
+          await handlePublicSummary(req, res)
+        } catch (error) {
+          if (res.headersSent) {
+            res.destroy?.()
+            return
+          }
+          log(`public summary ${req.method} ${req.url} failed: ${error?.stack || error}`)
+          sendError(res, 500, '摘要暂时无法打开')
+        }
+      },
+    })
+  }, 'recording-minutes: signed summary links')
 
   ctx.effect(
     () => () => {

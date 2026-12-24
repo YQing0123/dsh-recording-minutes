@@ -9,6 +9,7 @@
  * so a finished download is visible immediately.
  */
 import { modelStatus } from './lib/models.js'
+import { asrModelStatus } from './lib/asr-models.js'
 import { ortInstalled, recutSupported } from './lib/ort-runtime.js'
 import { whisperAvailable } from './lib/whisper.js'
 
@@ -47,6 +48,9 @@ export function createCapabilities(models, cacheRoot, ttl = CAPABILITY_TTL_MS) {
             diarization,
             segmentation: status.segmentation && onnxRuntime,
           },
+          // Optional ASR packages live under models/asr and are checked here
+          // once per TTL instead of by each polling handler.
+          asrModels: asrModelStatus(models),
         },
       }
     }

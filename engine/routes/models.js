@@ -6,6 +6,9 @@
  * runs is a 409 rather than a queue.
  */
 import { modelStatus, downloadModels } from '../lib/models.js'
+import { asrModelById } from '../../lib/asr-catalog.js'
+import { asrModelStatus } from '../lib/asr-models.js'
+import { downloadAsrModel, removeAsrModel } from '../lib/asr-models.js'
 import { loadOrt, ortInstalled, recutSupported } from '../lib/ort-runtime.js'
 import { whisperSupported } from '../lib/whisper.js'
 import { readJsonBody, sendJson } from '../http.js'
@@ -58,6 +61,69 @@ export const modelRoutes = [
             ctx.capabilities.invalidate()
             console.error('[engine] model download failed:', error.message)
           })
+      })
+    },
+  },
+  {
+    method: 'POST',
+    pattern: '/models/asr/download',
+    handler: (ctx, req, res) => {
+      if (ctx.download.isActive()) return sendJson(req, res, 409, { error: 'busy' })
+      if (ctx.state.status === 'recording') return sendJson(req, res, 409, { error: 'stop the meeting first' })
+      readJsonBody(req, res, body => {
+        const id = String(body.id || '')
+        const model = asrModelById(id)
+        if (!model) return sendJson(req, res, 400, { error: 'unknown-asr-model' })
+        if (model.builtin) return sendJson(req, res, 400, { error: 'builtin-model' })
+        if (ctx.capture.isFinalizing?.()) return sendJson(req, res, 409, { error: 'asr-finalizing' })
+        const alreadyInstalled = asrModelStatus(ctx.models)[id]?.installed === true
+        if (alreadyInstalled) return sendJson(req, res, 200, { started: false, installed: true })
+        if (!ctx.download.begin()) return sendJson(req, res, 409, { error: 'busy' })
+        sendJson(req, res, 202, { started: true })
+        downloadAsrModel({
+          models: ctx.models,
+          id,
+          onProgress: progress => {
+            ctx.download.progress(progress)
+          },
+        })
+          .then(() => {
+            ctx.download.complete()
+            ctx.capabilities.invalidate()
+          })
+          .catch(error => {
+            ctx.download.fail(error.message)
+            ctx.capabilities.invalidate()
+            console.error(`[engine] ASR model download failed (${id}):`, error.message)
+          })
+      })
+    },
+  },
+  {
+    method: 'POST',
+    pattern: '/models/asr/remove',
+    handler: (ctx, req, res) => {
+      if (ctx.state.status === 'recording' || ctx.download.isActive()) {
+        return sendJson(req, res, 409, { error: ctx.download.isActive() ? 'busy' : 'stop the meeting first' })
+      }
+      if (ctx.capture.isFinalizing?.()) return sendJson(req, res, 409, { error: 'asr-finalizing' })
+      readJsonBody(req, res, body => {
+        const id = String(body.id || '')
+        const model = asrModelById(id)
+        if (!model) return sendJson(req, res, 400, { error: 'unknown-asr-model' })
+        if (model.builtin) return sendJson(req, res, 400, { error: 'builtin-model' })
+        // The selected model is the next recording's model. Refuse to leave a
+        // dangling selection: the user must pick another model first.
+        if (ctx.settings.asrLiveModel === id || ctx.settings.asrFinalModel === id) {
+          return sendJson(req, res, 409, { error: 'model-in-use' })
+        }
+        try {
+          removeAsrModel(ctx.models, id)
+          ctx.capabilities.invalidate()
+          sendJson(req, res, 200, { removed: true, asrModels: ctx.capabilities.read().asrModels })
+        } catch (error) {
+          sendJson(req, res, 500, { error: error.message || 'remove-failed' })
+        }
       })
     },
   },

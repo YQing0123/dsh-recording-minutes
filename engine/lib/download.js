@@ -25,20 +25,54 @@ import { dirname } from 'node:path'
 
 /** How much of a downloaded file is read to recognise an error page. */
 const SNIFF_BYTES = 512
-/** Hugging Face is unreachable on some networks (notably mainland China). */
-const HF_ORIGIN = 'https://huggingface.co/'
-const HF_MIRROR = (
-  process.env.DSH_RECORDING_MINUTES_HF_MIRROR ||
-  process.env.HF_ENDPOINT ||
-  'https://hf-mirror.com'
-).replace(/\/+$/, '')
-let preferHfMirror = Boolean(process.env.DSH_RECORDING_MINUTES_HF_MIRROR || process.env.HF_ENDPOINT)
 
-/** Candidate URLs for a model file; non-Hugging Face URLs are left untouched. */
-function candidateUrls(url) {
-  if (!url.startsWith(HF_ORIGIN)) return [url]
-  const mirrored = `${HF_MIRROR}/${url.slice(HF_ORIGIN.length)}`
-  return preferHfMirror ? [mirrored, url] : [url, mirrored]
+/**
+ * Official hosts are often slow or unreachable on some networks (notably
+ * mainland China). Every download tries the public mirrors first and keeps the
+ * official URL as the final fallback; the content still goes through the same
+ * checks, so a mirror can never substitute a different file.
+ *
+ * Set the matching DSH_RECORDING_MINUTES_* variable to a custom mirror, or to
+ * `off` to use only the official host.
+ */
+const HF_ORIGIN = 'https://huggingface.co/'
+const GITHUB_ORIGIN = 'https://github.com/'
+const NPM_ORIGIN = 'https://registry.npmjs.org/'
+const HF_DEFAULT_MIRRORS = ['https://hf-mirror.com']
+const GITHUB_DEFAULT_MIRRORS = ['https://gh-proxy.org/', 'https://ghproxy.net/', 'https://gh-proxy.com/']
+const NPM_DEFAULT_MIRRORS = ['https://registry.npmmirror.com']
+const OFF_VALUES = new Set(['off', 'none', 'false', '0', 'disabled'])
+
+function mirrorList(value, fallback) {
+  const raw = String(value ?? '').trim()
+  if (raw && OFF_VALUES.has(raw.toLowerCase())) return []
+  return (raw || fallback.join(','))
+    .split(',')
+    .map(part => part.trim().replace(/\/+$/, ''))
+    .filter(Boolean)
+}
+
+/**
+ * Candidate URLs for a download: mirrors first, then the official address.
+ * A comma-separated environment value replaces the built-in mirror list.
+ */
+export function candidateUrls(url, env = process.env) {
+  let mirrors = []
+  if (url.startsWith(HF_ORIGIN)) {
+    const configured =
+      String(env.DSH_RECORDING_MINUTES_HF_MIRROR ?? '').trim() || String(env.HF_ENDPOINT ?? '').trim()
+    const chosen = configured ? mirrorList(configured, HF_DEFAULT_MIRRORS) : HF_DEFAULT_MIRRORS
+    mirrors = chosen.map(mirror => `${mirror}/${url.slice(HF_ORIGIN.length)}`)
+  } else if (url.startsWith(GITHUB_ORIGIN)) {
+    mirrors = mirrorList(env.DSH_RECORDING_MINUTES_GITHUB_MIRROR, GITHUB_DEFAULT_MIRRORS).map(
+      mirror => `${mirror}/${url}`,
+    )
+  } else if (url.startsWith(NPM_ORIGIN)) {
+    mirrors = mirrorList(env.DSH_RECORDING_MINUTES_NPM_MIRROR, NPM_DEFAULT_MIRRORS).map(
+      mirror => `${mirror}/${url.slice(NPM_ORIGIN.length)}`,
+    )
+  }
+  return [...new Set([...mirrors, url])]
 }
 
 /**
@@ -56,7 +90,8 @@ export async function downloadFile(url, target, report, expectedSha256 = '') {
   mkdirSync(dirname(target), { recursive: true })
   const temp = `${target}.part`
   let lastError
-  for (const candidate of candidateUrls(url)) {
+  const candidates = candidateUrls(url)
+  for (const candidate of candidates) {
     const name = candidate.split('/').pop()
     rmSync(temp, { force: true })
     report({ label: name, received: 0, total: 0 })
@@ -71,14 +106,14 @@ export async function downloadFile(url, target, report, expectedSha256 = '') {
       const problem = downloadProblem(temp, name, expectedSha256)
       if (problem) throw new Error(problem)
       renameSync(temp, target)
-      // A successful mirror fallback makes the remaining Hugging Face files in
-      // this run skip the unreachable origin instead of waiting for a timeout each.
-      if (candidate !== url) preferHfMirror = true
       return
     } catch (error) {
       lastError = error
       rmSync(temp, { force: true })
     }
+  }
+  if (lastError && candidates.length > 1) {
+    throw new Error(`${lastError.message}（已尝试 ${candidates.length} 个下载地址）`)
   }
   throw lastError || new Error(`下载失败：${url}`)
 }
@@ -126,10 +161,19 @@ export function downloadProblem(path, name, expectedSha256 = '') {
 
 function downloadWithPowerShell(url, temp, name, report) {
   return new Promise((resolve, reject) => {
+    // PowerShell string literals are single-quoted; a quote inside a path has
+    // to be doubled. Users' Windows profile names may contain an apostrophe.
+    const ps = value => `'${String(value).replace(/'/g, "''")}'`
     const script = [
-      "$ProgressPreference='SilentlyContinue'",
-      `try { Invoke-WebRequest -Uri '${url}' -OutFile '${temp}' -UseBasicParsing -TimeoutSec 3600 }`,
-      'catch { Write-Error $_.Exception.Message; exit 1 }',
+      "$ProgressPreference = 'SilentlyContinue'",
+      '$ErrorActionPreference = "Stop"',
+      '[Console]::OutputEncoding = [Text.Encoding]::UTF8',
+      'try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}',
+      `try { Invoke-WebRequest -Uri ${ps(url)} -OutFile ${ps(temp)} -UseBasicParsing -TimeoutSec 3600 -MaximumRedirection 20 }`,
+      // Write-Error emits a multi-line PowerShell error record whose tail is
+      // generic "CategoryInfo/FullyQualifiedErrorId" noise. Print only the
+      // exception message so the UI can show the real reason.
+      'catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }',
     ].join(String.fromCharCode(10))
     const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true })
     let stderr = ''
@@ -165,7 +209,10 @@ function downloadWithPowerShell(url, temp, name, report) {
     child.on('exit', code => {
       clearInterval(timer)
       if (code === 0 && existsSync(temp)) resolve()
-      else reject(new Error(`下载失败 (${code})：${stderr.slice(-160) || name}`))
+      else {
+        const reason = stderr.replace(/\s+/g, ' ').trim()
+        reject(new Error(`下载失败 (${code})：${reason.slice(0, 300) || name}`))
+      }
     })
   })
 }

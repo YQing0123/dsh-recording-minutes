@@ -241,6 +241,8 @@ export function meetingMeta(dir, id) {
     summaryUpdatedAt: mtimeOf(summaryPath),
     customTitle: typeof custom.title === 'string' ? custom.title : '',
     pausedTotalMs: finiteNumber(meta.pausedTotalMs) ?? 0,
+    source: meta.source === 'import' ? 'import' : 'recording',
+    originalName: typeof meta.originalName === 'string' ? meta.originalName : '',
   }
 }
 

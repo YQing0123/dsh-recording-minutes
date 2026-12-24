@@ -45,6 +45,7 @@ import { createSidecars } from './sidecars.js'
 import { createVoiceprints } from './voiceprints.js'
 import { createLiveSpeakers } from './live-speakers.js'
 import { createMeetingWork } from './meeting-work.js'
+import { createImportAudio } from './import-audio.js'
 
 /**
  * Build one engine runtime.
@@ -174,6 +175,7 @@ export function createRuntime(options) {
   runtime.liveSpeakers = createLiveSpeakers(runtime)
   runtime.recut = createRecut(runtime)
   runtime.capture = createCapture(runtime)
+  runtime.importAudio = createImportAudio(runtime)
 
   return runtime
 }

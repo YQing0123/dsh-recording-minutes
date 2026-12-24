@@ -7,7 +7,7 @@
  * 补齐可确定的结构字段并校验；不覆盖旧的合格产出，除非新产出已成功渲染。
  */
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -233,7 +233,7 @@ export function normaliseMeeting(input, context) {
     time: '',
     timestamp: Date.now(),
   }
-  const endClock = localDateParts(new Date(dateParts.timestamp + duration * 1000).toISOString())?.time || dateParts.time
+  const localTimeLabel = `${dateParts.time} 开始（约 ${clock(duration)}）`
 
   // ---- meta / summary -------------------------------------------------------
   const rawMeta = isObject(meeting.meta) ? meeting.meta : {}
@@ -243,7 +243,7 @@ export function normaliseMeeting(input, context) {
     title,
     date: cleanText(rawMeta.date, dateParts.date),
     weekday: cleanText(rawMeta.weekday, dateParts.weekday),
-    time: cleanText(rawMeta.time, `${dateParts.time}–${endClock}`),
+    time: localTimeLabel,
     duration: cleanText(rawMeta.duration, clock(duration)),
     duration_sec: duration,
     scenario: cleanText(rawMeta.scenario, 'general'),
@@ -629,35 +629,104 @@ function buildRepairPrompt(errors, candidateJson) {
   ].join('\n')
 }
 
-function pythonCandidates() {
-  const candidates = []
-  if (process.env.DSH_RECORDING_MINUTES_PYTHON) candidates.push(process.env.DSH_RECORDING_MINUTES_PYTHON)
-  candidates.push('python3', join(homedir(), 'opt', 'anaconda3', 'bin', 'python3'), '/opt/homebrew/bin/python3', '/usr/local/bin/python3', '/usr/bin/python3')
-  return [...new Set(candidates)]
+function windowsPythonInstallations(env = process.env) {
+  const roots = [
+    env.LOCALAPPDATA && join(env.LOCALAPPDATA, 'Programs', 'Python'),
+    env.ProgramFiles && join(env.ProgramFiles, 'Python'),
+    env['ProgramFiles(x86)'] && join(env['ProgramFiles(x86)'], 'Python'),
+  ].filter(Boolean)
+  const found = []
+  for (const root of roots) {
+    try {
+      const folders = readdirSync(root, { withFileTypes: true })
+        .filter(entry => entry.isDirectory() && /^Python3/i.test(entry.name))
+        .map(entry => entry.name)
+        .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
+      for (const folder of folders) {
+        const executable = join(root, folder, 'python.exe')
+        if (existsSync(executable)) found.push(executable)
+      }
+    } catch {
+      /* This is not where Python lives; try the next standard location. */
+    }
+  }
+  return found
 }
 
-/** 选中第一个既能运行、又带 markdown 库（用于分析章节）的 Python。 */
-function findPython() {
-  for (const candidate of pythonCandidates()) {
+/**
+ * Python interpreters to probe, most portable/common first.
+ * Windows commonly ships `python` or the `py -3` launcher rather than `python3`;
+ * on Unix the long-standing Homebrew/Anaconda paths stay as a fallback when
+ * the plugin process did not inherit an interactive shell's PATH.
+ */
+export function pythonCandidates(env = process.env, osPlatform = process.platform, home = homedir()) {
+  const candidates = []
+  const seen = new Set()
+  const add = (command, args = []) => {
+    if (!command) return
+    const key = `${command}\u0000${args.join('\u0000')}`
+    if (seen.has(key)) return
+    seen.add(key)
+    candidates.push({ command, args })
+  }
+  if (env.DSH_RECORDING_MINUTES_PYTHON) add(env.DSH_RECORDING_MINUTES_PYTHON)
+  if (osPlatform === 'win32') {
+    add('python')
+    add('python3')
+    add('py', ['-3'])
+    for (const executable of windowsPythonInstallations(env)) add(executable)
+  } else {
+    add('python3')
+    add(join(home, 'opt', 'anaconda3', 'bin', 'python3'))
+    add('/opt/homebrew/bin/python3')
+    add('/usr/local/bin/python3')
+    add('/usr/bin/python3')
+  }
+  return candidates
+}
+
+function probePython(candidate, env = process.env) {
+  try {
+    const result = spawnSync(candidate.command, [...candidate.args, '-c', 'import markdown, sys; print(sys.executable)'], {
+      encoding: 'utf8',
+      timeout: 10000,
+      windowsHide: true,
+      env: { ...env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' },
+    })
+    if (result.status !== 0) return null
+    // `py -3` is only a launcher. Keep the concrete interpreter path it
+    // reports so validation and rendering both use the same Python.
+    const lines = String(result.stdout || '')
+      .replace(/^\uFEFF/, '')
+      .trim()
+      .split(/\r?\n/)
+      .filter(Boolean)
+    return lines.length ? lines[lines.length - 1].trim() : null
+  } catch {
+    return null
+  }
+}
+
+/** 选中第一个既能运行、又带 markdown 库（用于分析章节）的 Python；没有则返回 null。 */
+export function findPython({ env = process.env, osPlatform = process.platform, home = homedir(), probe = probePython } = {}) {
+  for (const candidate of pythonCandidates(env, osPlatform, home)) {
     try {
-      const result = spawnSync(candidate, ['-c', 'import markdown, sys; print(sys.executable)'], {
-        encoding: 'utf8',
-        timeout: 10000,
-      })
-      if (result.status === 0) return candidate
+      const executable = probe(candidate, env)
+      if (typeof executable === 'string' && executable.trim()) return executable.trim()
     } catch {
       /* try next */
     }
   }
-  return 'python3'
+  return null
 }
 
 function runProcess(command, args, options = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       cwd: options.cwd,
-      env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
+      env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
     })
     let stdout = ''
     let stderr = ''
@@ -692,19 +761,30 @@ function loadSkill(skillDir) {
   }
 }
 
-function parseValidation(stdout) {
-  try {
-    return JSON.parse(stdout.slice(stdout.indexOf('{')))
-  } catch {
-    return { valid: false, errors: ['校验器输出无法解析：' + stdout.slice(0, 500)], warnings: [], stats: {} }
+export function parseValidation(stdout) {
+  const text = String(stdout ?? '').replace(/^\uFEFF/, '')
+  // Be tolerant of a startup note before the JSON and of trailing output.
+  // Some Windows Python launchers emit a hint on stdout before the real report;
+  // try each top-level object until one has the validator's shape.
+  for (let start = text.indexOf('{'); start >= 0; start = text.indexOf('{', start + 1)) {
+    for (let end = text.lastIndexOf('}'); end > start; end = text.lastIndexOf('}', end - 1)) {
+      try {
+        const report = JSON.parse(text.slice(start, end + 1))
+        if (report && typeof report === 'object' && typeof report.valid === 'boolean') return report
+      } catch {
+        /* try a shorter end, then the next opening brace */
+      }
+    }
   }
+  return null
 }
 
 export function createRecordingGenerator({ llm, paths, log = () => {}, lifecycle = { disposed: false } }) {
   const jobs = new Map()
   const skillDir = join(paths.root, 'skills', SKILL_TITLE)
   const skill = loadSkill(skillDir)
-  const python = findPython()
+  let python = findPython()
+  if (!python) log('generate: 未找到可用的 Python 3（需要 markdown 库），首次生成前会再次探测')
   const validateScript = join(skillDir, 'scripts', 'validate_meeting.py')
   const renderScript = join(skillDir, 'scripts', 'render.py')
 
@@ -759,6 +839,14 @@ export function createRecordingGenerator({ llm, paths, log = () => {}, lifecycle
     if (captions.length === 0 && !notes.trim()) {
       throw new Error('这场录音还没有转写文本或人工笔记，暂时无法生成纪要。请完成录音后重试。')
     }
+    if (!python) python = findPython()
+    if (!python) {
+      const error = new Error(
+        '未找到可用的 Python 3 运行环境（需要 markdown 库），无法校验并生成 AI 纪要。请安装 Python 3 后执行“python -m pip install markdown”，或把环境变量 DSH_RECORDING_MINUTES_PYTHON 设为 python 可执行文件的完整路径后重试。',
+      )
+      error.code = 'NO_PYTHON'
+      throw error
+    }
     const durationSeconds = Math.max(
       1,
       Math.ceil(Number(base.durationSeconds) || 0),
@@ -785,8 +873,24 @@ export function createRecordingGenerator({ llm, paths, log = () => {}, lifecycle
     let candidateText = JSON.stringify(meeting, null, 2)
     const validate = async () => {
       writeFileSync(candidatePath, candidateText, 'utf8')
-      const result = await runProcess(python, [validateScript, candidatePath, '--strict', '--json'], { cwd: dir })
-      validation = parseValidation(result.stdout)
+      let result
+      try {
+        result = await runProcess(python, [validateScript, candidatePath, '--strict', '--json'], { cwd: dir })
+      } catch (cause) {
+        const error = new Error(`无法启动 Python 纪要校验器：${cause?.message || cause}`)
+        error.code = 'PYTHON_START_FAILED'
+        throw error
+      }
+      const report = parseValidation(result.stdout)
+      if (!report) {
+        const stderr = String(result.stderr || '').replace(/\s+/g, ' ').trim()
+        const stdout = String(result.stdout || '').replace(/\s+/g, ' ').trim()
+        const detail = (stderr || stdout || '校验器没有任何输出').slice(-700)
+        const error = new Error(`AI 纪要校验器未能运行（退出码 ${result.code ?? '未知'}）：${detail}`)
+        error.code = 'VALIDATOR_FAILED'
+        throw error
+      }
+      validation = report
       return validation
     }
     update(job, 'validate', '正在按 audio-meeting-minutes 技能校验结构、时间码与证据字段…')
