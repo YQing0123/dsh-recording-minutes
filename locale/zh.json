@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "录音纪要",
-    "description": "录制系统声与麦克风，支持暂停与结束、音量波动、实时转写和说话人标记；会议中可同步编辑笔记，结束后按 audio-meeting-minutes 技能生成可编辑的 Markdown 纪要和可交互的 HTML 图文总结。",
-    "detail": "docs/DETAIL.md"
+    "description": "录制系统声与麦克风，支持暂停与结束、音量波动、实时转写、说话人标记与声纹识别；会议中可同步编辑笔记并导出带说话人和时长的 Word / Markdown 逐字稿，结束后按 audio-meeting-minutes 技能生成可编辑的 Markdown 纪要和可交互的 HTML 图文总结。入口：DSH 左侧菜单「录音纪要」。",
+    "detail": "docs/DETAIL.zh.md"
   }
 }
