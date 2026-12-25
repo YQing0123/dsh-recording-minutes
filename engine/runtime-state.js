@@ -23,6 +23,9 @@ export function createRecordingState() {
     // or when DSH is not the frontmost app); /focus is its "back to recording"
     // signal, consumed by the always-mounted page overlay.
     controlVisible: false,
+    // "Hide for this meeting" is intentionally temporary: a new recording
+    // always starts with the control window available again.
+    controlHiddenForMeeting: false,
     focusRequest: 0,
   }
 }

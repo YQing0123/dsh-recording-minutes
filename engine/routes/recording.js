@@ -163,7 +163,44 @@ export const recordingRoutes = [
       readJsonBody(req, res, payload => {
         if (typeof payload.visible !== 'boolean') return sendJson(req, res, 400, { error: 'invalid-visible' })
         ctx.state.controlVisible = payload.visible
-        return sendJson(req, res, 200, { visible: ctx.state.controlVisible })
+        return sendJson(req, res, 200, {
+          visible: ctx.state.controlVisible && ctx.state.controlHiddenForMeeting !== true,
+        })
+      })
+    },
+  },
+  {
+    method: 'POST',
+    pattern: '/control-hide',
+    handler: (ctx, req, res) => {
+      readJsonBody(req, res, payload => {
+        if (payload.scope !== 'meeting' && payload.scope !== 'always') {
+          return sendJson(req, res, 400, { error: 'invalid-scope' })
+        }
+        if (ctx.state.status !== 'recording') {
+          return sendJson(req, res, 409, { error: 'no-active-recording' })
+        }
+        if (payload.scope === 'always') {
+          ctx.settingsStore.patch({ floatingControlEnabled: false })
+          ctx.settingsStore.save()
+          ctx.state.controlVisible = false
+          ctx.state.controlHiddenForMeeting = false
+          ctx.sidecars.ensureRecordingControl?.(false)
+          return sendJson(req, res, 200, {
+            hidden: true,
+            scope: 'always',
+            floatingControlEnabled: false,
+          })
+        }
+        // The control window and the in-page fallback are created from the
+        // same state, so one flag hides either implementation immediately.
+        ctx.state.controlVisible = false
+        ctx.state.controlHiddenForMeeting = true
+        return sendJson(req, res, 200, {
+          hidden: true,
+          scope: 'meeting',
+          floatingControlEnabled: ctx.settings.floatingControlEnabled !== false,
+        })
       })
     },
   },

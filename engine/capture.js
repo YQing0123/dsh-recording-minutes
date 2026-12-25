@@ -462,6 +462,7 @@ export function createCapture(runtime) {
     state.pausedAt = null
     state.pausedTotalMs = 0
     state.controlVisible = false
+    state.controlHiddenForMeeting = false
     state.focusRequest = 0
     state.dir = dir
     state.startedAt = Date.now()
@@ -646,6 +647,7 @@ export function createCapture(runtime) {
       )
     }
     state.status = 'idle'
+    state.controlHiddenForMeeting = false
     if (state.asrLive) state.asrLive = { ...state.asrLive, active: false }
     runtime.voiceprints?.resetLive()
     // The only window in which the host may still fill gaps on its own. It is

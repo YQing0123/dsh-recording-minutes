@@ -53,6 +53,9 @@ export const settingsRoutes = [
           if (wasRecording) ctx.sidecars.ensureOverlay(true)
         }
         if ('floatingControlEnabled' in patch) {
+          // Re-enabling the preference is also the way back after a previous
+          // "hide for this meeting". An active recording may show it again.
+          if (patch.floatingControlEnabled !== false) state.controlHiddenForMeeting = false
           ctx.sidecars.ensureRecordingControl?.(state.status === 'recording')
         }
         sendJson(req, res, 200, settings)

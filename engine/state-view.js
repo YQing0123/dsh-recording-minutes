@@ -35,7 +35,8 @@ export function buildStateView({
       state.status === 'recording' && state.startedAt != null
         ? Math.max(0, Date.now() - state.startedAt - (state.pausedTotalMs ?? 0) - (state.paused && state.pausedAt ? Date.now() - state.pausedAt : 0))
         : null,
-    controlVisible: state.controlVisible === true,
+    controlVisible: state.controlVisible === true && state.controlHiddenForMeeting !== true,
+    controlHiddenForMeeting: state.controlHiddenForMeeting === true,
     focusRequest: state.focusRequest ?? 0,
     count: state.captions.length,
     countTotal: state.seq,

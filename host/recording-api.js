@@ -736,6 +736,12 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
       const result = await engineRequest('/control-visibility', { method: 'POST', body: { visible: body.visible } })
       return sendJson(res, 200, result)
     }
+    if (path === '/api/control-hide' && method === 'POST') {
+      const body = await readJsonBody(req)
+      if (body.scope !== 'meeting' && body.scope !== 'always') throw httpError(400, '无效的悬浮控制条隐藏范围')
+      const result = await engineRequest('/control-hide', { method: 'POST', body: { scope: body.scope } })
+      return sendJson(res, 200, result)
+    }
     if (path === '/api/stop' && method === 'POST') {
       const result = await stopRecording()
       return sendJson(res, 200, { ...result, state: await client.status() })

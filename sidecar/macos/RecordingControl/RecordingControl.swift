@@ -143,8 +143,13 @@ final class EngineClient {
         }.resume()
     }
 
-    func post(_ path: String, completion: @escaping (Result<Void, ActionError>) -> Void) {
-        session.dataTask(with: request(path, method: "POST")) { data, response, error in
+    func post(_ path: String, body: [String: Any]? = nil, completion: @escaping (Result<Void, ActionError>) -> Void) {
+        var postRequest = request(path, method: "POST")
+        if let body {
+            postRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            postRequest.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        }
+        session.dataTask(with: postRequest) { data, response, error in
             guard error == nil else {
                 completion(.failure(ActionError(message: "无法连接录音服务，请稍后再试")))
                 return
@@ -289,10 +294,13 @@ final class ControlCardView: NSView {
     var onReturn: (() -> Void)?
     var onPause: (() -> Void)?
     var onStop: (() -> Void)?
+    var onHideForMeeting: (() -> Void)?
+    var onDisableControl: (() -> Void)?
 
     private let dot = StatusDotView()
     private let statusLabel = NSTextField(labelWithString: "正在录音")
     private let titleLabel = NSTextField(labelWithString: "录音纪要")
+    private let hideButton = ActionButton(frame: .zero)
     private let returnButton = ActionButton(frame: .zero)
     private let transcriptLabel = NSTextField(labelWithString: "")
     private let wave = WaveView()
@@ -353,6 +361,12 @@ final class ControlCardView: NSView {
             textColor: rgba(36, 83, 184), fill: rgba(246, 249, 255),
             border: rgba(214, 228, 255), radius: 13
         )
+        hideButton.image = NSImage(systemSymbolName: "eye.slash", accessibilityDescription: "隐藏悬浮框")
+        hideButton.imagePosition = .imageOnly
+        hideButton.attributedTitle = NSAttributedString(string: "")
+        hideButton.contentTintColor = kSecondary
+        hideButton.toolTip = "隐藏悬浮框"
+        hideButton.setAccessibilityLabel("隐藏悬浮框")
         pauseButton.style(
             title: "暂停", symbol: "pause.fill", fontSize: 12.5,
             textColor: kBlue, fill: rgba(238, 244, 255),
@@ -365,10 +379,11 @@ final class ControlCardView: NSView {
         )
 
         returnButton.onPress = { [weak self] in self?.onReturn?() }
+        hideButton.onPress = { [weak self] in self?.openHideMenu() }
         pauseButton.onPress = { [weak self] in self?.onPause?() }
         stopButton.onPress = { [weak self] in self?.onStop?() }
 
-        [dot, statusLabel, titleLabel, returnButton, transcriptLabel, wave,
+        [dot, statusLabel, titleLabel, hideButton, returnButton, transcriptLabel, wave,
          clockIcon, clockLabel, errorLabel, pauseButton, stopButton].forEach { addSubview($0) }
     }
 
@@ -377,6 +392,45 @@ final class ControlCardView: NSView {
     override var acceptsFirstResponder: Bool { false }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    private func openHideMenu() {
+        let menu = NSMenu(title: "隐藏悬浮框")
+        menu.autoenablesItems = false
+
+        let meetingItem = NSMenuItem(
+            title: "本次会议隐藏",
+            action: #selector(hideForMeetingPressed),
+            keyEquivalent: ""
+        )
+        meetingItem.target = self
+        meetingItem.toolTip = "本场录音期间不再显示悬浮框"
+        meetingItem.image = NSImage(systemSymbolName: "eye.slash", accessibilityDescription: nil)
+
+        let alwaysItem = NSMenuItem(
+            title: "关闭悬浮框",
+            action: #selector(disableControlPressed),
+            keyEquivalent: ""
+        )
+        alwaysItem.target = self
+        alwaysItem.toolTip = "停用悬浮控制条，可在设置中重新开启"
+        alwaysItem.image = NSImage(systemSymbolName: "xmark.circle", accessibilityDescription: nil)
+
+        menu.addItem(meetingItem)
+        menu.addItem(alwaysItem)
+        menu.popUp(
+            positioning: nil,
+            at: NSPoint(x: hideButton.bounds.width - 2, y: hideButton.bounds.midY),
+            in: hideButton
+        )
+    }
+
+    @objc private func hideForMeetingPressed() {
+        onHideForMeeting?()
+    }
+
+    @objc private func disableControlPressed() {
+        onDisableControl?()
+    }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
         guard let hit = super.hitTest(point) else { return nil }
@@ -471,9 +525,11 @@ final class ControlCardView: NSView {
         pauseButton.isEnabled = !busy
         stopButton.isEnabled = !busy
         returnButton.isEnabled = !busy
+        hideButton.isEnabled = !busy
         pauseButton.alphaValue = busy ? 0.55 : 1
         stopButton.alphaValue = busy ? 0.55 : 1
         returnButton.alphaValue = busy ? 0.7 : 1
+        hideButton.alphaValue = busy ? 0.55 : 1
     }
 
     func showError(_ message: String) {
@@ -517,7 +573,8 @@ final class ControlCardView: NSView {
         pauseButton.frame = NSRect(x: stopButton.frame.minX - 8 - pauseW, y: buttonY, width: pauseW, height: buttonH)
 
         let headerY = height - 14 - 26
-        returnButton.frame = NSRect(x: width - pad - 78, y: headerY, width: 78, height: 26)
+        hideButton.frame = NSRect(x: width - pad - 26, y: headerY, width: 26, height: 26)
+        returnButton.frame = NSRect(x: hideButton.frame.minX - 5 - 78, y: headerY, width: 78, height: 26)
         dot.frame = NSRect(x: pad, y: headerY + 9, width: 8, height: 8)
 
         statusLabel.sizeToFit()
@@ -603,6 +660,8 @@ final class AppController: NSObject, NSWindowDelegate {
         card.onReturn = { [weak self] in self?.returnToRecording() }
         card.onPause = { [weak self] in self?.togglePause() }
         card.onStop = { [weak self] in self?.finishRecording() }
+        card.onHideForMeeting = { [weak self] in self?.hideForMeeting() }
+        card.onDisableControl = { [weak self] in self?.disableControl() }
     }
 
     func start() {
@@ -776,6 +835,33 @@ final class AppController: NSObject, NSWindowDelegate {
                 }
             }
         }
+    }
+
+    private func hideControl(scope: String) {
+        guard pending.isEmpty else { return }
+        setPending("hide")
+        client.post("control-hide", body: ["scope": scope]) { [weak self] result in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                switch result {
+                case .success:
+                    self.setPending("")
+                    self.card.clearError()
+                    self.panel.orderOut(nil)
+                    self.refreshSoon()
+                case .failure(let failure):
+                    self.failAction(failure.message)
+                }
+            }
+        }
+    }
+
+    private func hideForMeeting() {
+        hideControl(scope: "meeting")
+    }
+
+    private func disableControl() {
+        hideControl(scope: "always")
     }
 
     private func activateHost() -> Bool {

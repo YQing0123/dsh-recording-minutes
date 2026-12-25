@@ -482,6 +482,15 @@ function Icon({ name, size = 18, className, style, strokeWidth = 1.8 }) {
     case 'close':
       children = [h('path', { key: 'a', d: 'M6 6l12 12M18 6L6 18' })]
       break
+    case 'eyeOff':
+      children = [
+        h('path', { key: 'a', d: 'M3 3l18 18' }),
+        h('path', {
+          key: 'b',
+          d: 'M10.6 5.2A10.4 10.4 0 0 1 12 5c5.1 0 8.6 4.2 9.8 7a13.4 13.4 0 0 1-3.1 4.3M6.2 6.6A13.2 13.2 0 0 0 2.2 12c1.2 2.8 4.7 7 9.8 7 1.4 0 2.7-.3 3.9-.9M9.8 9.8a3.1 3.1 0 0 0 4.4 4.4',
+        }),
+      ]
+      break
     case 'sparkles':
       children = [
         h('path', { key: 'a', d: 'M11 3l1.5 4.1L17 8.7l-4.5 1.6L11 14.5l-1.5-4.2L5 8.7l4.5-1.6z' }),
@@ -6568,6 +6577,8 @@ function FloatingRecordingControl() {
   const [settings, setSettings] = React.useState(null)
   const [pending, setPending] = React.useState('')
   const [error, setError] = React.useState('')
+  const [menuOpen, setMenuOpen] = React.useState(false)
+  const hideMenuRef = React.useRef(null)
   const [appFocused, setAppFocused] = React.useState(() => {
     try {
       return typeof document === 'undefined' ? true : document.hasFocus()
@@ -6636,7 +6647,9 @@ function FloatingRecordingControl() {
   const activeId = overview && overview.activeId
   const recording = !!(activeId && state.status === 'recording')
   const nativeControl = !!(state.support && state.support.recordingControl === true)
-  const eligible = recording && settings !== null && settings.floatingControlEnabled !== false
+  const hiddenForMeeting = state.controlHiddenForMeeting === true
+  const eligible =
+    recording && settings !== null && settings.floatingControlEnabled !== false && !hiddenForMeeting
   // The native window covers BOTH reasons to float: another DSH panel, and DSH
   // itself losing focus to another app. The DOM fallback can only cover the
   // first one because it is still painted inside the DSH page.
@@ -6673,6 +6686,27 @@ function FloatingRecordingControl() {
       if (retry) window.clearTimeout(retry)
     }
   }, [nativeControl, shouldFloat])
+
+  React.useEffect(() => {
+    if (!visible) setMenuOpen(false)
+  }, [visible])
+
+  React.useEffect(() => {
+    if (!menuOpen) return
+    const closeOnOutsidePress = event => {
+      if (hideMenuRef.current && event.target && hideMenuRef.current.contains(event.target)) return
+      setMenuOpen(false)
+    }
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOnOutsidePress)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePress)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [menuOpen])
 
   if (!visible) return null
 
@@ -6745,6 +6779,49 @@ function FloatingRecordingControl() {
     }
   }
 
+  async function hideControl(scope) {
+    if (pending) return
+    setMenuOpen(false)
+    setPending('hide')
+    setError('')
+    setOverview(previous =>
+      previous
+        ? {
+            ...previous,
+            state: {
+              ...previous.state,
+              controlVisible: false,
+              controlHiddenForMeeting: scope === 'meeting',
+            },
+          }
+        : previous,
+    )
+    if (scope === 'always') {
+      setSettings(previous => (previous ? { ...previous, floatingControlEnabled: false } : previous))
+    }
+    try {
+      await apiRequest('/api/control-hide', { method: 'POST', body: { scope } })
+      await refreshOverview()
+      if (scope === 'always') {
+        try {
+          const next = await apiRequest('/api/settings')
+          if (next && next.settings) setSettings(next.settings)
+        } catch {}
+      }
+    } catch (failure) {
+      setError((failure && failure.message) || '隐藏悬浮框失败，请稍后重试')
+      await refreshOverview()
+      if (scope === 'always') {
+        try {
+          const next = await apiRequest('/api/settings')
+          if (next && next.settings) setSettings(next.settings)
+        } catch {}
+      }
+    } finally {
+      setPending('')
+    }
+  }
+
   return h(
     'aside',
     {
@@ -6754,6 +6831,10 @@ function FloatingRecordingControl() {
       title: '点击卡片空白处回到当前录音',
       onClick: event => {
         if (event.target && event.target.closest && event.target.closest('button, input, textarea, select, a')) return
+        if (menuOpen) {
+          setMenuOpen(false)
+          return
+        }
         returnToRecording()
       },
     },
@@ -6772,16 +6853,72 @@ function FloatingRecordingControl() {
         ),
       ),
       h(
-        'button',
-        {
-          type: 'button',
-          className: 'rm-float-return',
-          title: '回到当前录音会议',
-          'aria-label': '回到当前录音会议',
-          onClick: returnToRecording,
-        },
-        '回到录音',
-        h(Icon, { name: 'arrowRight', size: 14 }),
+        'div',
+        { className: 'rm-float-head-actions' },
+        h(
+          'div',
+          { className: 'rm-float-hide-wrap', ref: hideMenuRef },
+          h(
+            'button',
+            {
+              type: 'button',
+              className: cx('rm-float-hide', menuOpen && 'is-open'),
+              title: '隐藏悬浮框',
+              'aria-label': '隐藏悬浮框',
+              'aria-haspopup': 'menu',
+              'aria-expanded': menuOpen ? 'true' : 'false',
+              disabled: !!pending,
+              onClick: event => {
+                event.stopPropagation()
+                setMenuOpen(open => !open)
+              },
+            },
+            h(Icon, { name: 'eyeOff', size: 16 }),
+          ),
+          menuOpen
+            ? h(
+                'div',
+                { className: 'rm-float-hide-menu', role: 'menu', 'aria-label': '隐藏悬浮框选项' },
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    role: 'menuitem',
+                    className: 'rm-float-hide-option',
+                    disabled: !!pending,
+                    onClick: () => hideControl('meeting'),
+                  },
+                  h('strong', null, '本次会议隐藏'),
+                  h('small', null, '本场录音期间不再显示悬浮框'),
+                ),
+                h('span', { className: 'rm-float-hide-divider', 'aria-hidden': 'true' }),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    role: 'menuitem',
+                    className: 'rm-float-hide-option',
+                    disabled: !!pending,
+                    onClick: () => hideControl('always'),
+                  },
+                  h('strong', null, '关闭悬浮框'),
+                  h('small', null, '停用悬浮控制条，可在设置中重新开启'),
+                ),
+              )
+            : null,
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'rm-float-return',
+            title: '回到当前录音会议',
+            'aria-label': '回到当前录音会议',
+            onClick: returnToRecording,
+          },
+          '回到录音',
+          h(Icon, { name: 'arrowRight', size: 14 }),
+        ),
       ),
     ),
     h(
