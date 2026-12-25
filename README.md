@@ -12,6 +12,8 @@
 
 *README 截图中的 DeepSeek 左侧工作区列表和账户头像已隐藏。*
 
+插件市场展示使用仓库根目录的 [`screenshots.json`](screenshots.json)（8 张功能截图，均来自本 README）与 [`docs/icon.png`](docs/icon.png) 图标。
+
 ## 亮点
 
 - **一场会议，一条工作流**：从实时录音或已有音频开始，在同一条记录里完成转写、讲话人标记、Markdown 笔记、逐字稿校订和 AI 图文总结，不必在多个工具之间来回搬运。
