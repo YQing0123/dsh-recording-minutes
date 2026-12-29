@@ -108,7 +108,7 @@ const runtime = createRuntime({
   recordingControlPath: args['recording-control'] ?? '',
   systemAudioPath: args['system-audio'] ?? '',
   language: args.language ?? 'auto',
-  segmentSeconds: Number(args['segment-seconds'] ?? 12),
+  segmentSeconds: Number(args['segment-seconds'] ?? 8),
   ortReady,
   ortWanted,
   webSocket: WebSocket,
@@ -207,15 +207,21 @@ let ingestIdleTimer = null
 const INGEST_IDLE_STOP_MS = 5000
 // The native overlay also subscribes to /ingest, but without a `tracks` query.
 // Only these sockets carry the browser's microphone/system-audio capture.
-const captureSockets = new Set()
+const captureSockets = new Map()
+const hasCapture = meeting => [...captureSockets.values()].includes(meeting)
 
 wss.on('connection', (socket, req) => {
   const url = new URL(req.url ?? '/', `http://${ENGINE_HOST}:${PORT}`)
   const trackInfo = parseTrackQuery(url.searchParams.has('tracks') ? url.searchParams.get('tracks') : null)
   if (!trackInfo.ok) return socket.close(1008, 'bad tracks')
-  runtime.sockets.add(socket)
   const isCapture = !trackInfo.legacy && trackInfo.tracks.length > 0
-  if (isCapture) captureSockets.add(socket)
+  // A delayed renderer must never send a previous meeting's audio into a new one.
+  const meeting = isCapture ? runtime.state.startedAt : null
+  if (isCapture && url.searchParams.has('startedAt') && (runtime.state.status !== 'recording' ||
+      Number(url.searchParams.get('startedAt')) !== meeting)) return socket.close(1008, 'meeting ended')
+  runtime.sockets.add(socket)
+  socket.on('error', error => console.warn('[engine] ingest socket:', error.message))
+  if (isCapture) captureSockets.set(socket, meeting)
   if (isCapture && ingestIdleTimer) {
     clearTimeout(ingestIdleTimer)
     ingestIdleTimer = null
@@ -223,28 +229,36 @@ wss.on('connection', (socket, req) => {
   socket.on('close', () => {
     runtime.sockets.delete(socket)
     if (isCapture) captureSockets.delete(socket)
-    if (!isCapture) return
+    if (!isCapture || runtime.state.startedAt !== meeting) return
     if (ingestIdleTimer) {
       clearTimeout(ingestIdleTimer)
       ingestIdleTimer = null
     }
-    if (captureSockets.size > 0 || runtime.state.status !== 'recording') return
+    if (hasCapture(meeting) || runtime.state.status !== 'recording') return
     // A closed tab used to leave the engine "recording" forever: no new capture
     // could start, and the orphaned page never came back to press stop. Give a
     // reload a short grace period, then seal the meeting and release its streams.
     ingestIdleTimer = setTimeout(() => {
       ingestIdleTimer = null
-      if (captureSockets.size > 0 || runtime.state.status !== 'recording') return
+      if (hasCapture(meeting) || runtime.state.status !== 'recording' || runtime.state.startedAt !== meeting) return
       console.log('[engine] capture client disconnected; stopping orphaned recording')
       try {
-        runtime.capture.stop()
+        runtime.capture.stop('disconnected')
       } catch (error) {
         console.error('[engine] auto-stop after capture disconnect failed:', error)
       }
     }, INGEST_IDLE_STOP_MS)
     ingestIdleTimer.unref?.()
   })
-  socket.on('message', (data, isBinary) => onIngestFrame(socket, data, isBinary, trackInfo))
+  socket.on('message', (data, isBinary) => {
+    if (isCapture && runtime.state.startedAt !== meeting) return socket.close(1000, 'meeting ended')
+    try {
+      onIngestFrame(socket, data, isBinary, trackInfo)
+    } catch (error) {
+      console.error('[engine] ingest failed:', error.message)
+      runtime.capture.stop('write-error')
+    }
+  })
 })
 
 /**
@@ -264,10 +278,17 @@ function onIngestFrame(socket, data, isBinary, trackInfo = { legacy: true, track
       const message = JSON.parse(data.toString())
       if (message.type === 'stop') runtime.capture.stop()
       if (message.type === 'start') runtime.capture.start()
+      // Acknowledge prior WAV writes so HTTP stop/pause cannot race the last frame.
+      if (message.type === 'drain') {
+        socket.send(JSON.stringify({ type: 'drained', samples: state.receivedSamples, id: message.id }))
+      }
+      if (message.type === 'issue' && ['mic-ended', 'mic-stalled', 'remote-ended', 'remote-stalled', 'backpressure'].includes(message.reason)) {
+        runtime.capture.reportIssue(message.reason)
+      }
       if (message.type === 'stats') {
         state.clientStats = message
         console.log(
-          `[engine] client stats sent=${Number(message.sent).toFixed(1)}s dropped=${Number(message.dropped).toFixed(1)}s reconnects=${message.reconnects} queue=${Number(message.queued).toFixed(1)}s state=${message.state} hidden=${message.hidden} focused=${message.focused ?? ''} rate=${message.rate ?? '?'} peak=${Number(message.peak ?? 0).toFixed(2)} remotePeak=${Number(message.remotePeak ?? 0).toFixed(2)} remoteDropped=${Number(message.remoteDropped ?? 0)} mic=${JSON.stringify(message.mic ?? '')}`,
+          `[engine] client stats sent=${Number(message.sent).toFixed(1)}s queue=${Number(message.queued).toFixed(1)}s state=${message.state} hidden=${message.hidden} focused=${message.focused ?? ''} rate=${message.rate ?? '?'} paddedMic=${Number(message.paddedMic ?? 0)} paddedRemote=${Number(message.paddedRemote ?? 0)} mic=${JSON.stringify(message.mic ?? '')}`,
         )
       }
     } catch {
@@ -275,17 +296,7 @@ function onIngestFrame(socket, data, isBinary, trackInfo = { legacy: true, track
     }
     return
   }
-  if (state.status !== 'recording' || state.paused) return
-  let speech
-  try {
-    speech = runtime.capture.ensureSpeech()
-  } catch (error) {
-    if (state.modelError !== error.message) {
-      state.modelError = error.message
-      runtime.broadcast({ type: 'error', error: error.message })
-    }
-    return
-  }
+  if (state.status !== 'recording' || state.paused || runtime.capture.expireIfDue()) return
   if (!trackInfo.legacy) {
     if (!state.firstChunkLogged) {
       state.firstChunkLogged = true
@@ -299,10 +310,17 @@ function onIngestFrame(socket, data, isBinary, trackInfo = { legacy: true, track
     state.firstChunkLogged = true
     console.log(`[engine] first audio chunk ${data.length} bytes`)
   }
-  state.receivedSamples = (state.receivedSamples ?? 0) + samples.length
   if (runtime.wavWriter) runtime.wavWriter.write(samples)
-  for (const segment of speech.segmenter.feed(samples)) runtime.capture.emit(segment)
-  runtime.capture.emitPartial('', speech.segmenter)
+  state.receivedSamples = (state.receivedSamples ?? 0) + samples.length
+  if (state.modelError) return
+  try {
+    const speech = runtime.capture.ensureSpeech()
+    for (const segment of speech.segmenter.feed(samples)) runtime.capture.emit(segment)
+    runtime.capture.emitPartial('', speech.segmenter)
+  } catch (error) {
+    state.modelError = error.message
+    runtime.capture.reportIssue('asr-error')
+  }
 }
 
 runtime.capture.loadLatestMeeting()
@@ -315,12 +333,6 @@ server.listen(PORT, ENGINE_HOST, () => {
   console.log(
     `[engine] listening on http://${ENGINE_HOST}:${PORT} (models=${MODELS}, data=${DATA_ROOT}, cache=${CACHE_ROOT}, meetings=${ROOT}, host_modules=${hostModulesDir() || 'none'})`,
   )
-  // macOS keeps the helper warm while the setting is on (it is opt-in there).
-  // Then a meeting starts on two tracks without waiting for a cold helper or a
-  // first-use permission prompt. Windows keeps its on-demand start at record time.
-  if (process.platform === 'darwin' && runtime.settings.remoteMeeting === true) {
-    runtime.sidecars.ensureSystemAudio(true)
-  }
 })
 
 process.on('SIGTERM', shutdown)
@@ -329,7 +341,7 @@ process.on('SIGINT', shutdown)
 /** Close the recording properly, then exit; a signal must not leave a half-written WAV or an unfinished last sentence. */
 async function shutdown() {
   try {
-    runtime.capture.stop()
+    runtime.capture.stop('shutdown')
   } catch {}
   // Recognition now runs in a worker. Give the already queued final segments a
   // short grace period to land their captions before the process exits.
@@ -375,7 +387,7 @@ async function shutdown() {
  *   --overlay <exe>         caption overlay sidecar to launch
  *   --system-audio <exe>    remote-meeting audio sidecar to launch
  *   --language <code>       ASR language hint                    [default auto]
- *   --segment-seconds <n>   longest segment before a forced cut     [default 12]
+ *   --segment-seconds <n>   target maximum VAD speech length        [default 8]
  *   --host-modules <dir>    where ws / sherpa live when the plugin ships none
  *
  * @param {string[]} list

@@ -1,10 +1,43 @@
 /** Silero VAD segmentation + SenseVoice recognition, shared by the live engine and offline tests. */
 import { loadPackage } from './deps.js'
+import { asrFiles } from './asr-models.js'
 
 const SAMPLE_RATE = 16000
 const FRAME = 512
 /** Audio kept before VAD reports speech, so a streaming preview starts at the onset. */
 const PREROLL_SAMPLES = Math.round(0.45 * SAMPLE_RATE)
+const HISTORY_FRAMES = 1 + Math.ceil(PREROLL_SAMPLES / FRAME)
+
+/** Same X-ASR configuration and streaming path in the worker and benchmark. */
+export function createStreamingRecognizer({ models, modelId, threads = 2 }) {
+  const files = asrFiles(models, modelId)
+  if (!files) throw new Error('无法定位流式识别模型')
+  return new (loadPackage('sherpa-onnx-node').OnlineRecognizer)({
+    featConfig: { sampleRate: SAMPLE_RATE, featureDim: 80 },
+    modelConfig: {
+      transducer: { encoder: files.encoder, decoder: files.decoder, joiner: files.joiner },
+      tokens: files.tokens,
+      numThreads: Number(threads) || 2,
+      provider: 'cpu',
+      debug: 0,
+    },
+    decodingMethod: 'greedy_search',
+    maxActivePaths: 4,
+    // Only VAD closes a segment. Independent endpointing would split captions.
+    enableEndpoint: 0,
+  })
+}
+
+export function decodeStreamChunk(rec, stream, samples) {
+  stream.acceptWaveform({ samples, sampleRate: SAMPLE_RATE })
+  // The result can only change on decode. Most incoming 100 ms chunks are
+  // shorter than the 480/960 ms decoding stride: avoid a native JSON roundtrip.
+  if (!rec.isReady(stream)) return null
+  do {
+    rec.decode(stream)
+  } while (rec.isReady(stream))
+  return String(rec.getResult(stream).text ?? '').trim()
+}
 
 /** @param {{models: string, threads?: number, language?: string, maxSegmentSeconds?: number}} options */
 export function createRecognizer({ models, threads = 4, language = 'auto' }) {
@@ -113,7 +146,11 @@ export function createSegmenter({ models, maxSegmentSeconds = 12, minSilenceSeco
     },
     maxSegmentSeconds + minSilenceSeconds + 2,
   )
+  return createSegmenterFromVad(vad)
+}
 
+/** Keep frame accounting independent from the native model and testable offline. */
+export function createSegmenterFromVad(vad) {
   let fed = 0
   let emitted = 0
   let pending = new Float32Array(0)
@@ -122,26 +159,18 @@ export function createSegmenter({ models, maxSegmentSeconds = 12, minSilenceSeco
   // by the runtime while the utterance is still open, then discarded when the
   // authoritative closed segment is handed out.
   let active = null
-  let tail = new Float32Array(0)
+  // Keep at most 16 immutable frame references instead of copying 450 ms of
+  // pre-roll twice per 32 ms frame, even while the speaker is silent.
+  const history = []
 
-  function concatBuffers(chunks) {
-    let length = 0
-    for (const chunk of chunks) length += chunk.length
-    const joined = new Float32Array(length)
-    let offset = 0
-    for (const chunk of chunks) {
-      joined.set(chunk, offset)
-      offset += chunk.length
-    }
-    return joined
-  }
-
-  function startPreview(previousFrameStart, previousTail, frame) {
-    const combinedStart = previousFrameStart - previousTail.length
-    const combined = concatBuffers([previousTail, frame])
-    const skip = Math.max(0, Math.min(combined.length, emitted - combinedStart))
-    if (skip >= combined.length) return null
-    return { start: combinedStart + skip, chunks: [combined.slice(skip)], end: fed }
+  function startPreview() {
+    const oldest = fed - history.length * FRAME
+    const start = Math.max(oldest, emitted, fed - FRAME - PREROLL_SAMPLES)
+    if (start >= fed) return null
+    const skip = start - oldest
+    const chunks = history.slice(Math.floor(skip / FRAME))
+    chunks[0] = chunks[0].subarray(skip % FRAME)
+    return { start, chunks }
   }
 
   /** Hand out the front segment, remembering where it ended. */
@@ -157,43 +186,29 @@ export function createSegmenter({ models, maxSegmentSeconds = 12, minSilenceSeco
 
   /** @param {Float32Array} chunk @returns {{samples: Float32Array, t0: number, t1: number}[]} */
   function feed(chunk) {
-    const merged = new Float32Array(pending.length + chunk.length)
-    merged.set(pending)
-    merged.set(chunk, pending.length)
+    let merged = chunk
+    if (pending.length) {
+      merged = new Float32Array(pending.length + chunk.length)
+      merged.set(pending)
+      merged.set(chunk, pending.length)
+    }
     const out = []
     let offset = 0
     for (; offset + FRAME <= merged.length; offset += FRAME) {
-      const frame = merged.subarray(offset, offset + FRAME)
-      const previousFrameStart = fed
-      const previousTail = tail
+      // Own just this frame: the caller may recycle its input, and one short
+      // history entry must not retain an entire imported audio buffer.
+      const frame = merged.slice(offset, offset + FRAME)
+      history.push(frame)
+      if (history.length > HISTORY_FRAMES) history.shift()
       vad.acceptWaveform(frame)
       fed += FRAME
-      let took = false
-      while (!vad.isEmpty()) {
-        out.push(take())
-        took = true
-      }
-      const detected = vad.isDetected()
-      if (detected) {
-        if (!active || took) {
-          active = startPreview(previousFrameStart, previousTail, frame)
-        } else {
-          active.chunks.push(frame.slice())
-          active.end = fed
-        }
-      } else if (!active && vad.isEmpty() === false) {
-        // VAD has a closed segment ready but it was not handed out above.
-        // This should not happen with current sherpa bindings; keep no preview.
-      } else if (!detected && vad.isEmpty() && active) {
+      while (!vad.isEmpty()) out.push(take())
+      if (vad.isDetected()) {
+        if (active) active.chunks.push(frame)
+        else active = startPreview()
+      } else {
         active = null
       }
-      // Keep enough raw audio to reconstruct the onset when detection begins
-      // on a later frame. `tail` is independent of `emitted`; startPreview
-      // trims it back to the last handed-out segment.
-      const nextTail = new Float32Array(previousTail.length + FRAME)
-      nextTail.set(previousTail)
-      nextTail.set(frame, previousTail.length)
-      tail = nextTail.length > PREROLL_SAMPLES ? nextTail.slice(nextTail.length - PREROLL_SAMPLES) : nextTail
     }
     pending = merged.slice(offset)
     return out
@@ -204,16 +219,28 @@ export function createSegmenter({ models, maxSegmentSeconds = 12, minSilenceSeco
    * Null when no speech is being detected. The returned samples are a copy;
    * callers may hand them to an offline decoder without affecting `feed`.
    *
-   * @returns {{samples: Float32Array, t0: number, t1: number} | null}
+   * `samples` ends at the last VAD frame (t1); `streamingSamples` additionally
+   * includes any pending input. Streaming continues with the next complete
+   * capture chunk, so this remainder would otherwise be skipped at startup.
+   * Both views share a fresh snapshot, never internal or previous audio.
+   * @returns {{samples: Float32Array, streamingSamples: Float32Array, t0: number, t1: number} | null}
    */
   function preview() {
-    if (!active || active.chunks.length === 0) return null
-    const samples = concatBuffers(active.chunks)
-    if (samples.length < Math.round(0.25 * SAMPLE_RATE)) return null
+    if (!active) return null
+    const length = fed - active.start
+    if (length < Math.round(0.25 * SAMPLE_RATE)) return null
+    const streamingSamples = new Float32Array(length + pending.length)
+    let offset = 0
+    for (const chunk of active.chunks) {
+      streamingSamples.set(chunk, offset)
+      offset += chunk.length
+    }
+    streamingSamples.set(pending, length)
     return {
-      samples,
+      samples: streamingSamples.subarray(0, length),
+      streamingSamples,
       t0: active.start / SAMPLE_RATE,
-      t1: (active.start + samples.length) / SAMPLE_RATE,
+      t1: fed / SAMPLE_RATE,
     }
   }
 
@@ -234,7 +261,7 @@ export function createSegmenter({ models, maxSegmentSeconds = 12, minSilenceSeco
     const out = []
     while (!vad.isEmpty()) out.push(take())
     active = null
-    tail = new Float32Array(0)
+    history.length = 0
     return out
   }
 

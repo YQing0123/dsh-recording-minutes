@@ -37,11 +37,8 @@ export const settingsRoutes = [
         // (or its earlier lines) into automatic work.
         ctx.translate.retarget(previousTargets, previousAiCorrect)
         ctx.settingsStore.save()
-        if ('remoteMeeting' in patch && process.platform === 'darwin') {
-          // macOS keeps the system-audio helper warm while the feature is on;
-          // turning it off stops capture immediately, not at the next meeting.
-          if (ctx.settings.remoteMeeting === true) ctx.sidecars.ensureSystemAudio(true)
-          else ctx.sidecars.ensureSystemAudio(false)
+        if ('remoteMeeting' in patch && state.status === 'recording') {
+          ctx.sidecars.ensureSystemAudio(ctx.settings.remoteMeeting === true)
         }
         if ('overlayEnabled' in patch || 'overlayScale' in patch || 'overlayDrag' in patch || 'overlayLines' in patch) {
           // The sidecar reads its flags once, at spawn. Always stop the current

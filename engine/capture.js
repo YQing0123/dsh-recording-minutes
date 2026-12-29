@@ -7,6 +7,8 @@
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Worker } from 'node:worker_threads'
+import { availableParallelism } from 'node:os'
+import { createRecordingWatch } from './recording-watch.js'
 import { hostModulesDir } from './lib/deps.js'
 import { resolveLiveAsr } from './lib/asr-models.js'
 import { createSegmenter } from './lib/asr.js'
@@ -54,6 +56,10 @@ export function pcm16ToFloat(buf) {
 
 /** Mic audio is 16 kHz mono; the byte-to-second conversion lives here. */
 const SAMPLE_RATE = 16000
+// Reserve headroom for the renderer, capture, VAD and speaker recognition.
+export function recognitionThreads(cores = availableParallelism()) {
+  return { stream: cores >= 4 ? 2 : 1, final: cores >= 8 ? 4 : cores >= 4 ? 2 : 1 }
+}
 /**
  * How often an open utterance is decoded for an interim caption. Decoding in
  * the middle of a sentence repeats work that the final pass will do again, so
@@ -93,6 +99,14 @@ function softLimit(value) {
  */
 export function createCapture(runtime) {
   const service = {}
+  const threads = recognitionThreads()
+  const watch = createRecordingWatch({
+    state: runtime.state, broadcast: message => runtime.broadcast(message), stop: reason => service.stop(reason),
+  })
+  service.expireIfDue = watch.expire
+  service.reportIssue = reason => {
+    if (runtime.state.status === 'recording') watch.publish(reason)
+  }
   /** Set by the first tracked frame: independent writers, segmenters and counts. */
   let tracked = null
   let warnedTrackMismatch = false
@@ -135,7 +149,14 @@ export function createCapture(runtime) {
 
   function writeCaptionLine(caption, dir = runtime.state.dir) {
     if (!dir) return
-    appendFileSync(join(dir, MEETING_FILES.transcript), JSON.stringify(caption) + '\n')
+    try {
+      appendFileSync(join(dir, MEETING_FILES.transcript), JSON.stringify(caption) + '\n')
+    } catch (error) {
+      console.error('[engine] transcript write failed:', error.message)
+      if (runtime.state.dir === dir && runtime.state.recordingEvent?.reason !== 'write-error') {
+        watch.publish('write-error', runtime.state.status !== 'recording')
+      }
+    }
   }
 
   function failSpeechJobs(error) {
@@ -150,7 +171,7 @@ export function createCapture(runtime) {
       workerData: {
         models: runtime.models,
         language: runtime.language,
-        threads: 2,
+        threads: threads.final,
         hostModules: hostModulesDir(),
       },
     })
@@ -262,6 +283,7 @@ export function createCapture(runtime) {
       caption.t0 = roundToHundredths(active.t0)
       caption.t1 = roundToHundredths(active.t1)
       caption.lang = lang
+      caption.at = now
     }
     entry.lastAt = now
     writeCaptionLine(caption, active.dir)
@@ -290,12 +312,14 @@ export function createCapture(runtime) {
       workerData: {
         models: runtime.models,
         modelId: liveModelId,
-        threads: 2,
+        threads: threads.stream,
         hostModules: hostModulesDir(),
       },
     })
     worker.unref?.()
-    worker.on('message', handleLiveMessage)
+    worker.on('message', message => {
+      if (liveWorker === worker) handleLiveMessage(message)
+    })
     worker.on('error', error => {
       console.error('[engine] 流式识别 worker 异常:', error?.message || error)
       if (liveWorker === worker) liveFailure(error, worker)
@@ -315,6 +339,7 @@ export function createCapture(runtime) {
 
   function startLiveStream(source, preview) {
     const worker = ensureLiveWorker()
+    const samples = preview.streamingSamples ?? preview.samples
     const key = partialKey(source)
     const id = `live-${++liveSeq}`
     const active = {
@@ -323,11 +348,11 @@ export function createCapture(runtime) {
       source,
       dir: runtime.state.dir,
       t0: preview.t0,
-      t1: preview.t1,
+      t1: preview.t0 + samples.length / SAMPLE_RATE,
     }
     liveStreams.set(key, active)
     try {
-      worker.postMessage({ type: 'start', key, id, samples: preview.samples })
+      worker.postMessage({ type: 'start', key, id, samples }, [samples.buffer])
     } catch (error) {
       liveStreams.delete(key)
       throw error
@@ -338,7 +363,8 @@ export function createCapture(runtime) {
   function feedLiveStream(active, samples) {
     const worker = ensureLiveWorker()
     active.t1 += samples.length / SAMPLE_RATE
-    worker.postMessage({ type: 'audio', key: active.key, id: active.id, samples })
+    // The writers and VAD have consumed this channel and retain their own copies.
+    worker.postMessage({ type: 'audio', key: active.key, id: active.id, samples }, [samples.buffer])
   }
 
   function endLiveStream(source) {
@@ -454,9 +480,19 @@ export function createCapture(runtime) {
       return
     }
     state.modelError = null
-    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+/, '').replace('T', '-')
-    const dir = join(runtime.root, stamp)
-    mkdirSync(dir, { recursive: true })
+    // Never truncate an earlier WAV when a failed start is retried in the same second.
+    const startTime = Date.now()
+    let dir
+    mkdirSync(runtime.root, { recursive: true })
+    for (let offset = 0; offset < 120; offset++) {
+      const stamp = new Date(startTime + offset * 1000).toISOString().replace(/[-:]/g, '').replace(/\..+/, '').replace('T', '-')
+      const candidate = join(runtime.root, stamp)
+      try { mkdirSync(candidate); dir = candidate; break }
+      catch (error) { if (error.code !== 'EEXIST') throw error }
+    }
+    if (!dir) throw new Error('无法创建新录音目录')
+    appendFileSync(join(dir, MEETING_FILES.transcript), '')
+    runtime.wavWriter = new WavWriter(join(dir, MEETING_FILES.audio))
     state.status = 'recording'
     state.paused = false
     state.pausedAt = null
@@ -465,7 +501,9 @@ export function createCapture(runtime) {
     state.controlHiddenForMeeting = false
     state.focusRequest = 0
     state.dir = dir
-    state.startedAt = Date.now()
+    state.startedAt = startTime
+    state.receivedSamples = 0
+    watch.start(settings.maxRecordingHours)
     state.captions = []
     state.seq = 0
     partials.clear()
@@ -507,7 +545,6 @@ export function createCapture(runtime) {
     // A new recording closes the previous meeting's automatic backfill window and
     // cancels any manual retranslation still writing for that meeting.
     runtime.translate.resetForNewMeeting()
-    state.receivedSamples = 0
     state.firstChunkLogged = false
     state.tracks = []
     tracked = null
@@ -515,8 +552,6 @@ export function createCapture(runtime) {
     // Fresh segmenter per meeting: its sample counter and audio history are per-meeting,
     // otherwise caption timestamps inherit the previous meeting's audio offset.
     runtime.segmenter = null
-    runtime.wavWriter = new WavWriter(join(dir, MEETING_FILES.audio))
-    appendFileSync(join(dir, MEETING_FILES.transcript), '')
     // Spawn before the status broadcast so the first /state for this meeting
     // already carries remoteAudioPort for the page to connect to.
     if (process.platform === 'darwin' && runtime.sidecars.remoteAudioStatus() === 'failed') {
@@ -553,10 +588,11 @@ export function createCapture(runtime) {
 
   service.resume = () => {
     const { state } = runtime
-    if (state.status !== 'recording' || !state.paused) return false
+    if (state.status !== 'recording' || watch.expire() || !state.paused) return false
     if (state.pausedAt) state.pausedTotalMs = (state.pausedTotalMs ?? 0) + (Date.now() - state.pausedAt)
     state.pausedAt = null
     state.paused = false
+    watch.resetProgress()
     if (state.asrLive?.reason === 'paused') {
       state.asrLive = { ...state.asrLive, active: true, reason: null }
     }
@@ -568,9 +604,18 @@ export function createCapture(runtime) {
    * Close the recording: flush the last segment, seal the WAV, write meta.json and
    * open the bounded backfill window.
    */
-  service.stop = () => {
+  service.stop = (reason = 'manual') => {
     const { state, settings } = runtime
     if (state.status !== 'recording') return
+    // A failed flush or full disk must not keep a recording alive, abandon
+    // the other WAV handles, or prevent the client from releasing its mic.
+    function attempt(fn, failure = 'write-error') {
+      try { fn() } catch (error) {
+        console.error('[engine] stop:', error.message)
+        if (reason !== 'write-error') reason = failure
+      }
+    }
+    if (state.recordingEvent?.reason === 'write-error') reason = 'write-error'
     if (state.paused && state.pausedAt) {
       state.pausedTotalMs = (state.pausedTotalMs ?? 0) + (Date.now() - state.pausedAt)
       state.pausedAt = null
@@ -583,41 +628,50 @@ export function createCapture(runtime) {
     // refused (asr-finalizing) by the HTTP route and this guard covers WS too.
     closing = { dir: stopDir, completing: false }
     const tail = []
-    if (runtime.segmenter) for (const segment of runtime.segmenter.flush()) tail.push(segment)
+    if (runtime.segmenter) attempt(() => tail.push(...runtime.segmenter.flush()), 'asr-error')
     if (tracked) {
       for (const source of tracked.sources) {
         const segmenter = tracked.segmenters[source]
         if (!segmenter) continue
-        for (const segment of segmenter.flush()) {
-          segment.source = source
-          tail.push(segment)
-        }
+        attempt(() => {
+          for (const segment of segmenter.flush()) {
+            segment.source = source
+            tail.push(segment)
+          }
+        }, 'asr-error')
       }
     }
     tail.sort((a, b) => a.t0 - b.t0)
     // Flush has closed every VAD stream. Drop the draft streams before the tail
     // finals take over their caption ids, so no late partial can reopen one.
     endAllLiveStreams()
-    for (const segment of tail) service.emit(segment)
+    for (const segment of tail) attempt(() => service.emit(segment), 'asr-error')
     // A preview that never produced a VAD-closable segment still must not leave
     // a caret spinning after the recording ends.
     for (const [key, entry] of [...partials]) {
       if (entry.caption) finalizeDraft(key, entry)
       else partials.delete(key)
     }
-    runtime.wavWriter?.close()
+    attempt(() => runtime.wavWriter?.close())
     runtime.wavWriter = null
     if (tracked) {
-      for (const source of tracked.sources) tracked.writers[source].close()
-      writeTrackManifest(true)
+      for (const source of tracked.sources) attempt(() => tracked.writers[source]?.close())
+      attempt(() => writeTrackManifest(true))
     }
     tracked = null
-    writeFileSync(
+    attempt(() => runtime.sidecars.ensureOverlay(false), 'cleanup-error')
+    attempt(() => runtime.sidecars.ensureRecordingControl(false), 'cleanup-error')
+    attempt(() => runtime.sidecars.ensureSystemAudio(false), 'cleanup-error')
+    state.status = 'idle'
+    const recording = watch.finish(reason)
+    attempt(() => writeFileSync(
       join(state.dir, MEETING_FILES.meta),
       JSON.stringify(
         {
           startedAt: new Date(state.startedAt).toISOString(),
-          durationSeconds: activeDurationSeconds,
+          durationSeconds: (state.receivedSamples ?? 0) / SAMPLE_RATE,
+          activeDurationSeconds,
+          recording,
           pausedTotalMs: state.pausedTotalMs ?? 0,
           captions: state.captions.length,
           language: runtime.language,
@@ -625,6 +679,7 @@ export function createCapture(runtime) {
           // Snapshot the recognition path this recording actually took. These
           // ids stay with the saved meeting even after the next model switch.
           asr: {
+            threads,
             requestedLiveModel: state.asrLive?.modelId ?? settings.asrLiveModel ?? null,
             liveStreaming: state.asrLive?.active === true,
             liveFallbackReason: state.asrLive?.reason ?? null,
@@ -634,7 +689,8 @@ export function createCapture(runtime) {
         null,
         2,
       ),
-    )
+    ))
+    if (recording.reason !== reason) watch.publish(reason, true)
     if (state.startedAt) {
       const wall = (Date.now() - state.startedAt) / 1000
       const audio = (state.receivedSamples ?? 0) / SAMPLE_RATE
@@ -646,7 +702,6 @@ export function createCapture(runtime) {
         `[engine] received ${audio.toFixed(1)}s of audio over ${wall.toFixed(1)}s wall (client sent ${sent}s, dropped ${dropped}s, reconnects ${reconnects})`,
       )
     }
-    state.status = 'idle'
     state.controlHiddenForMeeting = false
     if (state.asrLive) state.asrLive = { ...state.asrLive, active: false }
     runtime.voiceprints?.resetLive()
@@ -654,14 +709,8 @@ export function createCapture(runtime) {
     // bounded, and it is not re-opened by a restart: a restored meeting has no
     // window, so opening an old one never starts spending tokens.
     runtime.translate.markStopped(state.captions.length > 0)
-    runtime.broadcast({ type: 'status', status: 'idle', dir: state.dir })
+    runtime.broadcast({ type: 'status', status: 'idle', dir: state.dir, reason })
     console.log(`[engine] meeting stopped (${state.captions.length} captions)`)
-    runtime.sidecars.ensureOverlay(false)
-    runtime.sidecars.ensureRecordingControl(false)
-    // On macOS the helper stays warm while the setting is enabled, so the next
-    // meeting starts on two tracks immediately. Windows still starts/stops its
-    // helper with the recording.
-    if (process.platform !== 'darwin') runtime.sidecars.ensureSystemAudio(false)
     // The HTTP /stop response has already returned by the time the worker
     // answers the last queued segment. Wait for those answers (and the speaker
     // embeddings for them), then write the final transcript and optional
@@ -782,6 +831,7 @@ export function createCapture(runtime) {
       })
       .catch(error => {
         console.error('[engine] speech recognition failed:', error.message)
+        if (state.dir === dir && state.recordingEvent?.reason !== 'asr-error') service.reportIssue('asr-error')
         if (draftCaption && runtime.state === state && state.dir === dir) finalizeDraftCaption(draftCaption, dir)
       })
       .finally(() => {
@@ -830,9 +880,6 @@ export function createCapture(runtime) {
     // utterance closes, with substantially less CPU in a meeting room.
     if (settings.streamPreview === false) return
     if (pendingFinals > 0 || previewTicket) return
-    const preview = segmenter.preview()
-    if (!preview || preview.samples.length < PARTIAL_MIN_SECONDS * SAMPLE_RATE) return
-    if (segmentRms(preview.samples) < Number(settings.minRms ?? 0.002)) return
     const now = Date.now()
     const key = partialKey(source)
     let entry = partials.get(key)
@@ -848,6 +895,9 @@ export function createCapture(runtime) {
         if (other !== source && tracked.segmenters[other]?.hasActiveSpeech?.()) return
       }
     }
+    const preview = segmenter.preview()
+    if (!preview || preview.samples.length < PARTIAL_MIN_SECONDS * SAMPLE_RATE) return
+    if (segmentRms(preview.samples) < Number(settings.minRms ?? 0.002)) return
     if (!entry) {
       entry = { caption: null, lastAt: 0, pending: false }
       partials.set(key, entry)
@@ -906,6 +956,7 @@ export function createCapture(runtime) {
           caption.t0 = roundToHundredths(t0)
           caption.t1 = roundToHundredths(t1)
           caption.lang = lockedLanguage ?? normalizeLang(result.lang) ?? runtime.language
+          caption.at = completedAt
         }
         writeCaptionLine(caption, dir)
         runtime.broadcast({ type: 'caption', caption })
@@ -959,7 +1010,6 @@ export function createCapture(runtime) {
     }
 
     const frames = channels[0].length
-    state.receivedSamples = (state.receivedSamples ?? 0) + frames
     for (let channel = 0; channel < tracked.sources.length; channel++) {
       const source = tracked.sources[channel]
       tracked.writers[source].write(channels[channel])
@@ -978,11 +1028,37 @@ export function createCapture(runtime) {
       }
       runtime.wavWriter.write(mixed)
     }
+    state.receivedSamples = (state.receivedSamples ?? 0) + frames
+    if (state.modelError) return
 
+    // Audio is on disk before any detector/worker work. A missing or failed
+    // model must not turn a transcription problem into lost meeting audio.
+    try {
+      recognizeChannels(channels)
+    } catch (error) {
+      state.modelError = String(error.message || error)
+      console.error('[engine] tracked recognition failed:', state.modelError)
+      service.reportIssue('asr-error')
+    }
+  }
+
+  function recognizeChannels(channels) {
     const { settings } = runtime
     const previewEnabled = settings.streamPreview !== false
     if (!previewEnabled) endAllLiveStreams()
     const liveMinRms = Number(settings.minRms ?? 0.002)
+
+    // Overlap cold model loading with the first utterance. No microphone is
+    // opened and no ASR memory is allocated just by viewing the meeting list.
+    if (!tracked.segmenters[tracked.sources[0]]) {
+      if (previewEnabled && liveModelId && !liveFallback && !liveWorker) {
+        try { ensureLiveWorker().postMessage({ type: 'warm' }) } catch (error) { liveFailure(error) }
+      }
+      if (!speechWorker && (!liveModelId || !previewEnabled || threads.final >= 4)) {
+        try { ensureSpeechWorker().postMessage({ type: 'warm' }) }
+        catch (error) { console.warn('[engine] ASR warmup:', error.message) }
+      }
+    }
 
     // Each source has its own VAD clock: both start at worklet frame zero and
     // every frame carries both channels, so their timestamps share one timeline.
@@ -1058,12 +1134,13 @@ export function createCapture(runtime) {
         file: TRACK_FILES[source],
         samples: tracked.samples[source] ?? 0,
         droppedSamples: outgoingDropped + (source === 'remote' ? remoteDropped : 0),
+        paddedSamples: Math.max(0, Number(source === 'remote' ? stats.paddedRemote : stats.paddedMic) || 0),
       })),
     }
     try {
       writeFileSync(join(state.dir, MEETING_FILES.tracks), JSON.stringify(manifest, null, 2) + '\n')
     } catch (error) {
-      if (final) console.error('[engine] cannot write track manifest:', error.message)
+      if (final) throw error
     }
   }
 
@@ -1219,6 +1296,11 @@ export function createCapture(runtime) {
       if (index < 0) return
       const name = names[index]
       const dir = join(runtime.root, name)
+      try {
+        const meta = JSON.parse(readFileSync(join(dir, MEETING_FILES.meta), 'utf8'))
+        const event = meta.recording?.event
+        if (event && event.dir === dir) state.recordingEvent = event
+      } catch { /* Early versions and unfinished recordings have no event. */ }
       const captions = readJsonl(join(dir, MEETING_FILES.transcript))
       if (!captions.length) return
       state.captions = captions

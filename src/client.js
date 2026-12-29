@@ -61,51 +61,12 @@ function captionWasCorrected(caption) {
   return caption.ai.changed === true || shown.trim() !== String(caption.text || '').trim()
 }
 
-/**
- * Streaming display for a live caption. New words are uncovered one at a time,
- * while a revised interim transcript rewinds to the common prefix and replaces
- * only what actually changed. A finished caption is rendered as static text.
- */
+// Never make readers wait for an animation to catch up with the recognizer.
 function TypewriterCaption({ caption }) {
   const text = captionEffectiveText(caption)
-  const streaming = captionIsPartial(caption)
-  const [visibleCount, setVisibleCount] = React.useState(() => (streaming ? 0 : text.length))
-  const previousTextRef = React.useRef(text)
-  const shownRef = React.useRef(streaming ? 0 : text.length)
-
-  React.useEffect(() => {
-    const previous = previousTextRef.current
-    previousTextRef.current = text
-    if (!streaming) {
-      shownRef.current = text.length
-      setVisibleCount(text.length)
-      return undefined
-    }
-    let common = 0
-    const limit = Math.min(previous.length, text.length)
-    while (common < limit && previous[common] === text[common]) common += 1
-    // Never rewind already shown characters unless the recognizer revised them.
-    const start = Math.min(shownRef.current, common, text.length)
-    shownRef.current = start
-    setVisibleCount(start)
-    if (start >= text.length) return undefined
-    const step = text.length - start > 28 ? 22 : 30
-    const timer = setInterval(() => {
-      if (shownRef.current >= text.length) {
-        clearInterval(timer)
-        return
-      }
-      const next = Math.min(text.length, shownRef.current + 1)
-      shownRef.current = next
-      setVisibleCount(next)
-    }, step)
-    return () => clearInterval(timer)
-  }, [text, streaming])
-
-  if (!streaming) return text
-  const shown = Math.max(0, Math.min(visibleCount, text.length))
+  if (!captionIsPartial(caption)) return text
   return [
-    text.slice(0, shown),
+    text,
     h('span', { key: 'typing-caret', className: 'rm-typing-caret', 'aria-hidden': 'true' }),
   ]
 }
@@ -115,7 +76,7 @@ function TypewriterCaption({ caption }) {
  * small textarea; ✓ (or leaving the editor) saves, while ✕/Escape discards the
  * draft. Recognition frames are disabled until the segment is final.
  */
-function EditableCaptionText({ caption, disabled = false, disabledReason = '', onSave }) {
+function EditableCaptionText({ caption, disabled = false, disabledReason = '', onSave, edits }) {
   const original = captionEffectiveText(caption)
   const partial = captionIsPartial(caption)
   const canEdit = !disabled && !partial && typeof onSave === 'function'
@@ -180,10 +141,12 @@ function EditableCaptionText({ caption, disabled = false, disabledReason = '', o
     if (saving) return
     const text = draft.replace(/\r\n?/g, '\n').trim()
     if (!text) {
+      edits?.markInvalid(`caption:${caption.id}`, new Error('逐字稿内容不能为空'))
       setError('逐字稿内容不能为空')
       return
     }
     if (text === original.trim()) {
+      edits?.clearError(`caption:${caption.id}`)
       setEditing(false)
       setError('')
       return
@@ -202,6 +165,7 @@ function EditableCaptionText({ caption, disabled = false, disabledReason = '', o
 
   function cancel() {
     if (saving) return
+    edits?.clearError(`caption:${caption.id}`)
     setEditing(false)
     setError('')
     setDraft('')
@@ -653,45 +617,6 @@ function Waveform({ levelRef, active, paused, bars = 32, className = '' }) {
 
 /* ---------- Browser PCM capture: mic + optional system-audio sidecar ---------- */
 
-function createPcmQueue() {
-  let chunks = []
-  let length = 0
-  return {
-    push(array) {
-      if (!array || array.length === 0) return
-      chunks.push(array)
-      length += array.length
-    },
-    get length() {
-      return length
-    },
-    clear() {
-      chunks = []
-      length = 0
-    },
-    take(count) {
-      const output = new Int16Array(count)
-      let offset = 0
-      while (offset < count && chunks.length > 0) {
-        const chunk = chunks[0]
-        const need = count - offset
-        if (chunk.length <= need) {
-          output.set(chunk, offset)
-          offset += chunk.length
-          length -= chunk.length
-          chunks.shift()
-        } else {
-          output.set(chunk.subarray(0, need), offset)
-          chunks[0] = chunk.subarray(need)
-          offset += need
-          length -= need
-        }
-      }
-      return output
-    },
-  }
-}
-
 function createResampler(inputRate, outputRate = 16000) {
   const ratio = inputRate / outputRate
   let tail = new Float32Array(0)
@@ -703,6 +628,14 @@ function createResampler(inputRate, outputRate = 16000) {
     },
     process(input) {
       if (!input || input.length === 0) return new Int16Array(0)
+      if (ratio === 1) {
+        const out = new Int16Array(input.length)
+        for (let i = 0; i < input.length; i++) {
+          const value = Math.max(-1, Math.min(1, input[i]))
+          out[i] = Math.round(value * (value < 0 ? 32768 : 32767))
+        }
+        return out
+      }
       const data = new Float32Array(tail.length + input.length)
       data.set(tail)
       data.set(input, tail.length)
@@ -802,9 +735,12 @@ function openSocket(url, label) {
   })
 }
 
-function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettings } = {}) {
+function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettings, onCaption, onEnded } = {}) {
   const state = { active: false, paused: false, stopping: false }
-  const queue = { mic: createPcmQueue(), remote: createPcmQueue() }
+  const queue = createAudioPump()
+  let epoch = 0, barrier = 0, pendingDrain = null
+  let lastMic = 0, lastRemote = 0, lastStats = 0
+  const warnings = new Set()
   let stream = null
   let audioCtx = null
   let sourceNode = null
@@ -837,12 +773,14 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
   }
 
   function resetBuffers() {
-    queue.mic.clear()
-    queue.remote.clear()
+    queue.clear()
     if (resampler) resampler.reset()
     micLevel = 0
     remoteLevel = 0
     level = 0
+    lastMic = lastRemote = Date.now()
+    warnings.clear()
+    syncWorklet()
   }
 
   function clearPump() {
@@ -880,6 +818,10 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
   function releaseAudio() {
     clearPump()
     if (processorNode) {
+      if (processorNode.port) {
+        processorNode.port.onmessage = null
+        processorNode.port.close()
+      }
       try {
         processorNode.onaudioprocess = null
       } catch {}
@@ -888,6 +830,8 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
       } catch {}
       processorNode = null
     }
+    micFilterNode?.disconnect()
+    micFilterNode = null
     if (sourceNode) {
       try {
         sourceNode.disconnect()
@@ -920,30 +864,81 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     resetBuffers()
   }
 
-  function sendFrame() {
-    if (!state.active || state.paused) return
-    if (!ingestSocket || ingestSocket.readyState !== 1) return
-    const mic = queue.mic.take(1600)
+  function sendControl(message) {
+    if (ingestSocket?.readyState !== 1) return false
     try {
-      if (!layoutRemote) {
-        ingestSocket.send(mic.buffer)
-      } else {
-        const remote = queue.remote.take(1600)
-        const interleaved = new Int16Array(3200)
-        for (let i = 0; i < 1600; i++) {
-          interleaved[2 * i] = mic[i]
-          interleaved[2 * i + 1] = remote[i]
-        }
-        ingestSocket.send(interleaved.buffer)
+      ingestSocket.send(JSON.stringify(message))
+      return true
+    } catch { return false }
+  }
+
+  function warn(reason) {
+    if (warnings.has(reason)) return
+    warnings.add(reason)
+    sendControl({ type: 'issue', reason })
+    showRecordingAlert({ at: Date.now(), reason })
+  }
+
+  function fail(reason) {
+    if (!state.active || state.stopping) return
+    state.active = false
+    state.failure = reason
+    clearPump()
+    showRecordingAlert({ at: Date.now(), reason, ended: true })
+    onFatal?.(recordingMessage(reason))
+  }
+
+  function sendFrame() {
+    if (!state.active || state.paused || state.stopping) return
+    try {
+      queue.drain(ingestSocket, layoutRemote, micEnabled, remoteEnabled)
+      if (queue.queued() > 16000 * 2) warn('backpressure')
+      else warnings.delete('backpressure')
+      if (queue.queued() > 16000 * 30) fail('backpressure')
+    } catch { fail('disconnected') }
+  }
+
+  function sendStats() {
+    lastStats = Date.now()
+    sendControl({ type: 'stats', ...queue.stats(), dropped: 0, reconnects: 0,
+      state: audioCtx?.state || 'system', hidden: document.hidden, focused: document.hasFocus(),
+      rate: audioCtx?.sampleRate, peak: micLevel, remotePeak: remoteLevel, mic: micEnabled })
+  }
+
+  function flushAudio() {
+    if (ingestSocket?.readyState !== 1) return Promise.resolve(false)
+    try { queue.drain(ingestSocket, layoutRemote, micEnabled, remoteEnabled, true) }
+    catch { return Promise.resolve(false) }
+    sendStats()
+    pendingDrain?.done(false)
+    return new Promise(resolve => {
+      const id = ++barrier
+      const done = ok => {
+        clearTimeout(timer)
+        if (pendingDrain?.id === id) pendingDrain = null
+        resolve(ok)
       }
-    } catch {
-      /* the close handler turns a broken channel into a clean stop */
+      const timer = setTimeout(() => done(false), 1800)
+      pendingDrain = { id, done }
+      if (!sendControl({ type: 'drain', id })) done(false)
+    })
+  }
+
+  function checkInputs() {
+    if (!state.active || state.paused || state.stopping) return
+    sendFrame()
+    const now = Date.now()
+    if (micEnabled && now - lastMic >= 6000) {
+      warn('mic-stalled')
+      if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {})
     }
+    if (remoteEnabled && now - lastRemote >= 10000) warn('remote-stalled')
+    if (now - lastStats >= 30000) sendStats()
   }
 
   function startPump() {
     clearPump()
-    pumpTimer = setInterval(sendFrame, 100)
+    pumpTimer = setInterval(checkInputs, 1000)
   }
 
   async function waitForRemote(initialState) {
@@ -958,7 +953,7 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
         continue
       }
       const incoming = snapshot.state || {}
-      if (incoming.status !== 'recording') throw new Error('录音未能启动，请重试')
+      if (incoming.status !== 'recording' || incoming.startedAt !== state.startedAt) throw new Error('录音已切换或停止，请重试')
       const remote = incoming.remoteAudio || {}
       if (remote.status === 'ready' && incoming.remoteAudioPort && incoming.remoteAudioToken) return incoming
       if (remote.status === 'failed' || remote.status === 'error') {
@@ -969,13 +964,36 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     throw new Error('系统声音没有就绪。请检查系统录音权限，或关闭“系统声音”后重试')
   }
 
-  function ensureAudioContext() {
-    if (audioCtx) return
+  function syncWorklet() {
+    epoch++
+    processorNode?.port?.postMessage(state.active && micEnabled && !state.paused ? epoch : 0)
+  }
+
+  async function ensureAudioContext() {
+    if (audioCtx && processorNode) return
     const Ctor = window.AudioContext || window.webkitAudioContext
     if (!Ctor) throw new Error('当前环境不支持音频采集')
-    audioCtx = new Ctor()
+    // Prefer the browser's band-limited device-rate conversion to 16 kHz.
+    try { audioCtx = new Ctor({ sampleRate: 16000 }) } catch { audioCtx = new Ctor() }
+    const ctx = audioCtx
     resampler = createResampler(audioCtx.sampleRate, 16000)
-    processorNode = audioCtx.createScriptProcessor(4096, 1, 1)
+    if (ctx.audioWorklet && window.AudioWorkletNode) {
+      try {
+        await ctx.audioWorklet.addModule(`${API}/capture-worklet.js`)
+        if (ctx !== audioCtx) return
+        processorNode = new window.AudioWorkletNode(ctx, 'rm-meeting-input', { channelCount: 1, channelCountMode: 'explicit' })
+        processorNode.port.onmessage = ({ data }) => {
+          if (data.epoch === epoch) receiveMic(data.samples)
+        }
+        processorNode.onprocessorerror = () => { if (ctx === audioCtx) micLost() }
+        syncWorklet()
+      } catch { /* Older webviews may not allow loading audio modules. */ }
+    }
+    if (ctx !== audioCtx) return
+    if (!processorNode) {
+      processorNode = audioCtx.createScriptProcessor(1024, 1, 1)
+      processorNode.onaudioprocess = event => receiveMic(event.inputBuffer.getChannelData(0))
+    }
     if (audioCtx.createBiquadFilter) {
       // A gentle low cut removes desk rumble and air-conditioning hum that the
       // detector would otherwise treat as voice energy at far-field thresholds.
@@ -987,12 +1005,12 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     }
     sinkNode = audioCtx.createGain()
     sinkNode.gain.value = 0
-    processorNode.onaudioprocess = event => {
-      if (!state.active || state.paused || !micEnabled) return
-      const raw = event.inputBuffer.getChannelData(0)
+    function receiveMic(raw) {
+      if (!state.active || state.paused || state.stopping || !micEnabled || stream?.getAudioTracks()[0]?.muted) return
       if (!raw || raw.length === 0) return
-      const copy = new Float32Array(raw.length)
-      copy.set(raw)
+      lastMic = Date.now()
+      warnings.delete('mic-stalled')
+      const copy = useFarField && !processorNode.port ? raw.slice() : raw
       if (useFarField) {
         // Browser AGC stops at its own floor. An additional slow RMS leveller
         // lifts quiet, distant speech into the recognizer's useful range while
@@ -1007,8 +1025,8 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
           // Rise gently over quiet speech, but drop immediately when a near
           // voice or the first loud syllable arrives. A slow release here would
           // over-amplify the onset into hard clipping.
-          farFieldBoost =
-            want < farFieldBoost ? want : farFieldBoost + (want - farFieldBoost) * 0.14
+          const rise = 1 - 0.86 ** (copy.length / ctx.sampleRate / 0.085)
+          farFieldBoost = want < farFieldBoost ? want : farFieldBoost + (want - farFieldBoost) * rise
           for (let i = 0; i < copy.length; i++) {
             const v = copy[i] * farFieldBoost
             const a = Math.abs(v)
@@ -1019,14 +1037,26 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
       micLevel = rmsLevelFloat(copy)
       updateLevel()
       queue.mic.push(resampler.process(copy))
+      sendFrame()
     }
     processorNode.connect(sinkNode)
     sinkNode.connect(audioCtx.destination)
   }
 
+  function micLost() {
+    if (!state.active || !micEnabled || state.stopping) return
+    if (!remoteEnabled) return fail('input-ended')
+    warn('mic-ended')
+    void setMic(false).catch(() => fail('disconnected'))
+  }
+
   async function attachMic() {
     if (!stream) throw new Error('麦克风尚未开启')
-    ensureAudioContext()
+    await ensureAudioContext()
+    if (!audioCtx || !stream || !state.active) throw new Error('录音已结束')
+    const track = stream.getAudioTracks()[0]
+    if (!track || track.readyState === 'ended') throw new Error('麦克风连接已断开')
+    track.onended = () => { if (stream?.getAudioTracks()[0] === track) micLost() }
     if (audioCtx.state === 'suspended') {
       try {
         await audioCtx.resume()
@@ -1040,6 +1070,8 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     }
     sourceNode = audioCtx.createMediaStreamSource(stream)
     sourceNode.connect(micFilterNode || processorNode)
+    lastMic = Date.now()
+    warnings.delete('mic-ended')
   }
 
   async function openMicrophone() {
@@ -1075,32 +1107,35 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
       throw new Error('系统声音通道尚未就绪')
     const url = `ws://127.0.0.1:${snapshot.remoteAudioPort}/audio?token=${encodeURIComponent(snapshot.remoteAudioToken)}`
     const socket = await openSocket(url, '系统声音流')
+    if (state.stopping || !startedServer) { closeSocket(socket); throw new Error('录音已结束') }
+    lastRemote = Date.now()
+    warnings.delete('remote-ended')
     socket.binaryType = 'arraybuffer'
     socket.onmessage = event => {
-      if (!state.active || state.paused || !remoteEnabled) return
+      if (!state.active || state.paused || state.stopping || !remoteEnabled) return
       if (!(event.data instanceof ArrayBuffer)) return
       if (event.data.byteLength % 2 !== 0) return
       const pcm = new Int16Array(event.data)
+      if (!pcm.length) return
+      lastRemote = Date.now()
+      warnings.delete('remote-stalled')
       remoteLevel = rmsLevelInt16(pcm)
       updateLevel()
       queue.remote.push(pcm)
+      sendFrame()
     }
     socket.onclose = () => {
       if (remoteSocket !== socket) return
       remoteSocket = null
       if (!state.active || state.stopping) return
       remoteEnabled = false
-      queue.remote.clear()
       remoteLevel = 0
       updateLevel()
       publishSources()
       if (micEnabled) {
-        if (onNotice) onNotice('系统声音流已中断，已自动切换回麦克风记录')
+        warn('remote-ended')
       } else {
-        state.active = false
-        clearPump()
-        level = 0
-        if (onFatal) onFatal('系统声音流意外中断，已结束本次录音并保存')
+        fail('input-ended')
       }
     }
     remoteSocket = socket
@@ -1147,29 +1182,40 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
       })
       startedServer = true
       let snapshot = started.state || {}
+      state.startedAt = snapshot.startedAt
+      state.dir = snapshot.dir
       if (systemAudio) {
         snapshot = await waitForRemote(snapshot)
         await attachRemote(snapshot)
       }
       const engineInfo = await apiRequest('/token')
       const tracks = layoutRemote ? 'mic,remote' : 'mic'
-      const wsUrl = `ws://127.0.0.1:${engineInfo.port}/ingest?tracks=${tracks}&token=${encodeURIComponent(engineInfo.token)}`
+      const wsUrl = `ws://127.0.0.1:${engineInfo.port}/ingest?tracks=${tracks}&startedAt=${state.startedAt}&token=${encodeURIComponent(engineInfo.token)}`
       ingestSocket = await openSocket(wsUrl, '实时转写服务')
       ingestSocket.binaryType = 'arraybuffer'
-      ingestSocket.onclose = () => {
-        if (!state.active || state.stopping) return
-        state.active = false
-        clearPump()
-        level = 0
-        micEnabled = false
-        remoteEnabled = false
-        publishSources()
-        if (onFatal) onFatal('实时转写连接意外中断，已结束本次录音并保存')
+      ingestSocket.onclose = () => fail('disconnected')
+      ingestSocket.onmessage = event => {
+        if (typeof event.data !== 'string') return
+        let message
+        try { message = JSON.parse(event.data) } catch { return }
+        if (message.type === 'drained' && pendingDrain && pendingDrain.id === message.id) {
+          pendingDrain.done(message.samples === Math.round(queue.stats().sent * 16000))
+        } else if (message.type === 'caption') {
+          onCaption?.(message.caption, state.dir)
+        } else if (message.type === 'recording-event') {
+          showRecordingAlert(message.event)
+        } else if (message.type === 'status' && message.dir === state.dir) {
+          if (message.status === 'idle') endedByEngine()
+          else if (message.paused === true) pause()
+          else if (message.paused === false) resume()
+        }
       }
+      if (systemAudio && remoteSocket?.readyState !== 1) throw new Error('系统声音在启动期间断开，请重试')
       state.active = true
       state.paused = false
       resetBuffers()
       if (mic) await attachMic()
+      if (!state.active || ingestSocket?.readyState !== 1) throw new Error('录音在启动期间已中断')
       startPump()
       publishSources()
       return { state: snapshot }
@@ -1184,7 +1230,7 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
       publishSources()
       if (startedServer) {
         try {
-          await apiRequest('/api/stop', { method: 'POST' })
+          await apiRequest('/api/stop', { method: 'POST', body: { startedAt: state.startedAt, reason: 'setup-failed' } })
         } catch {}
         startedServer = false
       }
@@ -1197,7 +1243,9 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     if (enabled === micEnabled) return
     if (!enabled) {
       if (!remoteEnabled) throw new Error('请至少保留“系统声音”或“麦克风”中的一项')
+      if (!state.paused) queue.drain(ingestSocket, layoutRemote, micEnabled, remoteEnabled, true)
       micEnabled = false
+      syncWorklet()
       if (stream) {
         for (const track of stream.getTracks()) {
           try {
@@ -1220,7 +1268,8 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     }
     // Create/resume the audio graph while the click still counts as user
     // activation. This matters when the meeting started with system audio only.
-    ensureAudioContext()
+    await ensureAudioContext()
+    if (!audioCtx || !state.active) throw new Error('录音已结束')
     if (audioCtx.state === 'suspended') {
       try {
         await audioCtx.resume()
@@ -1238,8 +1287,13 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     stream = opened
     if (resampler) resampler.reset()
     queue.mic.clear()
-    await attachMic()
+    try { await attachMic() } catch (error) {
+      for (const track of opened.getTracks()) track.stop()
+      if (stream === opened) stream = null
+      throw error
+    }
     micEnabled = true
+    syncWorklet()
     publishSources()
   }
 
@@ -1249,6 +1303,7 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     if (enabled === remoteEnabled) return
     if (!enabled) {
       if (!micEnabled) throw new Error('请至少保留“系统声音”或“麦克风”中的一项')
+      if (!state.paused) queue.drain(ingestSocket, layoutRemote, micEnabled, remoteEnabled, true)
       remoteEnabled = false
       closeRemoteSocket()
       queue.remote.clear()
@@ -1282,17 +1337,43 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
   }
 
   function pause() {
-    if (!state.active) return
+    if (!state.active || state.paused) return
     state.paused = true
     clearPump()
     resetBuffers()
   }
 
+  async function requestPause() {
+    if (!state.active || state.paused || state.stopping) return
+    state.paused = true
+    syncWorklet()
+    clearPump()
+    try {
+      if (!await flushAudio()) warn('backpressure')
+      resetBuffers()
+      return await apiRequest('/api/pause', { method: 'POST' })
+    } catch (error) {
+      resume()
+      throw error
+    }
+  }
+
   function resume() {
-    if (!state.active) return
+    if (!state.active || !state.paused) return
     state.paused = false
     resetBuffers()
     startPump()
+  }
+
+  function endedByEngine() {
+    if (!state.active || state.stopping) return
+    startedServer = false
+    state.active = false
+    micEnabled = remoteEnabled = false
+    closeSockets()
+    releaseAudio()
+    publishSources()
+    onEnded?.()
   }
 
   async function stop() {
@@ -1301,18 +1382,23 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     state.stopping = true
     state.paused = false
     level = 0
-    micEnabled = false
-    remoteEnabled = false
-    publishSources()
     clearPump()
-    closeSockets()
+    const draining = startedServer && ingestSocket ? flushAudio() : null
+    micEnabled = remoteEnabled = false
+    publishSources()
+    closeRemoteSocket()
     releaseAudio()
     stoppingPromise = (async () => {
       let result = null
       let caught = null
+      if (draining && !await draining && !state.failure) state.failure = 'backpressure'
+      closeSockets()
       if (startedServer) {
         try {
-          result = await apiRequest('/api/stop', { method: 'POST' })
+          result = await apiRequest('/api/stop', { method: 'POST', body: { startedAt: state.startedAt, reason: state.failure } })
+          const event = result?.state?.recordingEvent
+          if (event?.ended) state.failure = event.reason
+          if (state.failure) showRecordingAlert(event?.ended ? event : { reason: state.failure, ended: true, at: Date.now() })
           startedServer = false
         } catch (error) {
           caught = error
@@ -1340,10 +1426,16 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     get sources() {
       return { mic: micEnabled, systemAudio: remoteEnabled }
     },
+    get issue() {
+      if (state.paused || !state.active) return null
+      return ['backpressure', 'mic-stalled', 'remote-stalled'].find(reason => warnings.has(reason)) || null
+    },
     start,
     setMic,
     setSystemAudio,
     pause,
+    requestPause,
+    endedByEngine,
     resume,
     stop,
     dispose,
@@ -1659,7 +1751,9 @@ const RM_MD_VENDOR = {
   purify: API + '/vendor/purify.min.js',
   mermaid: API + '/vendor/mermaid.min.js',
 }
-const rmMdAssets = { core: null, engine: null, mermaid: null }
+const noteTools = createNoteTools()
+const meetingTools = createMeetingTools()
+const rmMdAssets = { core: null, engine: null, notes: null, mermaid: null }
 
 function loadVendorScript(src) {
   return new Promise((resolve, reject) => {
@@ -1753,7 +1847,7 @@ function ensureMermaid() {
   return rmMdAssets.mermaid
 }
 
-function MarkdownReader({ source, tocOpen, placeholder }) {
+function MarkdownReader({ source, tocOpen, placeholder, noteId }) {
   const rootRef = React.useRef(null)
   const scrollRef = React.useRef(null)
   const sequenceRef = React.useRef(0)
@@ -1781,7 +1875,10 @@ function MarkdownReader({ source, tocOpen, placeholder }) {
           setPhase('ready')
           return
         }
-        const raw = engine.render(text)
+        if (noteId && !rmMdAssets.notes) {
+          rmMdAssets.notes = noteTools.noteRenderer(window.markdownit, window.markdownitTaskLists, `${API}/api/meetings`)
+        }
+        const raw = noteId ? rmMdAssets.notes.render(text, { meetingId: noteId }) : engine.render(text)
         const clean = window.DOMPurify.sanitize(raw, {
           USE_PROFILES: { html: true },
           ADD_ATTR: ['target', 'rel', 'style'],
@@ -1827,7 +1924,7 @@ function MarkdownReader({ source, tocOpen, placeholder }) {
         })
 
         const mermaidNodes = []
-        Array.from(host.querySelectorAll('pre > code.language-mermaid, pre > code.lang-mermaid')).forEach((code, index) => {
+        if (!noteId) Array.from(host.querySelectorAll('pre > code.language-mermaid, pre > code.lang-mermaid')).forEach((code, index) => {
           const diagramSource = (code.textContent || '').trim()
           if (!diagramSource) return
           const pre = code.parentElement
@@ -1904,7 +2001,7 @@ function MarkdownReader({ source, tocOpen, placeholder }) {
     return () => {
       cancelled = true
     }
-  }, [text, hasSource])
+  }, [text, hasSource, noteId])
 
   function jumpToHeading(id) {
     const el = document.getElementById(id)
@@ -2003,14 +2100,7 @@ function MarkdownReader({ source, tocOpen, placeholder }) {
 
 const NOTE_FONT_SIZES = [12, 14, 16, 18, 20, 24, 28]
 
-function markdownBlockRange(value, start, end) {
-  const from = Math.max(0, Math.min(start || 0, value.length))
-  const to = Math.max(from, Math.min(end || from, value.length))
-  const lineStart = value.lastIndexOf('\n', Math.max(0, from - 1)) + 1
-  let lineEnd = value.indexOf('\n', to)
-  if (lineEnd < 0) lineEnd = value.length
-  return { lineStart, lineEnd, block: value.slice(lineStart, lineEnd) }
-}
+const markdownBlockRange = noteTools.range
 
 function markdownHeadingAt(value, position) {
   const { block } = markdownBlockRange(value, position, position)
@@ -2021,10 +2111,11 @@ function markdownHeadingAt(value, position) {
 function markdownApplyLines(value, start, end, transform) {
   const { lineStart, lineEnd, block } = markdownBlockRange(value, start, end)
   const nextBlock = block.split('\n').map(transform).join('\n')
+  const pos = start === end ? Math.max(lineStart, start + nextBlock.length - block.length) : lineStart
   return {
     value: value.slice(0, lineStart) + nextBlock + value.slice(lineEnd),
-    start: lineStart,
-    end: lineStart + nextBlock.length,
+    start: pos,
+    end: start === end ? pos : lineStart + nextBlock.length,
   }
 }
 
@@ -2058,31 +2149,7 @@ function markdownToggleWrap(value, start, end, prefix, suffix, placeholder) {
   return { value: next, start: from + prefix.length, end: from + prefix.length + selected.length }
 }
 
-function markdownApplyList(value, start, end, kind) {
-  const { block } = markdownBlockRange(value, start, end)
-  const lines = block.split('\n')
-  const markers = {
-    bullet: /^\s*[-*+]\s+(?:\[[ xX]\]\s+)?/,
-    ordered: /^\s*\d+[.)]\s+/,
-    task: /^\s*[-*+]\s+\[[ xX]\]\s+/,
-    quote: /^\s*>\s?/,
-  }
-  const pattern = markers[kind]
-  const nonBlank = lines.filter(line => line.trim().length > 0)
-  const allMarked = nonBlank.length > 0 && nonBlank.every(line => pattern.test(line))
-  let index = 0
-  return markdownApplyLines(value, start, end, line => {
-    const indentMatch = line.match(/^\s*/)
-    const indent = indentMatch ? indentMatch[0] : ''
-    const bare = line.replace(/^\s*(?:[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+|>\s?)/, '')
-    if (allMarked || line.trim().length === 0) return bare
-    index += 1
-    if (kind === 'bullet') return `${indent}- ${bare}`
-    if (kind === 'ordered') return `${indent}${index}. ${bare}`
-    if (kind === 'task') return `${indent}- [ ] ${bare}`
-    return `${indent}> ${bare}`
-  })
-}
+const markdownApplyList = noteTools.list
 
 function markdownFormatLink(value, start, end) {
   const from = Math.max(0, Math.min(start, value.length))
@@ -2111,14 +2178,48 @@ function markdownApplyFontSize(value, start, end, size) {
   return markdownToggleWrap(value, from, to, prefix, '</span>', '文字')
 }
 
-function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPlaceholder }) {
+async function uploadNoteImage(noteId, file, signal) {
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('请选择 PNG、JPEG 或 WebP 图片')
+  const limit = 12 * 1024 * 1024
+  if (file.size > limit) throw new Error('单张图片不能超过 12 MB，请裁剪后重试')
+  // Rasterize before upload, discarding filenames, EXIF data and active content.
+  const bitmap = await createImageBitmap(file).catch(() => { throw new Error('无法读取图片，请重新截图或选择其他图片') })
+  let png
+  try {
+    if (bitmap.width * bitmap.height > 24000000 || Math.max(bitmap.width, bitmap.height) > 16384) {
+      throw new Error('图片尺寸过大，请裁剪后重试')
+    }
+    const canvas = document.createElement('canvas')
+    canvas.width = bitmap.width
+    canvas.height = bitmap.height
+    canvas.getContext('2d').drawImage(bitmap, 0, 0)
+    png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
+  } finally {
+    bitmap.close()
+  }
+  if (!png || png.size > limit) throw new Error('图片转为 PNG 后过大，请裁剪到 12 MB 以内')
+  const response = await fetch(`${API}/api/meetings/${encodeURIComponent(noteId)}/note-images`, {
+    method: 'POST', body: png, credentials: 'same-origin', signal,
+  })
+  const data = await response.json().catch(() => null)
+  if (!response.ok || !noteTools.imagePath.test(data?.path)) throw new Error(data?.error || '图片保存失败，请重试')
+  return `![会议截图](${data.path})`
+}
+
+function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPlaceholder, noteId, exportRef, edits }) {
   const [value, setValue] = React.useState(initialContent || '')
   const [status, setStatus] = React.useState('saved')
   const [error, setError] = React.useState('')
   const isRich = variant !== 'notes'
   const [mode, setMode] = React.useState(isRich ? 'preview' : 'edit')
   const [tocOpen, setTocOpen] = React.useState(true)
-  const showingPreview = isRich && mode === 'preview'
+  const showingPreview = mode === 'preview'
+  const [showKeys, setShowKeys] = React.useState(false)
+  const [imageError, setImageError] = React.useState('')
+  const [uploading, setUploading] = React.useState(false)
+  const imageInputRef = React.useRef(null)
+  const uploadRef = React.useRef(null)
+  const releaseTabRef = React.useRef(false)
   const textareaRef = React.useRef(null)
   const selectionRef = React.useRef({
     start: (initialContent || '').length,
@@ -2137,7 +2238,7 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
 
   React.useEffect(() => {
     const incoming = initialContent || ''
-    if (!dirtyRef.current && incoming !== savedRef.current) {
+    if (!dirtyRef.current && !savingRef.current && incoming !== savedRef.current) {
       savedRef.current = incoming
       valueRef.current = incoming
       setValue(incoming)
@@ -2145,14 +2246,14 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
     }
   }, [initialContent])
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (showingPreview) return
     const el = textareaRef.current
     const pending = pendingSelectionRef.current
     if (!el || !pending) return
     pendingSelectionRef.current = null
     try {
-      el.focus({ preventScroll: true })
+      if (pending.focus !== false) el.focus({ preventScroll: true })
       el.setSelectionRange(pending.start, pending.end)
     } catch {}
   }, [selectionTick, showingPreview])
@@ -2163,6 +2264,7 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
       return
     }
     if (next === savedRef.current) {
+      edits?.clearError(`${variant}.md`)
       dirtyRef.current = false
       setStatus('saved')
       return
@@ -2187,16 +2289,18 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
       savingRef.current = false
       const queued = queuedRef.current
       queuedRef.current = null
-      if (queued !== null) persist(queued)
+      if (queued !== null) persist(valueRef.current)
     }
   }
 
   React.useEffect(() => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
-      if (dirtyRef.current && !savingRef.current && valueRef.current !== savedRef.current) {
-        Promise.resolve(onSaveRef.current(valueRef.current)).catch(() => {})
+      if (uploadRef.current) {
+        uploadRef.current.abort()
+        captureBridge.warnUpload?.()
       }
+      if (dirtyRef.current) persist(valueRef.current)
     }
   }, [])
 
@@ -2228,7 +2332,7 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
     schedulePersist()
   }
 
-  function applyEdit(result) {
+  function applyEdit(result, focus = true) {
     if (!result) return
     if (result.value === valueRef.current) {
       selectionRef.current = { start: result.start, end: result.end }
@@ -2236,13 +2340,30 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
       setSelectionTick(tick => tick + 1)
       return
     }
+    // Chromium keeps native undo/redo when only the changed range is inserted
+    // through the editing command. Controlled state remains the fallback.
+    const el = textareaRef.current
+    if (el && !showingPreview && (focus || document.activeElement === el) && document.execCommand) {
+      const old = el.value
+      let from = 0
+      let tail = 0
+      while (from < old.length && old[from] === result.value[from]) from++
+      while (tail < old.length - from && tail < result.value.length - from &&
+        old[old.length - tail - 1] === result.value[result.value.length - tail - 1]) tail++
+      try {
+        el.focus({ preventScroll: true })
+        el.setSelectionRange(from, old.length - tail)
+        const insert = result.value.slice(from, result.value.length - tail)
+        document.execCommand(insert ? 'insertText' : 'delete', false, insert)
+      } catch {}
+    }
     setValue(result.value)
     valueRef.current = result.value
     dirtyRef.current = true
     setStatus('unsaved')
     setError('')
     selectionRef.current = { start: result.start, end: result.end }
-    pendingSelectionRef.current = selectionRef.current
+    pendingSelectionRef.current = { ...selectionRef.current, focus }
     setSelectionTick(tick => tick + 1)
     schedulePersist()
   }
@@ -2284,14 +2405,8 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
         start: start + prefix.length,
         end: start + prefix.length + raw.length,
       }
-    } else if (kind === 'bullet') {
-      result = markdownApplyList(source, start, end, 'bullet')
-    } else if (kind === 'ordered') {
-      result = markdownApplyList(source, start, end, 'ordered')
-    } else if (kind === 'task') {
-      result = markdownApplyList(source, start, end, 'task')
-    } else if (kind === 'quote') {
-      result = markdownApplyList(source, start, end, 'quote')
+    } else if (['bullet', 'ordered', 'task', 'quote'].includes(kind)) {
+      result = markdownApplyList(source, start, end, kind)
     } else if (kind === 'link') {
       result = markdownFormatLink(source, start, end)
     }
@@ -2302,6 +2417,82 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
     if (timerRef.current) clearTimeout(timerRef.current)
     timerRef.current = null
     persist(valueRef.current)
+  }
+
+  React.useImperativeHandle(exportRef, () => ({
+    hasText: () => Boolean(valueRef.current.trim()),
+    flush() {
+      if (uploadRef.current) throw new Error('图片正在保存，请稍后再导出')
+      if (dirtyRef.current) handleSaveClick()
+    },
+  }))
+
+  function handleKey(event) {
+    if (event.key === 'Escape') {
+      releaseTabRef.current = true
+      setShowKeys(false)
+      return
+    }
+    const tab = event.key === 'Tab'
+    const allowTab = releaseTabRef.current
+    releaseTabRef.current = false
+    if (tab && allowTab) return
+    const action = noteTools.shortcut(event)
+    if (!action) return
+    if (['enter', 'backspace', 'indent', 'outdent', 'check'].includes(action)) {
+      const { start, end } = selectionNow()
+      const result = noteTools.edit(valueRef.current, start, end, action, tab)
+      if (!result) return
+      event.preventDefault()
+      event.stopPropagation()
+      applyEdit(result)
+    } else {
+      event.preventDefault()
+      event.stopPropagation()
+      if (action === 'save') handleSaveClick()
+      else runFormat(action)
+    }
+  }
+
+  async function addImages(files) {
+    if (!noteId || !files.length) return
+    if (uploadRef.current) return setImageError('正在保存上一张图片，请稍后再粘贴')
+    if (files.length > 8) return setImageError('一次最多粘贴 8 张图片')
+    const controller = new AbortController()
+    uploadRef.current = controller
+    const original = valueRef.current
+    const target = selectionNow()
+    const links = []
+    setImageError('')
+    setUploading(true)
+    try {
+      for (const file of files) links.push(await uploadNoteImage(noteId, file, controller.signal))
+    } catch (err) {
+      if (!controller.signal.aborted) setImageError(err.message || '图片保存失败，请重试')
+    } finally {
+      uploadRef.current = null
+      setUploading(false)
+    }
+    if (controller.signal.aborted || !links.length) return
+    // Never overwrite text typed during the upload. If the original selection
+    // changed, insert at the current caret without replacing the new selection.
+    const current = valueRef.current
+    const { start, end } = current === original ? target : selectionNow()
+    const insert = links.join('\n')
+    const pos = start + insert.length
+    applyEdit({ value: current.slice(0, start) + insert + current.slice(current === original ? end : start), start: pos, end: pos }, false)
+    handleSaveClick()
+  }
+
+  function pasteImages(event) {
+    const files = Array.from(event.clipboardData.items || [])
+      .filter(item => item.kind === 'file' && item.type.startsWith('image/'))
+      .map(item => item.getAsFile()).filter(Boolean)
+    if (!files.length) files.push(...Array.from(event.clipboardData.files || []).filter(file => file.type.startsWith('image/')))
+    if (!files.length) return
+    event.preventDefault()
+    event.stopPropagation()
+    void addImages(files)
   }
 
   const label =
@@ -2368,15 +2559,29 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
         h('span', { className: 'rm-format-sep', 'aria-hidden': true }),
         formatButton('bold', '加粗', '加粗（Ctrl/⌘+B）', h('strong', null, 'B')),
         formatButton('italic', '斜体', '斜体（Ctrl/⌘+I）', h('em', null, 'I')),
-        formatButton('strike', '删除线', '删除线', h('s', null, 'S')),
-        formatButton('code', '行内代码', '行内代码', h('code', null, '</>')),
+        formatButton('strike', '删除线', '删除线（Ctrl/⌘+Shift+X）', h('s', null, 'S')),
+        formatButton('code', '行内代码', '行内代码（Ctrl/⌘+E）', h('code', null, '</>')),
         formatButton('codeBlock', '代码块', '代码块', h('span', { className: 'rm-format-glyph' }, '{ }')),
         h('span', { className: 'rm-format-sep', 'aria-hidden': true }),
-        formatButton('bullet', '无序列表', '无序列表', '• 列表'),
-        formatButton('ordered', '有序列表', '有序列表', '1. 列表'),
-        formatButton('task', '待办事项', '待办事项', '☑ 待办'),
+        formatButton('bullet', '无序列表', '无序列表（Ctrl/⌘+Shift+8）', '• 列表'),
+        formatButton('ordered', '有序列表', '有序列表（Ctrl/⌘+Shift+7）', '1. 列表'),
+        formatButton('task', '待办事项', '待办事项（Ctrl/⌘+Shift+9）', '☑ 待办'),
         formatButton('quote', '引用', '引用', '❝'),
-        formatButton('link', '链接', '插入链接', '链接'),
+        formatButton('link', '链接', '插入链接（Ctrl/⌘+K）', '链接'),
+        noteId ? h('button', {
+          type: 'button', className: 'rm-format-btn', disabled: uploading,
+          title: '插入本地图片，也可以直接粘贴截图（Ctrl/⌘+V）',
+          onMouseDown: event => event.preventDefault(), onClick: () => imageInputRef.current?.click(),
+        }, '图片') : null,
+        noteId ? h('input', {
+          type: 'file', hidden: true, ref: imageInputRef, accept: 'image/png,image/jpeg,image/webp', multiple: true,
+          onChange: event => {
+            const files = Array.from(event.target.files || [])
+            event.target.value = ''
+            textareaRef.current?.focus({ preventScroll: true })
+            void addImages(files)
+          },
+        }) : null,
       )
   return h(
     'div',
@@ -2386,7 +2591,7 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
       { className: 'rm-editor-toolbar' },
       h(
         'span',
-        { className: cx('rm-editor-status', status === 'error' && 'error') },
+        { className: cx('rm-editor-status', status === 'error' && 'error'), role: status === 'error' ? 'alert' : 'status' },
         h(
           'span',
           {
@@ -2399,39 +2604,45 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
             },
           },
         ),
-        label,
+        uploading ? '正在保存图片，请暂勿切页…' : label,
       ),
       h(
         'div',
         { className: 'rm-editor-tools' },
-        isRich
-          ? h(
-              'div',
-              { className: 'rm-segmented', role: 'group', 'aria-label': '录音纪要视图' },
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: cx('rm-segment', showingPreview && 'active'),
-                  'aria-pressed': showingPreview,
-                  onClick: () => setMode('preview'),
-                },
-                h(Icon, { name: 'file', size: 12 }),
-                '预览',
-              ),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: cx('rm-segment', !showingPreview && 'active'),
-                  'aria-pressed': !showingPreview,
-                  onClick: () => setMode('edit'),
-                },
-                h(Icon, { name: 'edit', size: 12 }),
-                '编辑',
-              ),
-            )
-          : null,
+        !showingPreview ? h('button', {
+          type: 'button', className: 'rm-btn ghost small', 'aria-expanded': showKeys,
+          onClick: () => setShowKeys(open => !open),
+        }, '快捷键') : null,
+        h(
+          'div',
+          { className: 'rm-segmented', role: 'group', 'aria-label': isRich ? '录音纪要视图' : '会议笔记视图' },
+          h(
+            'button',
+            {
+              type: 'button',
+              className: cx('rm-segment', showingPreview && 'active'),
+              'aria-pressed': showingPreview,
+              onClick: () => setMode('preview'),
+            },
+            h(Icon, { name: 'file', size: 12 }),
+            '预览',
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: cx('rm-segment', !showingPreview && 'active'),
+              'aria-pressed': !showingPreview,
+              onClick: () => {
+                if (!showingPreview) return textareaRef.current?.focus()
+                pendingSelectionRef.current = selectionRef.current
+                setMode('edit')
+              },
+            },
+            h(Icon, { name: 'edit', size: 12 }),
+            '编辑',
+          ),
+        ),
         isRich && showingPreview
           ? h(
               'button',
@@ -2453,6 +2664,7 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
             type: 'button',
             className: 'rm-btn ghost small',
             onClick: handleSaveClick,
+            title: '立即保存（Ctrl/⌘+S）',
             disabled: status === 'saving',
           },
           h(Icon, { name: 'check', size: 14 }),
@@ -2461,9 +2673,20 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
       ),
     ),
     formatBar,
+    showKeys && !showingPreview ? h('div', { className: 'rm-note-keys', tabIndex: 0 },
+      h('div', null, 'Enter 继续列表，空项再按退出。Shift+Enter 换行，行首退格去掉标记。'),
+      h('div', null, '列表中 Tab / Shift+Tab 调整缩进，按 Esc 再按 Tab 离开编辑区。'),
+      h('div', null, '按住 ⌘ 或 Ctrl：B 加粗，I 斜体，K 链接，E 行内代码，Shift+X 删除线，S 保存。'),
+      h('div', null, '⌘/Ctrl+Shift+7 / 8 / 9：有序列表、无序列表、待办。⌘/Ctrl+Enter 勾选或取消待办。'),
+      noteId ? h('div', null, '⌘/Ctrl+V 粘贴截图，点“预览”查看。图片保存在本次会议目录，单张不超过 12 MB。') : null,
+    ) : null,
+    imageError ? h('div', { className: 'rm-note-error', role: 'alert' }, imageError,
+      h('button', { type: 'button', className: 'rm-btn ghost small', onClick: () => setImageError('') }, '关闭')) : null,
     showingPreview
-      ? h(MarkdownReader, { source: value, tocOpen, placeholder: emptyPlaceholder || placeholder })
-      : h('textarea', {
+      ? h(MarkdownReader, { source: value, noteId, tocOpen: isRich && tocOpen, placeholder: emptyPlaceholder || placeholder })
+      : null,
+    h('textarea', {
+          hidden: showingPreview,
           className: cx('rm-editor', variant === 'notes' && 'notes'),
           ref: textareaRef,
           value,
@@ -2471,18 +2694,11 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
           onSelect: syncSelection,
           onClick: syncSelection,
           onKeyUp: syncSelection,
-          onKeyDown: event => {
-            if ((event.metaKey || event.ctrlKey) && !event.altKey) {
-              const key = String(event.key || '').toLowerCase()
-              if (key === 'b' || key === 'i') {
-                event.preventDefault()
-                runFormat(key === 'b' ? 'bold' : 'italic')
-              }
-            }
-          },
+          onKeyDown: handleKey,
+          onPaste: noteId ? pasteImages : undefined,
           onBlur: () => {
             syncSelection()
-            if (dirtyRef.current && valueRef.current !== savedRef.current) {
+            if (dirtyRef.current) {
               if (timerRef.current) clearTimeout(timerRef.current)
               timerRef.current = null
               persist(valueRef.current)
@@ -3874,6 +4090,12 @@ function DetailView({
   const diarizing = engine.diarizing === true
   const diarizingAny = engine.diarizingAny === true
   const [tab, setTab] = React.useState('summary')
+  const editorRef = React.useRef(null)
+  const [edits] = React.useState(meetingTools.pendingEdits)
+  const audioRef = React.useRef(null)
+  const pendingSeek = React.useRef(null)
+  const [located, setLocated] = React.useState(null)
+  const [audioFailed, setAudioFailed] = React.useState(false)
   const [speakerDialog, setSpeakerDialog] = React.useState(null)
   const [speakerSaving, setSpeakerSaving] = React.useState(false)
   const [speakerError, setSpeakerError] = React.useState('')
@@ -4002,17 +4224,17 @@ function DetailView({
   const notesPlaceholder = '在这里记录会议中的想法、待办、疑问或关键词。\n\n录音和笔记会自动保存在同一篇纪要中，方便生成 AI 总结时对照。'
 
   function saveFile(file, content) {
-    return apiRequest(`/api/meetings/${encodeURIComponent(selectedId)}/file`, {
+    return edits.track(file, apiRequest(`/api/meetings/${encodeURIComponent(selectedId)}/file`, {
       method: 'PUT',
       body: { name: file, content },
-    }).then(() => onRefreshDetail())
+    }).then(() => onRefreshDetail()))
   }
 
   async function saveCaptionText(captionId, text) {
-    const result = await apiRequest(`/api/meetings/${encodeURIComponent(selectedId)}/caption`, {
+    const result = await edits.track(`caption:${captionId}`, apiRequest(`/api/meetings/${encodeURIComponent(selectedId)}/caption`, {
       method: 'POST',
       body: { captionId, text },
-    })
+    }))
     await onRefreshDetail()
     pushNotice('逐字稿已更新', 'success')
     return result
@@ -4053,6 +4275,29 @@ function DetailView({
   }, [importFailed, importJob, importFailureText, selectedId, pushNotice])
 
   const transcriptEmpty = captions.length === 0
+  const canLocate = !live && detail.audioAvailable && !audioFailed
+
+  function locateCaption(target) {
+    const audio = audioRef.current
+    const status = meetingTools.locate(target.seconds, audio)
+    pendingSeek.current = status === 'pending' ? target : null
+    if (status === 'outside' || status === 'unavailable') {
+      setLocated(null)
+      pushNotice(status === 'outside' ? '这段发言超出了已保存的音频时长' : '无法定位，请检查录音是否可用', 'error')
+      return
+    }
+    setLocated({ ...target, status })
+    if (status === 'pending' && audio.networkState !== 2) audio.load()
+  }
+
+  async function playLocated(target) {
+    const audio = audioRef.current
+    try {
+      await meetingTools.toggleLocated(target, audio)
+    } catch (error) {
+      if (error?.name !== 'AbortError' && audioRef.current === audio) pushNotice('无法播放，请检查音频或使用上方播放器重试', 'error')
+    }
+  }
 
   return h(
     React.Fragment,
@@ -4102,6 +4347,11 @@ function DetailView({
                 h('span', null, formatDateTime(meeting.startedAt || detail.startedAt)),
                 h('span', { className: 'dot' }),
                 h('span', null, `时长 ${formatClock(totalMs)}`),
+                !live && detail.audioGapSeconds > 0 ? h('span', { className: 'rm-asr-warning' },
+                  `音频比录音计时短 ${formatClock(detail.audioGapSeconds * 1000)}，请核对录音`) : null,
+                !live && detail.stopReason && detail.stopReason !== 'manual' ? h('span', {
+                  title: recordingMessage(detail.stopReason),
+                }, detail.stopReason === 'time-limit' ? '达到录音上限' : recordingMessage(detail.stopReason)) : null,
                 h('span', { className: 'dot' }),
                 h('span', null, `${Number(detail.captionCount) || captions.length} 段逐字稿`),
                 speakers.length > 0
@@ -4114,10 +4364,15 @@ function DetailView({
           h(
             'div',
             { className: 'rm-detail-actions' },
-            !live && captions.length > 0
-              ? h(TranscriptExportMenu, {
+            !live && !importing
+              ? h(MeetingExportMenu, {
                   id: selectedId,
-                  title: meeting.title || detail.title || '录音纪要',
+                  detail, jobRunning, hasTranscript: !transcriptEmpty,
+                  hasMinutes: () => tab === 'minutes' && editorRef.current ? editorRef.current.hasText() : Boolean(detail.minutes?.trim()),
+                  beforeDownload: async format => {
+                    if (format === 'zip' || (format === 'minutes' && tab === 'minutes')) editorRef.current?.flush()
+                    await edits.wait(format)
+                  },
                   pushNotice,
                 })
               : null,
@@ -4292,7 +4547,8 @@ function DetailView({
                 'div',
                 { className: 'rm-pane-title' },
                 '录音转写',
-                h('small', null, live ? '随录音更新' : '原始录音已保存'),
+                h('small', null, live ? '随录音更新' : audioFailed ? '原声加载失败' : !canLocate ? '暂无可播放的录音' :
+                  transcriptEmpty ? '原始录音已保存' : '点时间定位，再手动播放'),
               ),
               h(
                 'span',
@@ -4332,10 +4588,34 @@ function DetailView({
                 h(
                   'div',
                   { className: 'rm-audio-shell' },
-                  h('span', { className: 'rm-audio-label' }, h(Icon, { name: 'speaker', size: 14 }), '原声回放'),
+                  audioFailed ? h('button', {
+                    type: 'button', className: 'rm-btn small ghost',
+                    onClick: () => { setAudioFailed(false); audioRef.current?.load() },
+                  }, '重试加载') : h('span', { className: 'rm-audio-label' }, h(Icon, { name: 'speaker', size: 14 }), '原声回放'),
                   h('audio', {
+                    ref: audioRef,
+                    'aria-label': '原声回放',
                     controls: true,
                     preload: 'metadata',
+                    onLoadedMetadata: () => {
+                      setAudioFailed(false)
+                      if (pendingSeek.current) locateCaption(pendingSeek.current)
+                    },
+                    onPlay: () => {
+                      pendingSeek.current = null
+                      setLocated(current => current && { ...current, status: 'playing' })
+                    },
+                    onPause: () => setLocated(current => current?.status === 'playing' ? { ...current, status: 'paused' } : current),
+                    onEnded: () => setLocated(current => current && { ...current, status: 'ready' }),
+                    onSeeking: event => {
+                      if (located && located.status !== 'pending' && Math.abs(event.currentTarget.currentTime - located.seconds) > 0.15) setLocated(null)
+                    },
+                    onError: () => {
+                      if (pendingSeek.current) pushNotice('原声加载失败，无法定位到这段发言', 'error')
+                      setAudioFailed(true)
+                      pendingSeek.current = null
+                      setLocated(null)
+                    },
                     src: `${API}/api/meetings/${encodeURIComponent(selectedId)}/audio?v=${encodeURIComponent(String(meeting.updatedAt || detail.startedAt || ''))}`,
                   }),
                   h(
@@ -4406,20 +4686,35 @@ function DetailView({
                 captions.map((caption, index) => {
                   const speaker = caption.speakerKey ? speakerByKey.get(caption.speakerKey) : null
                   const label = speaker ? speaker.label : caption.speakerLabel || '讲话人'
-                  const t0 = Number(caption.t0) || Number(caption.start) || 0
+                  const seconds = meetingTools.startTime(caption)
+                  const clock = seconds === null ? '—' : formatClock(seconds * 1000)
+                  const key = caption.id !== undefined ? String(caption.id) : `caption-${index}`
+                  const selectable = canLocate && seconds !== null && !captionIsPartial(caption)
+                  const selected = selectable && located?.key === key && located.seconds === seconds
+                  const playLabel = selected && ({ pending: '正在定位…', ready: '从这里播放', playing: '暂停', paused: '继续播放' })[located.status]
                   return h(
                     'article',
                     {
-                      key: caption.id !== undefined ? String(caption.id) : `caption-${index}`,
-                      className: cx('rm-caption', (caption.partial === true || caption.interim === true || caption.final === false) && 'partial'),
+                      key,
+                      className: cx('rm-caption', 'rm-saved-caption', selected && 'located', captionIsPartial(caption) && 'partial'),
                     },
-                    h('span', { className: 'rm-caption-time' }, formatClock(t0 * 1000)),
+                    selectable ? h('button', {
+                      className: 'rm-caption-time rm-caption-seek', type: 'button',
+                      'aria-label': `定位到 ${clock}，${label}，不自动播放`,
+                      'aria-current': selected ? 'time' : undefined,
+                      title: `将原声定位到 ${clock}，不自动播放`,
+                      onClick: () => locateCaption({ key, seconds }),
+                    }, clock) : h('span', { className: 'rm-caption-time' }, clock),
                     h(
                       'div',
                       { className: 'rm-caption-body' },
                       h(
                         'div',
                         { className: 'rm-caption-speaker-row' },
+                        selected ? h('button', {
+                          type: 'button', className: 'rm-play-located', disabled: located.status === 'pending',
+                          'aria-label': `${playLabel}，起点 ${clock}`, onClick: () => playLocated(located),
+                        }, h(Icon, { name: located.status === 'playing' ? 'pause' : 'play', size: 14 }), playLabel) : null,
                         h(
                           'button',
                           {
@@ -4453,7 +4748,7 @@ function DetailView({
                           : null,
                       ),
                       h(EditableCaptionText, {
-                        caption,
+                        caption, edits,
                         disabled: diarizing,
                         disabledReason: diarizing ? '正在区分讲话人，完成后再编辑文字' : '',
                         onSave: saveCaptionText,
@@ -4545,6 +4840,7 @@ function DetailView({
               : tab === 'minutes'
                 ? h(MarkdownEditor, {
                     key: `${selectedId}-minutes`,
+                    exportRef: editorRef, edits,
                     initialContent: detail.minutes || '',
                     onSave: content => saveFile('minutes.md', content),
                     placeholder: minutesPlaceholder,
@@ -4553,6 +4849,8 @@ function DetailView({
                   })
                 : h(MarkdownEditor, {
                     key: `${selectedId}-notes`,
+                    exportRef: editorRef, edits,
+                    noteId: selectedId,
                     initialContent: detail.notes || '',
                     onSave: content => saveFile('notes.md', content),
                     placeholder: notesPlaceholder,
@@ -4579,33 +4877,88 @@ function DetailView({
   )
 }
 
-function TranscriptExportMenu({ id, title, pushNotice }) {
+function MeetingExportMenu({ id, detail, jobRunning, hasTranscript, hasMinutes, beforeDownload, pushNotice }) {
   const [open, setOpen] = React.useState(false)
   const [busy, setBusy] = React.useState('')
   const wrapRef = React.useRef(null)
+  const triggerRef = React.useRef(null)
+  const popRef = React.useRef(null)
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (!open) return undefined
+    const pop = popRef.current
+    const trigger = triggerRef.current
+    if (pop.showPopover) {
+      pop.setAttribute('popover', 'manual')
+      pop.showPopover()
+    }
+    function place() {
+      const rect = trigger.getBoundingClientRect()
+      const y = Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - pop.offsetHeight - 8))
+      const x = Math.max(8, Math.min(rect.right - pop.offsetWidth, window.innerWidth - pop.offsetWidth - 8))
+      pop.style.top = `${y}px`
+      pop.style.left = `${x}px`
+    }
+    place()
+    const items = () => [...pop.querySelectorAll('button:not(:disabled)')]
+    ;(items()[0] || pop).focus({ preventScroll: true })
     function closeOutside(event) {
-      if (wrapRef.current && !wrapRef.current.contains(event.target)) setOpen(false)
+      if (!wrapRef.current?.contains(event.target)) setOpen(false)
     }
-    function closeOnEscape(event) {
-      if (event.key === 'Escape') setOpen(false)
+    function onKey(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        setOpen(false)
+        trigger.focus()
+      } else if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key) && pop.contains(event.target)) {
+        const options = items()
+        if (!options.length) return
+        event.preventDefault()
+        const index = options.indexOf(document.activeElement)
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        options[event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 :
+          (index + step + options.length) % options.length].focus()
+      }
     }
-    document.addEventListener('mousedown', closeOutside)
-    document.addEventListener('keydown', closeOnEscape)
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+    document.addEventListener('keydown', onKey, true)
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, true)
     return () => {
-      document.removeEventListener('mousedown', closeOutside)
-      document.removeEventListener('keydown', closeOnEscape)
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('focusin', closeOutside)
+      document.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place, true)
+      if (pop.isConnected && pop.hidePopover) pop.hidePopover()
     }
   }, [open])
 
   async function download(format) {
     if (busy) return
+    triggerRef.current.focus()
     setOpen(false)
     setBusy(format)
     try {
-      const response = await fetch(`${API}/api/meetings/${encodeURIComponent(id)}/export?format=${format}`, {
+      await beforeDownload(format)
+      const route = `/api/meetings/${encodeURIComponent(id)}/export?format=${format}`
+      if (format === 'zip') {
+        const info = await apiRequest(`${route}&check=1`)
+        if (!triggerRef.current) return
+        // Let the download manager stream WAV data to disk, not into a Blob.
+        const link = document.createElement('a')
+        link.href = `${API}${route}`
+        link.download = info.filename
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+        const missing = info.missing.length ? `未包含：${info.missing.join('、')}。` : ''
+        pushNotice(`已请求下载 ZIP（${formatBytes(info.length)}）。${missing}完整解压后打开 index.html。`, 'info')
+        return
+      }
+      const response = await fetch(`${API}${route}`, {
         credentials: 'same-origin',
       })
       if (!response.ok) {
@@ -4617,29 +4970,32 @@ function TranscriptExportMenu({ id, title, pushNotice }) {
         throw new Error(message)
       }
       const blob = await response.blob()
+      if (!triggerRef.current) return
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
-      const ext = format === 'docx' ? 'docx' : 'md'
-      const base =
-        String(title || '录音纪要')
-          .replace(/[\\/:*?"<>|\r\n]+/g, '_')
-          .trim()
-          .slice(0, 80) || '录音纪要'
+      const name = /filename\*=UTF-8''([^;]+)/i.exec(response.headers.get('content-disposition') || '')
+      const fallback = { summary: 'AI总结.html', minutes: '录音纪要.md', docx: '逐字稿.docx', markdown: '逐字稿.md' }
       link.href = url
-      link.download = `${base}-逐字稿.${ext}`
+      link.download = name ? decodeURIComponent(name[1]) : fallback[format]
       link.style.display = 'none'
       document.body.appendChild(link)
       link.click()
       link.remove()
       window.setTimeout(() => URL.revokeObjectURL(url), 30000)
-      pushNotice(format === 'docx' ? '逐字稿已导出为 Word 文档' : '逐字稿已导出为 Markdown 文件', 'success')
+      pushNotice(`已请求下载 ${link.download}`, 'success')
     } catch (error) {
-      pushNotice(error && error.message ? error.message : '逐字稿导出失败，请重试', 'error')
+      pushNotice(error && error.message ? error.message : '导出失败，请重试', 'error')
     } finally {
       setBusy('')
     }
   }
 
+  function option(format, label, hint, reason) {
+    return h('button', {
+      type: 'button', className: 'rm-export-option', disabled: Boolean(reason), onClick: () => download(format),
+    }, h('strong', null, label), h('small', null, reason || hint))
+  }
+  const waiting = jobRunning && 'AI 总结生成中，请稍候'
   return h(
     'div',
     { className: 'rm-export-wrap', ref: wrapRef },
@@ -4647,44 +5003,28 @@ function TranscriptExportMenu({ id, title, pushNotice }) {
       'button',
       {
         type: 'button',
+        ref: triggerRef,
         className: 'rm-btn ghost small rm-export-toggle',
-        'aria-haspopup': 'menu',
         'aria-expanded': open,
-        'aria-label': '导出逐字稿',
-        disabled: Boolean(busy),
-        title: '导出包含说话人、时长和文本的逐字稿',
-        onClick: () => setOpen(value => !value),
+        'aria-disabled': Boolean(busy),
+        title: '导出 AI 总结、录音纪要、逐字稿或完整资料',
+        onClick: () => { if (!busy) setOpen(value => !value) },
       },
       h(Icon, { name: 'download', size: 14 }),
-      busy ? '正在导出…' : '导出逐字稿',
+      busy ? '正在准备…' : '导出会议纪要',
       h(Icon, { name: 'chevronDown', size: 12, style: { opacity: 0.55 } }),
     ),
     open
       ? h(
           'div',
-          { className: 'rm-export-pop', role: 'menu', 'aria-label': '选择逐字稿导出格式' },
-          h(
-            'button',
-            {
-              type: 'button',
-              role: 'menuitem',
-              className: 'rm-export-option',
-              onClick: () => download('docx'),
-            },
-            h('strong', null, 'Word 文档'),
-            h('small', null, 'DOCX · 保留说话人、时长和文本排版'),
-          ),
-          h(
-            'button',
-            {
-              type: 'button',
-              role: 'menuitem',
-              className: 'rm-export-option',
-              onClick: () => download('markdown'),
-            },
-            h('strong', null, 'Markdown 文件'),
-            h('small', null, 'MD · 方便继续编辑或归档'),
-          ),
+          { className: 'rm-export-pop', ref: popRef, role: 'group', tabIndex: -1, 'aria-label': '选择导出内容' },
+          option('summary', '仅导出 AI 总结', '离线 HTML，不含原声和笔记', waiting || (!detail.hasSummary && '请先生成 AI 总结')),
+          option('minutes', '仅导出录音纪要', 'Markdown，保留手动编辑的内容', waiting || (!hasMinutes() && '请先撰写或生成录音纪要')),
+          option('zip', '全部导出（ZIP）', `打包已有的总结、纪要、笔记和图片、逐字稿${detail.audioAvailable ? '，含原声录音' : '，无原声录音'}`, waiting),
+          hasTranscript ? h('div', { className: 'rm-export-transcript' },
+            h('span', null, '导出逐字稿'),
+            h('button', { type: 'button', onClick: () => download('docx') }, 'Word'),
+            h('button', { type: 'button', onClick: () => download('markdown') }, 'Markdown')) : null,
         )
       : null,
   )
@@ -4749,11 +5089,34 @@ function LiveRecordingView({
   pushNotice,
 }) {
   const meeting = detail.meeting || {}
-  const captions = asList(detail.captions)
+  const [updates, setUpdates] = React.useState([])
+  // Do not rebuild several hours of transcript for every clock tick. Keep the
+  // current slice anchored while reading or editing an earlier line.
+  const [historyStart, setHistoryStart] = React.useState(null)
+  React.useEffect(() => {
+    const receive = (caption, dir) => {
+      if (!caption || basename(dir || '') !== selectedId) return
+      setUpdates(previous => [...previous.filter(item => item.id !== caption.id).slice(-15), caption])
+    }
+    captureBridge.receive = receive
+    return () => { if (captureBridge.receive === receive) captureBridge.receive = null }
+  }, [selectedId])
+  const captions = React.useMemo(() => {
+    const list = asList(detail.captions)
+    if (!updates.length) return list
+    const merged = new Map(list.map(c => [c.id, c]))
+    for (const item of updates) {
+      const saved = merged.get(item.id)
+      if (saved && (!captionIsPartial(saved) || (captionIsPartial(item) && saved.at >= item.at))) continue
+      merged.set(item.id, { ...saved, ...item, partial: captionIsPartial(item) })
+    }
+    return [...merged.values()].sort((a, b) => a.t0 - b.t0 || a.seq - b.seq)
+  }, [detail.captions, updates])
   const speakers = asList(detail.speakers)
   const speakerByKey = new Map(speakers.map(speaker => [speaker.key, speaker]))
   const st = (overview && overview.state) || {}
   const paused = st.paused === true
+  const issue = st.captureIssue || captureBridge.controller?.issue
   const [now, setNow] = React.useState(Date.now())
   const [speakerDialog, setSpeakerDialog] = React.useState(null)
   const [speakerSaving, setSpeakerSaving] = React.useState(false)
@@ -4783,6 +5146,7 @@ function LiveRecordingView({
   }, [captions.length, lastCaptionText])
 
   const totalMs = baseRef.current.ms + (paused ? 0 : Math.max(0, now - baseRef.current.at))
+  const firstRow = historyStart ?? Math.max(0, captions.length - 120)
   const currentSources = sources || { mic: true, systemAudio: false }
   const switchLocked = !captureConnected || stopping || !!sourcePending
   const overlayEnabled = !!(settings && settings.overlayEnabled === true)
@@ -4880,9 +5244,9 @@ function LiveRecordingView({
           { className: 'rm-live-console-main' },
           h(
             'div',
-            { className: cx('rm-live-state', paused && 'paused') },
+            { className: cx('rm-live-state', (paused || issue || !captureConnected) && 'paused') },
             h('span', { className: 'rm-live-dot' }),
-            paused ? '录音已暂停' : captureConnected ? '正在录音' : '录音仍在进行',
+            paused ? '录音已暂停' : !captureConnected ? '未连接采集端' : issue ? '采集异常' : '正在录音',
           ),
           h(
             'div',
@@ -4892,11 +5256,10 @@ function LiveRecordingView({
           h(
             'p',
             { className: 'rm-live-hint' },
-            paused
-              ? '已暂停，不计时。点击“继续”恢复采集与转写。'
-              : captureConnected
-                ? '正在实时转写，逐字稿会自动保存在本地。'
-                : '页面音频采集尚未接入，请返回列表继续当前录音。',
+            !captureConnected ? '请检查原录音页面，未接入时此页不会采集声音。'
+              : paused ? '已暂停采集，自动结束时间不变。'
+                : `${issue ? recordingMessage(issue) : ''}已收到音频 ${formatClock(st.receivedMs || 0)}。`,
+            st.recordingDeadline ? ` ${new Date(st.recordingDeadline).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })} 自动结束并保存。` : '',
           ),
         ),
         h('span', { className: 'rm-live-local' }, h(Icon, { name: 'shield', size: 12 }), '本地处理'),
@@ -4906,8 +5269,8 @@ function LiveRecordingView({
         { className: 'rm-live-wave-box' },
         h(Waveform, {
           levelRef,
-          active: captureConnected && !paused,
-          paused: paused || !captureConnected,
+          active: captureConnected && !paused && !issue,
+          paused: paused || !captureConnected || !!issue,
           bars: 72,
           tall: true,
         }),
@@ -5009,7 +5372,7 @@ function LiveRecordingView({
           'span',
           { className: cx('rm-chip', paused ? 'amber' : 'accent') },
           h(Icon, { name: paused ? 'pause' : 'wave', size: 11 }),
-          paused ? '已暂停' : '正在记录',
+          paused ? '已暂停' : issue || !captureConnected ? '请检查采集' : '正在记录',
         ),
       ),
     ),
@@ -5045,13 +5408,13 @@ function LiveRecordingView({
             { className: cx('rm-empty-orb', !paused && captureConnected && 'recording') },
             h(Icon, { name: paused ? 'pause' : 'mic', size: 25 }),
           ),
-          h('h3', null, paused ? '录音已暂停' : '正在聆听…'),
+          h('h3', null, paused ? '录音已暂停' : issue || !captureConnected ? '请检查采集状态' : '正在聆听…'),
           h(
             'p',
             null,
             paused
               ? '当前不会采集音频或转写。点击“继续”，新内容会继续出现在这里。'
-              : '保持自然说话。文字会边识别边出现，稍后自动校正并标记讲话人。',
+              : issue ? recordingMessage(issue) : '保持自然说话。文字会边识别边出现，稍后自动校正并标记讲话人。',
           ),
         )
       : h(
@@ -5059,15 +5422,24 @@ function LiveRecordingView({
           {
             className: 'rm-transcript-scroll rm-live-transcript-scroll',
             ref: scrollRef,
+            onFocus: () => setHistoryStart(firstRow),
             onScroll: event => {
               const el = event.currentTarget
               stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 56
+              if (!stickRef.current) setHistoryStart(firstRow)
+              else if (!el.contains(document.activeElement)) setHistoryStart(null)
             },
             role: 'log',
             'aria-live': 'polite',
             'aria-relevant': 'additions text',
           },
-          captions.map((caption, index) => {
+          firstRow > 0 && h('button', {
+            className: 'rm-btn small', type: 'button', onClick: () => {
+              stickRef.current = false
+              setHistoryStart(Math.max(0, firstRow - 120))
+            },
+          }, `查看更早的发言（还有 ${firstRow} 段）`),
+          captions.slice(firstRow).map((caption, index) => {
             const speaker = caption.speakerKey ? speakerByKey.get(caption.speakerKey) : null
             const label = speaker
               ? speaker.label
@@ -5148,13 +5520,14 @@ function LiveRecordingView({
       'div',
       { className: 'rm-live-notes-head' },
       h('div', { className: 'rm-pane-title' }, h(Icon, { name: 'note', size: 15 }), '会议笔记'),
-      h('span', { className: 'rm-live-notes-sub' }, 'Markdown · 自动保存'),
+      h('span', { className: 'rm-live-notes-sub' }, '可直接粘贴截图'),
     ),
     h(
       'div',
       { className: 'rm-work-body rm-live-notes-body' },
       h(MarkdownEditor, {
         key: `${selectedId}-live-notes`,
+        noteId: selectedId,
         initialContent: detail.notes || '',
         onSave: saveNotes,
         placeholder: notesPlaceholder,
@@ -5319,6 +5692,26 @@ function SettingsField({ id, label, hint, children, wide }) {
       hint ? h('span', null, hint) : null,
     ),
     children,
+  )
+}
+
+function NotificationSetting() {
+  const [permission, setPermission] = React.useState(() => window.Notification?.permission || 'unsupported')
+  const hint = {
+    default: '允许后，断流和到时结束也会尝试发送系统通知。',
+    granted: '系统通知权限已开启。应用内提醒仍会保留，直到手动确认。',
+    denied: '系统通知被拒绝，仅在应用内提醒。如需开启，请在系统或浏览器中允许通知。',
+    unsupported: '当前环境无法发送系统通知，异常时会在应用内持续提醒。',
+  }[permission]
+  return h('div', { className: 'rm-settings-tip', role: 'status' },
+    h(Icon, { name: 'alert', size: 14 }), h('span', null, `录音提醒：${hint}`),
+    permission === 'default' && h('button', {
+      className: 'rm-btn small', type: 'button',
+      onClick: async () => {
+        try { setPermission(await window.Notification.requestPermission()) }
+        catch { setPermission('unsupported') }
+      },
+    }, '允许系统通知'),
   )
 }
 
@@ -6073,6 +6466,14 @@ function SettingsView({
           ),
         ),
       ),
+      h(SettingsField, {
+        id: 'rm-settings-max-hours', label: '单次录音上限',
+        hint: '从开始录音起计时，包含暂停。到时自动结束并保存，下次录音生效。',
+      }, h('select', {
+        id: 'rm-settings-max-hours', className: 'rm-select', value: draft.maxRecordingHours || 6,
+        onChange: event => update('maxRecordingHours', Number(event.target.value)),
+      }, Array.from({ length: 12 }, (_, i) => h('option', { key: i, value: i + 1 }, `${i + 1} 小时${i === 5 ? '（默认）' : ''}`)))),
+      h(NotificationSetting),
       h(SettingsToggle, {
         id: 'rm-settings-far-field',
         checked: draft.farField !== false,
@@ -6555,6 +6956,78 @@ function SettingsView({
 const captureBridge = { controller: null, handlers: null, returnToId: null }
 const clientServices = { layout: null }
 
+function recordingMessage(reason) {
+  const messages = {
+    'time-limit': '已到单次录音上限，录音已自动结束。可在会议列表查看记录。',
+    'disconnected': '录音连接已断开。请检查已录内容，如需继续，请重新开始录音。',
+    'shutdown': '录音服务已退出，上次录音已中断。请检查已录内容。',
+    'input-ended': '最后一个音频来源已断开。请检查设备后重新开始录音。',
+    'mic-ended': '麦克风已断开，仅剩系统声音。请重新连接并打开麦克风。',
+    'remote-ended': '系统声音已断开，仅剩麦克风。请重新开启系统声音。',
+    'no-frames': '录音引擎一段时间未收到音频。请检查设备和已收到的音频时长。',
+    'audio-lag': '音频进度已落后 5 秒以上。请检查采集状态，录音可能有缺口。',
+    'mic-stalled': '麦克风一度没有送出音频。请检查麦克风是否静音或断开。',
+    'remote-stalled': '系统声音一度没有送出音频。请确认播放设备与录制权限。',
+    'backpressure': '有音频未确认写入，录音可能不完整。请检查录音和本地服务。',
+    'setup-failed': '录音未能启动，请检查输入设备和权限后重试。',
+    'write-error': '录音或逐字稿写入失败。请检查磁盘空间和文件权限。',
+    'asr-error': '本地转写发生异常，请核对录音和逐字稿，检查识别模型。',
+    'cleanup-error': '未能确认录音设备已释放，请检查系统麦克风和录音状态。',
+  }
+  return messages[reason] || '录音出现异常，请检查录制状态。'
+}
+
+function showRecordingAlert(event) {
+  if (!event?.reason || !event.at || event.at <= (captureBridge.alertAt || 0)) return
+  try { if (event.at <= Number(localStorage.getItem('rm-capture-alert-read'))) return } catch {}
+  captureBridge.alertAt = event.at
+  const previous = captureBridge.alert
+  captureBridge.alert = event
+  captureBridge.updateAlert?.(event)
+  if (previous?.reason === event.reason && event.at - previous.at < 3000) return
+  try {
+    if (window.Notification?.permission === 'granted') {
+      new window.Notification(event.ended ? '录音已结束' : '请检查录音', {
+        body: recordingMessage(event.reason), tag: 'rm-capture-alert',
+      })
+    }
+  } catch { /* A persistent in-app alert always remains available. */ }
+}
+
+function RecordingOverlay() {
+  ensureStyles()
+  const [event, setEvent] = React.useState(captureBridge.alert)
+  const [imageWarning, setImageWarning] = React.useState(false)
+  React.useEffect(() => {
+    captureBridge.warnUpload = () => setImageWarning(true)
+    captureBridge.updateAlert = setEvent
+    setEvent(captureBridge.alert)
+    return () => {
+      if (captureBridge.updateAlert === setEvent) {
+        captureBridge.updateAlert = null
+        captureBridge.warnUpload = null
+      }
+    }
+  }, [])
+  function dismiss() {
+    try { localStorage.setItem('rm-capture-alert-read', String(event.at)) } catch {}
+    captureBridge.alert = null
+    setEvent(null)
+  }
+  return h(React.Fragment, null,
+    h(FloatingRecordingControl),
+    imageWarning && !event && h('div', { role: 'alert', className: 'rm-capture-alert' },
+      h('span', null, '切换页面时图片尚未插入，请回到会议笔记重新粘贴。'),
+      h('button', { type: 'button', onClick: () => setImageWarning(false) }, '知道了')),
+    event && h('div', { role: 'alert', className: 'rm-capture-alert' },
+      h(Icon, { name: event.reason === 'time-limit' ? 'clock' : 'alert', size: 18 }),
+      h('div', null, h('strong', null, `${new Date(event.at).toLocaleTimeString('zh-CN', { hour12: false })} · ${event.ended ? '录音已结束' : '请检查录音'}`),
+        h('div', null, recordingMessage(event.reason))),
+      h('button', { type: 'button', onClick: dismiss }, '知道了'),
+    ),
+  )
+}
+
 const FLOAT_BARS = Array.from({ length: 36 }, (_, index) => 22 + ((index * 37 + (index % 5) * 13) % 66))
 
 /**
@@ -6627,7 +7100,15 @@ function FloatingRecordingControl() {
           apiRequest('/api/settings'),
         ])
         if (!alive) return
-        if (nextOverview) setOverview(nextOverview)
+        if (nextOverview) {
+          setOverview(nextOverview)
+          const incoming = nextOverview.state
+          const controller = captureBridge.controller
+          if (incoming?.recordingEvent) showRecordingAlert(incoming.recordingEvent)
+          if (controller?.state.active && incoming?.status === 'idle' && incoming.startedAt === controller.state.startedAt) {
+            controller.endedByEngine()
+          }
+        }
         if (nextSettings && nextSettings.settings) setSettings(nextSettings.settings)
       } catch {
         /* DSH may briefly replace the API while reloading the plugin. */
@@ -6656,6 +7137,7 @@ function FloatingRecordingControl() {
   const shouldFloat = eligible && (panelId !== 'recording-minutes' || !appFocused)
   const visible = shouldFloat && !nativeControl
   const paused = state.paused === true
+  const issue = state.captureIssue || captureBridge.controller?.issue
   const focusSeq = Number(state.focusRequest) || 0
   const focusSeqSeen = React.useRef(null)
 
@@ -6741,8 +7223,9 @@ function FloatingRecordingControl() {
     setPending(shouldResume ? 'resume' : 'pause')
     setError('')
     try {
-      const result = await apiRequest(shouldResume ? '/api/resume' : '/api/pause', { method: 'POST' })
       const controller = captureBridge.controller
+      const result = !shouldResume && controller?.state.active ? await controller.requestPause()
+        : await apiRequest(shouldResume ? '/api/resume' : '/api/pause', { method: 'POST' })
       if (controller) {
         if (shouldResume) controller.resume()
         else controller.pause()
@@ -6825,7 +7308,7 @@ function FloatingRecordingControl() {
   return h(
     'aside',
     {
-      className: cx('rm-float-control', paused && 'is-paused'),
+      className: cx('rm-float-control', (paused || issue) && 'is-paused'),
       role: 'region',
       'aria-label': '录音悬浮控制条',
       title: '点击卡片空白处回到当前录音',
@@ -6848,7 +7331,7 @@ function FloatingRecordingControl() {
         h(
           'span',
           { className: 'rm-float-status' },
-          h('strong', null, paused ? '录音已暂停' : '正在录音'),
+          h('strong', null, paused ? '录音已暂停' : issue ? '采集异常' : '正在录音'),
           h('span', { className: 'rm-float-title' }, title),
         ),
       ),
@@ -6924,7 +7407,7 @@ function FloatingRecordingControl() {
     h(
       'p',
       { className: 'rm-float-text' },
-      latestText || (paused ? '已暂停，点击继续恢复采集与转写。' : '正在聆听，等待第一句转写…'),
+      issue ? recordingMessage(issue) : latestText || (paused ? '已暂停，点击继续恢复采集与转写。' : '正在聆听，等待第一句转写…'),
     ),
     h(
       'div',
@@ -7292,7 +7775,9 @@ function App() {
           data.isImporting === true ||
           (data.importJob && data.importJob.active === true))
       )
-      timer = setTimeout(tick, live ? 650 : busy ? 1000 : 2200)
+      // Ingest pushes draft/final text immediately. Keep a slower reconciliation
+      // for speaker labels, edits and corrections, or poll normally for viewers.
+      timer = setTimeout(tick, live ? (captureBridge.controller?.state.active ? 2200 : 650) : busy ? 1000 : 2200)
     }
     tick()
     return () => {
@@ -7303,8 +7788,14 @@ function App() {
 
   React.useEffect(() => {
     const handlers = {
+      onEnded: async () => {
+        ctrlRef.current = null
+        await refreshOverview()
+        if (selectedRef.current) await refreshDetail(selectedRef.current, { silent: true })
+      },
+      onSourcesChange: setSources,
       onFatal: async message => {
-        pushNotice(message || '录音意外中断，已结束本次录音并保存', 'error')
+        pushNotice(message || '录音意外中断，请检查已录内容', 'error')
         const controller = ctrlRef.current || captureBridge.controller
         if (controller) {
           if (ctrlRef.current === controller) ctrlRef.current = null
@@ -7320,6 +7811,7 @@ function App() {
       onNotice: message => pushNotice(message, 'info'),
     }
     captureBridge.handlers = handlers
+    if (captureBridge.controller?.state.active) setSources(captureBridge.controller.sources)
     return () => {
       if (captureBridge.handlers === handlers) captureBridge.handlers = null
     }
@@ -7365,6 +7857,12 @@ function App() {
         await refreshSettings()
       } catch {}
       controller = createCaptureController({
+        onCaption: (caption, dir) => captureBridge.receive?.(caption, dir),
+        onEnded: () => {
+          if (captureBridge.controller !== controller) return
+          captureBridge.controller = null
+          captureBridge.handlers?.onEnded()
+        },
         onFatal: message => {
           if (captureBridge.handlers) {
             captureBridge.handlers.onFatal(message)
@@ -7381,9 +7879,7 @@ function App() {
         onNotice: message => {
           if (captureBridge.handlers) captureBridge.handlers.onNotice(message)
         },
-        onSourcesChange: next => {
-          if (aliveRef.current) setSources(next)
-        },
+        onSourcesChange: next => captureBridge.handlers?.onSourcesChange(next),
         getSettings: () => settingsRef.current || {},
       })
       ctrlRef.current = controller
@@ -7422,9 +7918,9 @@ function App() {
 
   async function handlePause() {
     try {
-      await apiRequest('/api/pause', { method: 'POST' })
       const controller = captureBridge.controller || ctrlRef.current
-      if (controller) controller.pause()
+      if (controller?.state.active) await controller.requestPause()
+      else await apiRequest('/api/pause', { method: 'POST' })
       levelRef.current = 0
       await refreshOverview()
       if (selectedRef.current) await refreshDetail(selectedRef.current, { silent: true })
@@ -7457,14 +7953,15 @@ function App() {
     const targetId =
       selectedRef.current || (overviewRef.current && overviewRef.current.activeId) || null
     try {
-      if (controller) await controller.stop()
-      else await apiRequest('/api/stop', { method: 'POST' })
+      const result = controller ? await controller.stop() : await apiRequest('/api/stop', { method: 'POST' })
       if (ctrlRef.current === controller) ctrlRef.current = null
       if (captureBridge.controller === controller) captureBridge.controller = null
       levelRef.current = 0
       await refreshOverview()
       if (targetId) await refreshDetail(targetId, { silent: true })
-      pushNotice('录音已结束并保存，可继续编辑纪要、笔记或生成 AI 总结', 'success')
+      if (!controller?.state.failure && !result?.state?.recordingEvent) {
+        pushNotice('录音已结束并保存，可继续编辑纪要、笔记或生成 AI 总结', 'success')
+      }
     } catch (error) {
       pushNotice(error.message || '结束录音失败，请稍后重试', 'error')
       await refreshOverview()
@@ -7520,7 +8017,7 @@ function App() {
     setStopping(true)
     const targetId = (overviewRef.current && overviewRef.current.activeId) || selectedRef.current
     try {
-      await apiRequest('/api/stop', { method: 'POST' })
+      const result = await apiRequest('/api/stop', { method: 'POST' })
       await refreshOverview()
       if (targetId) {
         if (selectedRef.current === targetId) await refreshDetail(targetId, { silent: true })
@@ -7529,7 +8026,7 @@ function App() {
           /* the user is looking at another meeting; leave the view untouched */
         }
       }
-      pushNotice('录音已结束并保存', 'success')
+      if (!result?.state?.recordingEvent) pushNotice('录音已结束并保存', 'success')
     } catch (error) {
       pushNotice(error.message || '结束录音失败，请稍后重试', 'error')
       await refreshOverview()
@@ -7935,7 +8432,7 @@ return {
               order: 40,
               locale: NS,
             },
-            FloatingRecordingControl,
+            RecordingOverlay,
           ),
         ),
       'recording-minutes: floating control',

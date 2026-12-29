@@ -118,7 +118,10 @@ function run() {
 
 parentPort.on('message', message => {
   if (!message || typeof message !== 'object') return
-  if (message.type === 'final') {
+  if (message.type === 'warm') {
+    // Leave a failed initialization retryable by the first real request.
+    try { ensureRecognizer() } catch (error) { console.warn('[asr] warmup:', error.message) }
+  } else if (message.type === 'final') {
     const key = previewKey(message.scope, message.source)
     cancelPreview(key)
     finals.push(message)

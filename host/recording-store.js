@@ -207,16 +207,28 @@ export function meetingMeta(dir, id) {
     (meeting && meeting.meta && typeof meeting.meta.title === 'string' && meeting.meta.title.trim()) ||
     (typeof meta.title === 'string' && meta.title.trim()) ||
     fallbackTitle(startedAt)
-  const durationSeconds =
-    finiteNumber(meta.durationSeconds) ??
-    (meeting && meeting.meta ? finiteNumber(meeting.meta.duration_sec) : null) ??
-    (() => {
-      try {
-        return Math.max(0, statSync(join(dir, 'audio.wav')).size - 44) / 32000
-      } catch {
-        return null
+  const recorded = finiteNumber(meta.durationSeconds)
+  const declared = recorded ?? (meeting && meeting.meta ? finiteNumber(meeting.meta.duration_sec) : null)
+  let durationSeconds = declared
+  let activeSeconds = finiteNumber(meta.activeDurationSeconds)
+  // Before 1.3 tracked meetings used active wall time as audio length. Only
+  // correct those whose track manifest agrees with the mix, not imported WAVs
+  // or unrelated legacy formats. This is a read-only projection.
+  if (declared === null || (meta.source !== 'import' && recorded !== null && activeSeconds === null)) {
+    try {
+      const bytes = statSync(join(dir, 'audio.wav')).size - 44
+      if (declared === null) durationSeconds = Math.max(0, bytes) / 32000
+      else {
+        const manifest = readJsonFile(join(dir, 'tracks.json'))
+        if (manifest?.timeline === 'capture-worklet' && manifest.sampleRate === 16000 &&
+          Array.isArray(manifest.tracks) && manifest.tracks.length && bytes >= 0 &&
+          manifest.tracks.every(track => track && track.samples === bytes / 2)) {
+          activeSeconds = recorded
+          durationSeconds = bytes / 32000
+        }
       }
-    })()
+    } catch { /* Keep declared metadata if audio is unavailable. */ }
+  }
   const finalTranscript = join(dir, 'transcript.final.jsonl')
   const transcript = join(dir, 'transcript.jsonl')
   const captionCount =
@@ -230,6 +242,9 @@ export function meetingMeta(dir, id) {
     title,
     startedAt,
     durationSeconds,
+    audioGapSeconds: activeSeconds !== null && durationSeconds !== null && activeSeconds - durationSeconds >= 5
+      ? activeSeconds - durationSeconds : 0,
+    stopReason: typeof meta.recording?.reason === 'string' ? meta.recording.reason : '',
     captionCount,
     excerpt: notes.replace(/\s+/g, ' ').trim().slice(0, 140),
     hasNotes: notes.trim().length > 0,

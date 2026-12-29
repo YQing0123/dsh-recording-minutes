@@ -231,7 +231,10 @@ function startOrStop(ctx, req, res, params, url) {
     if (!modelStatus(ctx.models).core) return sendJson(req, res, 400, { error: 'models-missing' })
     ctx.capture.start()
   } else {
-    ctx.capture.stop()
+    const startedAt = url.searchParams.get('startedAt')
+    if (startedAt && Number(startedAt) !== state.startedAt) return sendJson(req, res, 409, { error: 'meeting-changed' })
+    const reason = url.searchParams.get('reason')
+    ctx.capture.stop(['disconnected', 'input-ended', 'backpressure', 'setup-failed'].includes(reason) ? reason : 'manual')
   }
   return sendJson(req, res, 200, { status: state.status, dir: state.dir })
 }

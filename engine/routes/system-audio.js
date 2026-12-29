@@ -40,8 +40,9 @@ export const systemAudioRoutes = [
       }
       // Stop the old helper (if any) and give its fixed port a moment to close.
       ctx.sidecars.ensureSystemAudio(false)
+      const startedAt = ctx.state.startedAt
       setTimeout(() => {
-        if (ctx.settings.remoteMeeting === true) ctx.sidecars.ensureSystemAudio(true)
+        if (ctx.state.status === 'recording' && ctx.state.startedAt === startedAt && ctx.settings.remoteMeeting === true) ctx.sidecars.ensureSystemAudio(true)
       }, 300)
       return sendJson(req, res, 202, { ok: true })
     },

@@ -1,6 +1,6 @@
 {
   "name": "dsh-recording-minutes",
-  "version": "1.2.7",
+  "version": "1.4.0",
   "type": "module",
   "description": "实时录音纪要：录制与暂停、系统声与麦克风、音量波动、实时转写、说话人标记、可编辑笔记与图文 AI 纪要",
   "author": "YQing0123",
@@ -52,7 +52,9 @@
     "skills/audio-meeting-minutes/templates",
     "CHANGELOG.md",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "!**/__pycache__/**",
+    "!**/*.py[cod]"
   ],
   "dependencies": {
     "diarization-js": "0.1.0",
@@ -92,8 +94,9 @@
   "scripts": {
     "build:client": "node scripts/build-client.mjs",
     "check": "node scripts/check.mjs",
-    "test:asr": "node --test scripts/test-asr-models.mjs",
-    "test": "npm run check && npm run test:asr && npm run test:download && npm run test:generator",
+    "test:asr": "node --test scripts/test-asr-models.mjs scripts/test-asr-performance.mjs",
+    "test:meeting": "node --test scripts/test-capture.mjs scripts/test-notes.mjs scripts/test-meeting-export.mjs scripts/test-playback.mjs scripts/test-zip-stream.mjs",
+    "test": "npm run check && npm run test:asr && npm run test:meeting && npm run test:download && npm run test:generator",
     "test:generator": "node --test scripts/test-generator-python.mjs",
     "test:download": "node --test scripts/test-download-mirrors.mjs"
   }

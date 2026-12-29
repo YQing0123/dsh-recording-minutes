@@ -6,6 +6,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createNoteTools } from '../src/notes.js'
+import { createMeetingTools } from '../src/meeting-tools.js'
 import {
   ASR_BENCHMARKS,
   ASR_MODELS,
@@ -14,8 +16,9 @@ import {
   LEGACY_LIVE_ASR_MODEL,
 } from '../lib/asr-catalog.js'
 
+import { createAudioPump } from '../src/audio-pump.js'
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
-const source = readFileSync(join(root, 'src', 'client.js'), 'utf8')
+const source = `${createAudioPump.toString()}\n${createNoteTools.toString()}\n${createMeetingTools.toString()}\n${readFileSync(join(root, 'src', 'client.js'), 'utf8')}`
 const css = readFileSync(join(root, 'src', 'client.css'), 'utf8')
 const banner = '/* dsh-recording-minutes client — generated from src/client.js + src/client.css */\n'
 const asrCatalog = {

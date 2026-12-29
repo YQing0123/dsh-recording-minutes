@@ -165,6 +165,7 @@ function normalizeValues(stored, platform = process.platform) {
   return {
     refine: normalizeBoolean(merged.refine, defaults.refine),
     refineMaxMinutes: normalizeInteger(merged.refineMaxMinutes, defaults.refineMaxMinutes, 5, 240),
+    maxRecordingHours: normalizeInteger(merged.maxRecordingHours, defaults.maxRecordingHours, 1, 12),
     threads: normalizeInteger(merged.threads, defaults.threads, 1, 32),
     translateTo: normalizeTargets(merged.translateTo),
     autoMinutes: normalizeBoolean(merged.autoMinutes, defaults.autoMinutes),

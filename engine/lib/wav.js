@@ -209,7 +209,12 @@ export class WavWriter {
     this.bytes = 0
     // Sizes stay 0 until close(): a header that claims a length the file does not
     // have yet is the one thing a reader cannot recover from.
-    writeSync(this.fd, pcm16Header(1, 16000, 16, 0, 0))
+    try {
+      if (writeSync(this.fd, pcm16Header(1, 16000, 16, 0, 0)) !== 44) throw new Error('Incomplete WAV header')
+    } catch (error) {
+      closeSync(this.fd)
+      throw error
+    }
   }
 
   /** @param {Float32Array} samples */
@@ -219,8 +224,12 @@ export class WavWriter {
       const v = Math.max(-1, Math.min(1, samples[i]))
       buf.writeInt16LE(Math.round(v * 32767), i * 2)
     }
-    writeSync(this.fd, buf)
-    this.bytes += buf.length
+    for (let offset = 0; offset < buf.length;) {
+      const n = writeSync(this.fd, buf, offset, buf.length - offset)
+      if (!n) throw new Error('Incomplete WAV write')
+      this.bytes += n
+      offset += n
+    }
   }
 
   close() {
@@ -228,9 +237,14 @@ export class WavWriter {
     const header = Buffer.alloc(8)
     header.writeUInt32LE(36 + this.bytes, 0)
     header.writeUInt32LE(this.bytes, 4)
-    writeSync(this.fd, header, 0, 4, 4)
-    writeSync(this.fd, header, 4, 4, 40)
-    closeSync(this.fd)
-    this.fd = null
+    try {
+      if (writeSync(this.fd, header, 0, 4, 4) !== 4 || writeSync(this.fd, header, 4, 4, 40) !== 4) {
+        throw new Error('Incomplete WAV size patch')
+      }
+    } finally {
+      const fd = this.fd
+      this.fd = null
+      closeSync(fd)
+    }
   }
 }

@@ -1,7 +1,287 @@
 /* dsh-recording-minutes client — generated from src/client.js + src/client.css */
 (function () {
-  var __RM_CSS__ = ".rm-root {\n  --rm-paper: #ffffff;\n  --rm-paper-deep: #f3f5f7;\n  --rm-card: #ffffff;\n  --rm-ink: #111827;\n  --rm-muted: #6b7280;\n  --rm-faint: #8b93a1;\n  --rm-line: rgba(17, 24, 39, 0.1);\n  --rm-line-strong: rgba(17, 24, 39, 0.2);\n  --rm-accent: #2563eb;\n  --rm-accent-deep: #1d4ed8;\n  --rm-accent-soft: #eff6ff;\n  --rm-green: #1d7a46;\n  --rm-green-soft: #eef7f1;\n  --rm-amber: #b45309;\n  --rm-amber-soft: #fff7e6;\n  --rm-red: #b42318;\n  --rm-red-soft: #fef1ef;\n  --rm-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 24px -18px rgba(16, 24, 40, 0.24);\n  --rm-shadow-soft: 0 1px 2px rgba(16, 24, 40, 0.04);\n  --rm-serif: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif;\n  --rm-sans: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif;\n  --rm-mono: \"SFMono-Regular\", \"JetBrains Mono\", Menlo, Consolas, monospace;\n  position: relative;\n  height: 100%;\n  min-height: 0;\n  overflow: hidden;\n  color: var(--rm-ink);\n  font-family: var(--rm-sans);\n  font-size: 14px;\n  line-height: 1.55;\n  background: #ffffff;\n  color-scheme: light;\n}\n\n.rm-root * {\n  box-sizing: border-box;\n}\n\n.rm-root button,\n.rm-root input,\n.rm-root textarea,\n.rm-root select {\n  font: inherit;\n  color: inherit;\n}\n\n.rm-root button {\n  -webkit-tap-highlight-color: transparent;\n}\n\n.rm-root ::selection {\n  background: rgba(37, 99, 235, 0.16);\n}\n\n.rm-sr-only {\n  position: absolute !important;\n  width: 1px;\n  height: 1px;\n  padding: 0;\n  margin: -1px;\n  overflow: hidden;\n  clip: rect(0, 0, 0, 0);\n  white-space: nowrap;\n  border: 0;\n}\n\n.rm-home-scroll {\n  height: 100%;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  scrollbar-width: thin;\n  scrollbar-color: rgba(29, 27, 22, 0.22) transparent;\n}\n\n.rm-home-inner {\n  width: min(1180px, calc(100% - 64px));\n  margin: 0 auto;\n  padding: 28px 0 72px;\n}\n\n.rm-brand-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  margin-bottom: 32px;\n}\n\n.rm-brand {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-width: 0;\n}\n\n.rm-brand-mark {\n  width: 42px;\n  height: 42px;\n  display: grid;\n  place-items: center;\n  color: #fff8ef;\n  background: var(--rm-ink);\n  border-radius: 13px;\n  box-shadow: 4px 4px 0 rgba(232, 86, 46, 0.88);\n  flex: none;\n}\n\n.rm-brand-text {\n  display: flex;\n  flex-direction: column;\n  line-height: 1.22;\n}\n\n.rm-brand-name {\n  font-size: 17px;\n  font-weight: 700;\n  letter-spacing: 0.03em;\n}\n\n.rm-brand-caption {\n  margin-top: 3px;\n  font-family: var(--rm-mono);\n  font-size: 10px;\n  letter-spacing: 0.15em;\n  color: var(--rm-muted);\n  text-transform: uppercase;\n}\n\n.rm-brand-badge {\n  display: inline-flex;\n  align-items: center;\n  margin-left: 6px;\n  padding: 2px 8px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: 0.04em;\n  color: var(--rm-accent-deep);\n  background: var(--rm-accent-soft);\n  border: 1px solid rgba(232, 86, 46, 0.2);\n  border-radius: 999px;\n  white-space: nowrap;\n}\n\n.rm-top-meta {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n  justify-content: flex-end;\n}\n\n.rm-top-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 30px;\n  padding: 0 11px;\n  font-size: 12px;\n  color: var(--rm-muted);\n  background: rgba(255, 253, 248, 0.55);\n  border: 1px solid var(--rm-line);\n  border-radius: 999px;\n  white-space: nowrap;\n}\n\n.rm-top-pill.ok {\n  color: var(--rm-green);\n  background: rgba(232, 240, 235, 0.65);\n  border-color: rgba(38, 87, 74, 0.16);\n}\n\n.rm-top-pill.warn {\n  color: var(--rm-amber);\n  background: rgba(251, 241, 223, 0.72);\n  border-color: rgba(181, 118, 18, 0.2);\n}\n\n.rm-hero {\n  display: grid;\n  grid-template-columns: minmax(0, 1.04fr) minmax(380px, 0.96fr);\n  gap: clamp(28px, 4.6vw, 64px);\n  align-items: center;\n  min-height: 390px;\n}\n\n.rm-hero-copy {\n  padding: 12px 0 8px;\n  min-width: 0;\n}\n\n.rm-kicker {\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  margin-bottom: 20px;\n  font-family: var(--rm-mono);\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: 0.17em;\n  color: var(--rm-accent-deep);\n}\n\n.rm-kicker::before {\n  content: \"\";\n  width: 24px;\n  height: 1px;\n  background: var(--rm-accent);\n}\n\n.rm-hero-title {\n  margin: 0;\n  font-family: var(--rm-serif);\n  font-weight: 700;\n  font-size: clamp(40px, 5.2vw, 66px);\n  line-height: 1.16;\n  letter-spacing: -0.035em;\n  text-wrap: balance;\n}\n\n.rm-hero-title em {\n  position: relative;\n  display: inline-block;\n  font-style: normal;\n  color: var(--rm-accent);\n  white-space: nowrap;\n}\n\n.rm-hero-title em::after {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 2px;\n  height: 7px;\n  border-radius: 50%;\n  background: rgba(232, 86, 46, 0.16);\n  transform: rotate(-1.5deg);\n  z-index: -1;\n}\n\n.rm-hero-lead {\n  max-width: 510px;\n  margin: 22px 0 0;\n  font-size: 15px;\n  line-height: 1.9;\n  color: var(--rm-muted);\n}\n\n.rm-hero-features {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px 18px;\n  margin-top: 24px;\n  padding: 0;\n  list-style: none;\n  font-size: 12.5px;\n  color: #4e493f;\n}\n\n.rm-hero-features li {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n\n.rm-hero-features li::before {\n  content: \"\";\n  width: 4px;\n  height: 4px;\n  border-radius: 50%;\n  background: var(--rm-accent);\n}\n\n.rm-console-card {\n  position: relative;\n  overflow: hidden;\n  padding: 25px 25px 21px;\n  background: var(--rm-card);\n  border: 1px solid rgba(29, 27, 22, 0.11);\n  border-radius: 28px;\n  box-shadow: var(--rm-shadow);\n}\n\n.rm-console-card::before {\n  content: \"\";\n  position: absolute;\n  width: 180px;\n  height: 180px;\n  right: -70px;\n  top: -70px;\n  border: 1px solid rgba(232, 86, 46, 0.16);\n  border-radius: 50%;\n  box-shadow: 0 0 0 26px rgba(232, 86, 46, 0.045), 0 0 0 54px rgba(232, 86, 46, 0.025);\n  pointer-events: none;\n}\n\n.rm-console-head {\n  position: relative;\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 12px;\n  margin-bottom: 18px;\n}\n\n.rm-console-eyebrow {\n  margin-bottom: 5px;\n  font-family: var(--rm-mono);\n  font-size: 10px;\n  letter-spacing: 0.16em;\n  color: var(--rm-faint);\n}\n\n.rm-console-title {\n  margin: 0;\n  font-family: var(--rm-serif);\n  font-size: 22px;\n  line-height: 1.3;\n  letter-spacing: -0.02em;\n}\n\n.rm-console-stamp {\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: 44px;\n  height: 44px;\n  color: var(--rm-accent-deep);\n  border: 1px dashed rgba(232, 86, 46, 0.45);\n  border-radius: 50%;\n  transform: rotate(8deg);\n  font-family: var(--rm-serif);\n  font-size: 12px;\n  line-height: 1.15;\n  text-align: center;\n}\n\n.rm-record-btn {\n  position: relative;\n  width: 100%;\n  min-height: 68px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 14px;\n  padding: 12px 26px;\n  border: 0;\n  border-radius: 19px;\n  color: #fffaf3;\n  background: linear-gradient(132deg, #f06a3f 0%, #e5542b 48%, #d4431e 100%);\n  box-shadow: 0 16px 28px -16px rgba(196, 63, 24, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.22);\n  cursor: pointer;\n  font-size: 19px;\n  font-weight: 700;\n  letter-spacing: 0.045em;\n  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;\n}\n\n.rm-record-btn:hover:not(:disabled) {\n  transform: translateY(-2px);\n  filter: saturate(1.04);\n  box-shadow: 0 22px 34px -16px rgba(196, 63, 24, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.22);\n}\n\n.rm-record-btn:active:not(:disabled) {\n  transform: translateY(0) scale(0.99);\n}\n\n.rm-record-btn:focus-visible,\n.rm-btn:focus-visible,\n.rm-meeting-row:focus-visible,\n.rm-tab:focus-visible,\n.rm-icon-btn:focus-visible,\n.rm-roster-chip:focus-visible,\n.rm-back-btn:focus-visible,\n.rm-speaker-btn:focus-visible {\n  outline: 2px solid var(--rm-accent);\n  outline-offset: 3px;\n}\n\n.rm-record-btn:disabled {\n  cursor: default;\n  opacity: 0.84;\n}\n\n.rm-record-btn-icon {\n  display: grid;\n  place-items: center;\n  width: 39px;\n  height: 39px;\n  border-radius: 50%;\n  background: rgba(255, 250, 243, 0.18);\n  box-shadow: inset 0 0 0 1px rgba(255, 250, 243, 0.32);\n}\n\n.rm-record-btn .rm-record-hint {\n  display: block;\n  margin-top: 2px;\n  font-size: 11px;\n  font-weight: 500;\n  letter-spacing: 0.03em;\n  opacity: 0.82;\n}\n\n.rm-record-btn .rm-record-label {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  line-height: 1.25;\n}\n\n.rm-source-grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 10px;\n  margin-top: 14px;\n}\n\n.rm-source-card {\n  position: relative;\n  display: flex;\n  align-items: flex-start;\n  gap: 10px;\n  min-width: 0;\n  padding: 12px 11px;\n  border: 1px solid var(--rm-line);\n  border-radius: 14px;\n  background: rgba(248, 244, 236, 0.6);\n  cursor: pointer;\n  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;\n}\n\n.rm-source-card:hover {\n  border-color: rgba(29, 27, 22, 0.25);\n}\n\n.rm-source-card.checked {\n  background: #fffaf4;\n  border-color: rgba(232, 86, 46, 0.42);\n  box-shadow: inset 0 0 0 1px rgba(232, 86, 46, 0.07);\n}\n\n.rm-source-card.disabled {\n  opacity: 0.55;\n  cursor: not-allowed;\n}\n\n.rm-source-card:focus-within {\n  outline: 2px solid var(--rm-accent);\n  outline-offset: 2px;\n}\n\n.rm-source-check {\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: 18px;\n  height: 18px;\n  margin-top: 1px;\n  border: 1.5px solid var(--rm-line-strong);\n  border-radius: 5px;\n  color: transparent;\n  background: rgba(255, 253, 248, 0.8);\n  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;\n}\n\n.rm-source-card.checked .rm-source-check {\n  color: #fffaf3;\n  background: var(--rm-accent);\n  border-color: var(--rm-accent);\n}\n\n.rm-source-copy {\n  min-width: 0;\n}\n\n.rm-source-name {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 13.5px;\n  font-weight: 600;\n  line-height: 1.35;\n}\n\n.rm-source-desc {\n  margin-top: 2px;\n  font-size: 11.5px;\n  line-height: 1.5;\n  color: var(--rm-muted);\n}\n\n.rm-console-note {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  margin-top: 15px;\n  font-size: 11.5px;\n  color: var(--rm-faint);\n}\n\n.rm-model-box {\n  margin-top: 13px;\n  padding: 11px 12px;\n  border: 1px solid rgba(181, 118, 18, 0.2);\n  border-radius: 13px;\n  background: var(--rm-amber-soft);\n  font-size: 12px;\n  color: #785310;\n}\n\n.rm-model-box.ready {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  border-color: var(--rm-line);\n  background: rgba(248, 244, 236, 0.7);\n  color: var(--rm-muted);\n}\n\n.rm-inline-link {\n  padding: 0;\n  border: 0;\n  background: none;\n  color: var(--rm-accent-deep);\n  font-weight: 600;\n  cursor: pointer;\n  text-decoration: underline;\n  text-decoration-color: rgba(186, 55, 23, 0.35);\n  text-underline-offset: 3px;\n}\n\n.rm-inline-link:hover {\n  color: var(--rm-accent);\n}\n\n.rm-inline-link:disabled {\n  opacity: 0.55;\n  cursor: default;\n}\n\n.rm-progress {\n  height: 5px;\n  margin-top: 9px;\n  overflow: hidden;\n  border-radius: 99px;\n  background: rgba(120, 83, 16, 0.13);\n}\n\n.rm-progress-bar {\n  height: 100%;\n  width: 0;\n  max-width: 100%;\n  border-radius: inherit;\n  background: linear-gradient(90deg, #c88b2d, #e8562e);\n  transition: width 300ms ease;\n}\n\n.rm-progress.indeterminate .rm-progress-bar {\n  width: 36% !important;\n  animation: rm-indeterminate 1.4s ease-in-out infinite;\n}\n\n@keyframes rm-indeterminate {\n  0% { transform: translateX(-110%); }\n  100% { transform: translateX(310%); }\n}\n\n.rm-spin {\n  animation: rm-spin 1s linear infinite;\n}\n\n@keyframes rm-spin {\n  to { transform: rotate(360deg); }\n}\n\n.rm-history {\n  margin-top: 48px;\n}\n\n.rm-section-head {\n  display: flex;\n  align-items: flex-end;\n  justify-content: space-between;\n  gap: 18px;\n  margin-bottom: 17px;\n}\n\n.rm-section-title-wrap {\n  display: flex;\n  align-items: baseline;\n  gap: 10px;\n  flex-wrap: wrap;\n}\n\n.rm-section-title {\n  margin: 0;\n  font-family: var(--rm-serif);\n  font-size: 25px;\n  font-weight: 700;\n  letter-spacing: -0.025em;\n}\n\n.rm-count-pill {\n  display: inline-grid;\n  place-items: center;\n  min-width: 24px;\n  height: 21px;\n  padding: 0 7px;\n  border: 1px solid var(--rm-line);\n  border-radius: 999px;\n  font-family: var(--rm-mono);\n  font-size: 11px;\n  color: var(--rm-muted);\n}\n\n.rm-section-sub {\n  font-size: 12px;\n  color: var(--rm-faint);\n}\n\n.rm-meeting-list {\n  display: flex;\n  flex-direction: column;\n  gap: 9px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.rm-meeting-row {\n  position: relative;\n  width: 100%;\n  display: grid;\n  grid-template-columns: 64px minmax(0, 1fr) auto;\n  align-items: center;\n  gap: 18px;\n  padding: 17px 20px 17px 16px;\n  text-align: left;\n  border: 1px solid var(--rm-line);\n  border-radius: 19px;\n  background: rgba(255, 253, 248, 0.68);\n  cursor: pointer;\n  transition: transform 170ms ease, background 170ms ease, border-color 170ms ease, box-shadow 170ms ease;\n}\n\n.rm-meeting-row:hover {\n  transform: translateY(-2px);\n  background: var(--rm-card);\n  border-color: rgba(232, 86, 46, 0.3);\n  box-shadow: var(--rm-shadow-soft);\n}\n\n.rm-date-block {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  height: 58px;\n  border-right: 1px solid var(--rm-line);\n  color: var(--rm-muted);\n  line-height: 1.1;\n}\n\n.rm-date-day {\n  font-family: var(--rm-serif);\n  font-size: 27px;\n  font-weight: 700;\n  color: var(--rm-ink);\n  letter-spacing: -0.04em;\n}\n\n.rm-date-month {\n  margin-top: 5px;\n  font-family: var(--rm-mono);\n  font-size: 9px;\n  letter-spacing: 0.09em;\n  color: var(--rm-faint);\n}\n\n.rm-row-main {\n  min-width: 0;\n}\n\n.rm-row-top {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n\n.rm-row-title {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-size: 15px;\n  font-weight: 650;\n  letter-spacing: -0.01em;\n}\n\n.rm-row-excerpt {\n  display: block;\n  max-width: 100%;\n  margin-top: 4px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-size: 12.5px;\n  color: var(--rm-muted);\n}\n\n.rm-row-meta {\n  display: flex;\n  align-items: center;\n  gap: 7px 12px;\n  flex-wrap: wrap;\n  margin-top: 7px;\n  font-size: 11.5px;\n  color: var(--rm-faint);\n}\n\n.rm-row-meta span {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n}\n\n.rm-row-side {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  padding-left: 8px;\n}\n\n.rm-row-duration {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n  gap: 3px;\n  font-family: var(--rm-mono);\n  font-size: 12px;\n  color: var(--rm-muted);\n  white-space: nowrap;\n}\n\n.rm-row-duration small {\n  font-size: 9px;\n  letter-spacing: 0.10em;\n  color: var(--rm-faint);\n}\n\n.rm-row-arrow {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n  min-width: 82px;\n  height: 34px;\n  padding: 0 11px 0 12px;\n  border: 1px solid var(--rm-line);\n  border-radius: 999px;\n  color: var(--rm-muted);\n  font-size: 11px;\n  font-weight: 600;\n  white-space: nowrap;\n  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, transform 160ms ease;\n}\n\n.rm-meeting-row:hover .rm-row-arrow {\n  color: #fffaf3;\n  background: var(--rm-ink);\n  border-color: var(--rm-ink);\n  transform: translateX(2px);\n}\n\n.rm-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  flex: none;\n  height: 21px;\n  padding: 0 7px;\n  border-radius: 6px;\n  font-size: 10.5px;\n  font-weight: 600;\n  letter-spacing: 0.01em;\n  color: var(--rm-muted);\n  background: rgba(29, 27, 22, 0.055);\n  white-space: nowrap;\n}\n\n.rm-chip.accent {\n  color: var(--rm-accent-deep);\n  background: var(--rm-accent-soft);\n}\n\n.rm-chip.green {\n  color: var(--rm-green);\n  background: var(--rm-green-soft);\n}\n\n.rm-chip.amber {\n  color: var(--rm-amber);\n  background: var(--rm-amber-soft);\n}\n\n.rm-empty-history {\n  display: flex;\n  align-items: center;\n  gap: 25px;\n  padding: 30px 34px;\n  border: 1px dashed var(--rm-line-strong);\n  border-radius: 22px;\n  background: rgba(255, 253, 248, 0.35);\n}\n\n.rm-empty-art {\n  position: relative;\n  flex: none;\n  width: 78px;\n  height: 78px;\n  border-radius: 50%;\n  background: var(--rm-accent-soft);\n  color: var(--rm-accent);\n  display: grid;\n  place-items: center;\n}\n\n.rm-empty-art::before,\n.rm-empty-art::after {\n  content: \"\";\n  position: absolute;\n  border: 1px solid rgba(232, 86, 46, 0.2);\n  border-radius: 50%;\n}\n\n.rm-empty-art::before {\n  inset: -10px;\n}\n\n.rm-empty-art::after {\n  inset: -22px;\n  border-color: rgba(232, 86, 46, 0.09);\n}\n\n.rm-empty-title {\n  margin: 0 0 5px;\n  font-family: var(--rm-serif);\n  font-size: 19px;\n  font-weight: 700;\n}\n\n.rm-empty-text {\n  margin: 0;\n  font-size: 12.5px;\n  line-height: 1.7;\n  color: var(--rm-muted);\n}\n\n.rm-active-banner {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  margin-bottom: 13px;\n  padding: 12px 16px;\n  border: 1px solid rgba(38, 87, 74, 0.2);\n  border-radius: 15px;\n  background: var(--rm-green-soft);\n  color: var(--rm-green);\n  font-size: 12.5px;\n}\n\n.rm-active-banner strong {\n  font-weight: 700;\n}\n\n.rm-toast {\n  position: absolute;\n  left: 50%;\n  bottom: 24px;\n  z-index: 50;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  max-width: min(560px, calc(100% - 36px));\n  padding: 12px 14px 12px 16px;\n  border: 1px solid var(--rm-line);\n  border-radius: 14px;\n  background: var(--rm-ink);\n  color: #fdf7ec;\n  box-shadow: 0 14px 38px -12px rgba(29, 27, 22, 0.5);\n  transform: translateX(-50%);\n  font-size: 12.5px;\n  line-height: 1.6;\n}\n\n.rm-toast.error {\n  background: #7f2e22;\n  border-color: rgba(255, 255, 255, 0.12);\n}\n\n.rm-toast.success {\n  background: #214b3f;\n  border-color: rgba(255, 255, 255, 0.12);\n}\n\n.rm-toast-action {\n  flex: none;\n  padding: 4px 9px;\n  border: 1px solid rgba(255, 255, 255, 0.28);\n  border-radius: 7px;\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.rm-toast-close {\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: 24px;\n  height: 24px;\n  padding: 0;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n  opacity: 0.75;\n}\n\n/* ---------- Recording / detail workspace ---------- */\n\n.rm-detail {\n  height: 100%;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n  padding: 18px 22px 18px;\n}\n\n.rm-detail-top {\n  flex: none;\n  padding: 2px 2px 14px;\n  border-bottom: 1px solid var(--rm-line);\n}\n\n.rm-detail-top-row {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 18px;\n}\n\n.rm-detail-heading {\n  display: flex;\n  align-items: flex-start;\n  gap: 13px;\n  min-width: 0;\n  flex: 1;\n}\n\n.rm-back-btn {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  height: 34px;\n  margin-top: 2px;\n  padding: 0 10px 0 7px;\n  border: 1px solid var(--rm-line);\n  border-radius: 10px;\n  background: rgba(255, 253, 248, 0.55);\n  color: var(--rm-muted);\n  font-size: 12px;\n  cursor: pointer;\n  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;\n}\n\n.rm-back-btn:hover {\n  background: var(--rm-card);\n  color: var(--rm-ink);\n  border-color: var(--rm-line-strong);\n}\n\n.rm-title-wrap {\n  min-width: 0;\n  flex: 1;\n}\n\n.rm-title-line {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n\n.rm-detail-title {\n  min-width: 0;\n  margin: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-family: var(--rm-serif);\n  font-size: clamp(20px, 2.25vw, 29px);\n  font-weight: 700;\n  line-height: 1.25;\n  letter-spacing: -0.025em;\n}\n\n.rm-title-edit-btn {\n  flex: none;\n}\n\n.rm-title-form {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n\n.rm-title-input {\n  width: min(520px, 100%);\n  height: 36px;\n  padding: 0 11px;\n  border: 1px solid rgba(232, 86, 46, 0.55);\n  border-radius: 9px;\n  outline: none;\n  background: var(--rm-card);\n  box-shadow: 0 0 0 3px rgba(232, 86, 46, 0.09);\n  font-family: var(--rm-serif);\n  font-size: 21px;\n  font-weight: 700;\n}\n\n.rm-detail-meta {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 5px 10px;\n  margin-top: 5px;\n  padding-left: 2px;\n  font-size: 11.5px;\n  color: var(--rm-muted);\n}\n\n.rm-detail-meta .dot {\n  width: 3px;\n  height: 3px;\n  border-radius: 50%;\n  background: var(--rm-faint);\n}\n\n.rm-live-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 24px;\n  padding: 0 9px;\n  border-radius: 999px;\n  font-size: 11px;\n  font-weight: 650;\n  white-space: nowrap;\n}\n\n.rm-live-pill.live {\n  color: var(--rm-accent-deep);\n  background: var(--rm-accent-soft);\n}\n\n.rm-live-pill.paused {\n  color: var(--rm-amber);\n  background: var(--rm-amber-soft);\n}\n\n.rm-live-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: currentColor;\n}\n\n.rm-live-pill.live .rm-live-dot {\n  animation: rm-pulse 1.35s ease-in-out infinite;\n}\n\n@keyframes rm-pulse {\n  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(232, 86, 46, 0.35); }\n  50% { opacity: 0.55; box-shadow: 0 0 0 4px rgba(232, 86, 46, 0.06); }\n}\n\n.rm-detail-actions {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  flex-wrap: wrap;\n  flex: none;\n}\n\n.rm-clock {\n  font-family: var(--rm-mono);\n  font-size: 18px;\n  font-weight: 600;\n  letter-spacing: -0.02em;\n  font-variant-numeric: tabular-nums;\n  color: var(--rm-ink);\n}\n\n.rm-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 13px;\n  border: 1px solid var(--rm-line);\n  border-radius: 10px;\n  background: rgba(255, 253, 248, 0.65);\n  color: var(--rm-ink);\n  cursor: pointer;\n  font-size: 12.5px;\n  font-weight: 600;\n  white-space: nowrap;\n  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease, opacity 140ms ease;\n}\n\n.rm-btn:hover:not(:disabled) {\n  background: var(--rm-card);\n  border-color: var(--rm-line-strong);\n}\n\n.rm-btn:active:not(:disabled) {\n  transform: translateY(1px);\n}\n\n.rm-btn:disabled {\n  cursor: default;\n  opacity: 0.5;\n}\n\n.rm-btn.primary {\n  color: #fffaf3;\n  background: var(--rm-ink);\n  border-color: var(--rm-ink);\n}\n\n.rm-btn.primary:hover:not(:disabled) {\n  background: #312d25;\n  border-color: #312d25;\n}\n\n.rm-btn.accent {\n  color: #fffaf3;\n  background: var(--rm-accent);\n  border-color: var(--rm-accent);\n  box-shadow: 0 8px 18px -12px rgba(196, 63, 24, 0.7);\n}\n\n.rm-btn.accent:hover:not(:disabled) {\n  background: var(--rm-accent-deep);\n  border-color: var(--rm-accent-deep);\n}\n\n.rm-btn.danger {\n  color: #fffaf3;\n  background: var(--rm-red);\n  border-color: var(--rm-red);\n}\n\n.rm-btn.danger:hover:not(:disabled) {\n  background: #9d2c20;\n  border-color: #9d2c20;\n}\n\n.rm-btn.ghost {\n  background: transparent;\n}\n\n.rm-btn.small {\n  height: 28px;\n  padding: 0 9px;\n  border-radius: 8px;\n  font-size: 11.5px;\n}\n\n.rm-icon-btn {\n  display: inline-grid;\n  place-items: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 1px solid transparent;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--rm-muted);\n  cursor: pointer;\n}\n\n.rm-icon-btn:hover {\n  color: var(--rm-ink);\n  background: rgba(29, 27, 22, 0.055);\n}\n\n.rm-detail-livebar {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  margin-top: 12px;\n  padding: 8px 11px;\n  border-radius: 11px;\n  background: rgba(255, 253, 248, 0.46);\n  border: 1px solid var(--rm-line);\n}\n\n.rm-detail-livebar-label {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  min-width: 78px;\n  font-size: 11.5px;\n  font-weight: 600;\n  color: var(--rm-muted);\n}\n\n.rm-detail-livebar .rm-livebar-note {\n  flex: none;\n  font-size: 11px;\n  color: var(--rm-faint);\n  white-space: nowrap;\n}\n\n.rm-wave {\n  flex: 1;\n  min-width: 40px;\n  height: 26px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 3px;\n  overflow: hidden;\n}\n\n.rm-wave-bar {\n  flex: 1;\n  max-width: 5px;\n  min-width: 2px;\n  height: 100%;\n  border-radius: 99px;\n  background: linear-gradient(180deg, #f07b55, #d94a24);\n  transform-origin: center;\n  opacity: 0.82;\n  will-change: transform;\n  transition: transform 70ms linear;\n}\n\n.rm-wave.paused .rm-wave-bar {\n  background: #b9a889;\n  opacity: 0.55;\n}\n\n.rm-wave.active .rm-wave-bar:nth-child(3n) {\n  opacity: 0.55;\n}\n\n.rm-detail-grid {\n  flex: 1;\n  min-height: 0;\n  display: grid;\n  grid-template-columns: minmax(300px, 39%) minmax(0, 61%);\n  gap: 16px;\n  padding-top: 14px;\n}\n\n.rm-pane {\n  min-width: 0;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n  border: 1px solid var(--rm-line);\n  border-radius: 20px;\n  background: rgba(255, 253, 248, 0.7);\n  box-shadow: var(--rm-shadow-soft);\n  overflow: hidden;\n}\n\n.rm-transcript-pane {\n  background: rgba(255, 253, 248, 0.58);\n}\n\n.rm-work-pane {\n  background: var(--rm-card);\n}\n\n.rm-pane-head {\n  flex: none;\n  padding: 15px 17px 11px;\n}\n\n.rm-pane-head-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n}\n\n.rm-pane-title {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  margin: 0;\n  font-family: var(--rm-serif);\n  font-size: 17px;\n  font-weight: 700;\n  letter-spacing: -0.015em;\n}\n\n.rm-pane-title small {\n  font-family: var(--rm-mono);\n  font-size: 10px;\n  font-weight: 500;\n  letter-spacing: 0.04em;\n  color: var(--rm-faint);\n}\n\n.rm-roster {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-top: 10px;\n}\n\n.rm-roster-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  max-width: 100%;\n  height: 26px;\n  padding: 0 8px;\n  border: 1px solid var(--rm-line);\n  border-radius: 8px;\n  background: rgba(248, 244, 236, 0.64);\n  color: var(--rm-ink);\n  cursor: pointer;\n  font-size: 11.5px;\n  white-space: nowrap;\n  transition: border-color 140ms ease, background 140ms ease;\n}\n\n.rm-roster-chip:hover {\n  border-color: rgba(232, 86, 46, 0.4);\n  background: var(--rm-accent-soft);\n}\n\n.rm-roster-chip .rm-roster-count {\n  font-family: var(--rm-mono);\n  font-size: 10px;\n  color: var(--rm-faint);\n}\n\n.rm-roster-chip.add {\n  border-style: dashed;\n  color: var(--rm-accent-deep);\n  background: transparent;\n}\n\n.rm-roster-chip:disabled {\n  opacity: 0.55;\n  cursor: default;\n}\n\n.rm-audio-bar {\n  flex: none;\n  padding: 0 15px 11px;\n}\n\n.rm-audio-shell {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 7px 10px 7px 12px;\n  border: 1px solid var(--rm-line);\n  border-radius: 12px;\n  background: rgba(248, 244, 236, 0.58);\n}\n\n.rm-audio-label {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  font-size: 11px;\n  color: var(--rm-muted);\n  white-space: nowrap;\n}\n\n.rm-audio-shell audio {\n  flex: 1;\n  min-width: 0;\n  height: 30px;\n  width: 100%;\n}\n\n.rm-transcript-scroll {\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 2px 17px 12px 17px;\n  scrollbar-width: thin;\n  scrollbar-color: rgba(29, 27, 22, 0.18) transparent;\n  border-top: 1px solid rgba(29, 27, 22, 0.06);\n}\n\n.rm-transcript-scroll::-webkit-scrollbar,\n.rm-editor::-webkit-scrollbar,\n.rm-home-scroll::-webkit-scrollbar {\n  width: 6px;\n}\n\n.rm-transcript-scroll::-webkit-scrollbar-thumb,\n.rm-editor::-webkit-scrollbar-thumb,\n.rm-home-scroll::-webkit-scrollbar-thumb {\n  background: rgba(29, 27, 22, 0.17);\n  border-radius: 99px;\n}\n\n.rm-caption {\n  display: grid;\n  grid-template-columns: 42px minmax(0, 1fr);\n  gap: 9px;\n  padding: 12px 0 12px;\n  border-bottom: 1px solid rgba(29, 27, 22, 0.065);\n  animation: rm-rise 220ms ease both;\n}\n\n.rm-caption:last-child {\n  border-bottom: 0;\n}\n\n@keyframes rm-rise {\n  from { opacity: 0; transform: translateY(4px); }\n  to { opacity: 1; transform: translateY(0); }\n}\n\n.rm-caption-time {\n  padding-top: 2px;\n  font-family: var(--rm-mono);\n  font-size: 10.5px;\n  color: var(--rm-faint);\n  letter-spacing: -0.02em;\n  white-space: nowrap;\n}\n\n.rm-caption-body {\n  min-width: 0;\n}\n\n.rm-caption-speaker-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-bottom: 4px;\n}\n\n.rm-speaker-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  max-width: 100%;\n  padding: 1px 7px 1px 0;\n  border: 0;\n  border-radius: 5px;\n  background: transparent;\n  color: var(--rm-accent-deep);\n  font-size: 11.5px;\n  font-weight: 650;\n  cursor: pointer;\n}\n\n.rm-speaker-btn:disabled {\n  cursor: default;\n  color: var(--rm-muted);\n}\n\n.rm-speaker-btn:hover:not(:disabled) {\n  background: var(--rm-accent-soft);\n}\n\n.rm-source-tag {\n  height: 18px;\n  display: inline-flex;\n  align-items: center;\n  padding: 0 6px;\n  border-radius: 4px;\n  background: rgba(29, 27, 22, 0.05);\n  font-size: 10px;\n  color: var(--rm-muted);\n}\n\n.rm-caption-text {\n  margin: 0;\n  font-size: 13.5px;\n  line-height: 1.8;\n  color: #353128;\n  overflow-wrap: anywhere;\n}\n\n.rm-caption.partial .rm-caption-text {\n  color: var(--rm-muted);\n}\n\n.rm-pane-status {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-height: 38px;\n  padding: 8px 17px;\n  border-top: 1px solid rgba(29, 27, 22, 0.07);\n  background: rgba(248, 244, 236, 0.46);\n  font-size: 11px;\n  color: var(--rm-muted);\n}\n\n.rm-pane-status .grow {\n  flex: 1;\n  min-width: 0;\n}\n\n.rm-diarize-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 9px 17px;\n  border-top: 1px solid rgba(29, 27, 22, 0.06);\n  background: var(--rm-green-soft);\n  color: var(--rm-green);\n  font-size: 11.5px;\n}\n\n.rm-empty-pane {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  text-align: center;\n  padding: 26px;\n  color: var(--rm-muted);\n}\n\n.rm-empty-orb {\n  position: relative;\n  display: grid;\n  place-items: center;\n  width: 54px;\n  height: 54px;\n  margin-bottom: 15px;\n  border-radius: 50%;\n  background: var(--rm-accent-soft);\n  color: var(--rm-accent);\n}\n\n.rm-empty-orb.recording {\n  animation: rm-orb 1.8s ease-in-out infinite;\n}\n\n@keyframes rm-orb {\n  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 86, 46, 0.17); }\n  50% { box-shadow: 0 0 0 12px rgba(232, 86, 46, 0); }\n}\n\n.rm-empty-pane h3 {\n  margin: 0 0 5px;\n  font-family: var(--rm-serif);\n  font-size: 16px;\n  color: var(--rm-ink);\n}\n\n.rm-empty-pane p {\n  max-width: 270px;\n  margin: 0;\n  font-size: 12px;\n  line-height: 1.7;\n}\n\n/* Right-hand workspace tabs */\n\n.rm-work-tabs {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  padding: 11px 14px 0;\n  border-bottom: 1px solid var(--rm-line);\n}\n\n.rm-tab {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 39px;\n  padding: 0 13px;\n  border: 0;\n  border-bottom: 2px solid transparent;\n  background: transparent;\n  color: var(--rm-muted);\n  cursor: pointer;\n  font-size: 12.5px;\n  font-weight: 600;\n  white-space: nowrap;\n  transition: color 140ms ease;\n}\n\n.rm-tab:hover {\n  color: var(--rm-ink);\n}\n\n.rm-tab.active {\n  color: var(--rm-ink);\n  border-bottom-color: var(--rm-accent);\n}\n\n.rm-tab-dot {\n  width: 5px;\n  height: 5px;\n  border-radius: 50%;\n  background: var(--rm-accent);\n}\n\n.rm-tab-count {\n  font-family: var(--rm-mono);\n  font-size: 9.5px;\n  font-weight: 500;\n  color: var(--rm-faint);\n}\n\n.rm-work-body {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n\n.rm-summary-panel {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n\n.rm-summary-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 9px 14px;\n  border-bottom: 1px solid rgba(29, 27, 22, 0.07);\n  background: rgba(248, 244, 236, 0.43);\n  font-size: 11.5px;\n  color: var(--rm-muted);\n}\n\n.rm-summary-bar-title {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.rm-summary-bar-actions {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  flex: none;\n}\n\n.rm-summary-frame-wrap {\n  position: relative;\n  flex: 1;\n  min-height: 0;\n  padding: 8px;\n  background: #f1ebdf;\n}\n\n.rm-summary-iframe {\n  width: 100%;\n  height: 100%;\n  display: block;\n  border: 1px solid var(--rm-line);\n  border-radius: 12px;\n  background: #fff;\n}\n\n.rm-gen-shell {\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  padding: clamp(25px, 5vh, 48px) clamp(20px, 5vw, 58px);\n  background:\n    radial-gradient(550px 260px at 100% 0%, rgba(232, 86, 46, 0.08), transparent 70%),\n    linear-gradient(180deg, #fffdf8 0%, #fbf5e9 100%);\n}\n\n.rm-gen-card {\n  max-width: 560px;\n  margin: 0 auto;\n}\n\n.rm-gen-mark {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  margin-bottom: 14px;\n  font-family: var(--rm-mono);\n  font-size: 10px;\n  font-weight: 600;\n  letter-spacing: 0.13em;\n  color: var(--rm-accent-deep);\n}\n\n.rm-gen-title {\n  margin: 0 0 10px;\n  font-family: var(--rm-serif);\n  font-size: clamp(25px, 3.1vw, 38px);\n  line-height: 1.26;\n  letter-spacing: -0.035em;\n}\n\n.rm-gen-title em {\n  font-style: normal;\n  color: var(--rm-accent);\n}\n\n.rm-gen-desc {\n  margin: 0 0 22px;\n  font-size: 13px;\n  line-height: 1.85;\n  color: var(--rm-muted);\n}\n\n.rm-field {\n  margin-top: 13px;\n}\n\n.rm-field label {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  margin-bottom: 5px;\n  font-size: 11.5px;\n  font-weight: 600;\n  color: #554f43;\n}\n\n.rm-field label small {\n  font-weight: 400;\n  color: var(--rm-faint);\n}\n\n.rm-select,\n.rm-textarea {\n  width: 100%;\n  border: 1px solid var(--rm-line);\n  border-radius: 10px;\n  background: rgba(255, 253, 248, 0.84);\n  color: var(--rm-ink);\n  outline: none;\n  transition: border-color 140ms ease, box-shadow 140ms ease;\n}\n\n.rm-select {\n  height: 38px;\n  padding: 0 10px;\n  font-size: 12.5px;\n}\n\n.rm-textarea {\n  min-height: 75px;\n  padding: 9px 11px;\n  resize: vertical;\n  line-height: 1.7;\n  font-size: 12.5px;\n}\n\n.rm-select:focus,\n.rm-textarea:focus {\n  border-color: rgba(232, 86, 46, 0.55);\n  box-shadow: 0 0 0 3px rgba(232, 86, 46, 0.09);\n}\n\n.rm-field-row {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 11px;\n}\n\n.rm-gen-actions {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 9px;\n  margin-top: 20px;\n}\n\n.rm-gen-note {\n  margin: 10px 0 0;\n  font-size: 11px;\n  line-height: 1.65;\n  color: var(--rm-faint);\n}\n\n.rm-error-box {\n  margin-top: 14px;\n  padding: 11px 13px;\n  border: 1px solid rgba(183, 58, 44, 0.22);\n  border-radius: 11px;\n  background: var(--rm-red-soft);\n  color: #7d2a1e;\n  font-size: 12.5px;\n  line-height: 1.7;\n  overflow-wrap: anywhere;\n}\n\n.rm-info-box {\n  margin-top: 14px;\n  padding: 11px 13px;\n  border: 1px solid rgba(38, 87, 74, 0.16);\n  border-radius: 11px;\n  background: var(--rm-green-soft);\n  color: var(--rm-green);\n  font-size: 12px;\n  line-height: 1.7;\n}\n\n.rm-job {\n  padding: clamp(22px, 5vh, 42px) clamp(18px, 5vw, 50px);\n}\n\n.rm-job .rm-gen-mark {\n  margin-bottom: 10px;\n}\n\n.rm-job-title {\n  margin: 0 0 5px;\n  font-family: var(--rm-serif);\n  font-size: 26px;\n  letter-spacing: -0.03em;\n}\n\n.rm-job-stage {\n  margin: 0 0 18px;\n  font-size: 13px;\n  color: var(--rm-muted);\n}\n\n.rm-stages {\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n  margin: 0 0 20px;\n  padding: 0;\n  list-style: none;\n}\n\n.rm-stage {\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  padding: 7px 0;\n  color: var(--rm-faint);\n  font-size: 12px;\n}\n\n.rm-stage-dot {\n  width: 16px;\n  height: 16px;\n  display: grid;\n  place-items: center;\n  border: 1px solid currentColor;\n  border-radius: 50%;\n  font-size: 9px;\n  flex: none;\n}\n\n.rm-stage.done {\n  color: var(--rm-green);\n}\n\n.rm-stage.current {\n  color: var(--rm-accent-deep);\n  font-weight: 600;\n}\n\n.rm-stage.current .rm-stage-dot {\n  border-color: var(--rm-accent);\n  background: var(--rm-accent);\n  color: #fffaf3;\n}\n\n.rm-gen-status-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 26px;\n  padding: 0 10px;\n  border-radius: 999px;\n  background: var(--rm-accent-soft);\n  color: var(--rm-accent-deep);\n  font-size: 11px;\n  font-weight: 600;\n}\n\n/* Markdown editor tabs */\n\n.rm-editor-wrap {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n\n.rm-editor-toolbar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 8px 13px;\n  border-bottom: 1px solid rgba(29, 27, 22, 0.07);\n  background: rgba(248, 244, 236, 0.43);\n  font-size: 11.5px;\n  color: var(--rm-muted);\n}\n\n.rm-editor-status {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  font-size: 11px;\n  color: var(--rm-faint);\n}\n\n.rm-editor-status.error {\n  color: var(--rm-red);\n}\n\n.rm-editor {\n  flex: 1;\n  min-height: 0;\n  width: 100%;\n  padding: 19px 22px 28px;\n  border: 0;\n  outline: none;\n  resize: none;\n  background: transparent;\n  color: #322e26;\n  font-family: var(--rm-mono);\n  font-size: 12.5px;\n  line-height: 1.9;\n  tab-size: 2;\n  scrollbar-width: thin;\n  scrollbar-color: rgba(29, 27, 22, 0.18) transparent;\n}\n\n.rm-editor.notes {\n  font-family: var(--rm-sans);\n  font-size: 14px;\n  line-height: 1.95;\n}\n\n.rm-editor::placeholder {\n  color: #ada494;\n}\n\n/* Speaker dialog + generic modal */\n\n.rm-modal-backdrop {\n  position: absolute;\n  inset: 0;\n  z-index: 30;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 22px;\n  background: rgba(29, 27, 22, 0.32);\n  backdrop-filter: blur(4px);\n}\n\n.rm-modal {\n  width: min(390px, 100%);\n  padding: 23px;\n  border: 1px solid var(--rm-line);\n  border-radius: 20px;\n  background: var(--rm-card);\n  box-shadow: 0 24px 70px -18px rgba(29, 27, 22, 0.45);\n}\n\n.rm-modal-kicker {\n  margin-bottom: 5px;\n  font-family: var(--rm-mono);\n  font-size: 10px;\n  letter-spacing: 0.12em;\n  color: var(--rm-accent-deep);\n}\n\n.rm-modal-title {\n  margin: 0 0 7px;\n  font-family: var(--rm-serif);\n  font-size: 22px;\n  line-height: 1.3;\n  letter-spacing: -0.025em;\n}\n\n.rm-modal-desc {\n  margin: 0 0 15px;\n  font-size: 12.5px;\n  line-height: 1.7;\n  color: var(--rm-muted);\n}\n\n.rm-modal-input {\n  width: 100%;\n  height: 42px;\n  padding: 0 12px;\n  border: 1px solid rgba(232, 86, 46, 0.5);\n  border-radius: 10px;\n  outline: none;\n  background: #fffdf8;\n  box-shadow: 0 0 0 3px rgba(232, 86, 46, 0.09);\n  font-size: 14px;\n}\n\n.rm-modal-actions {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin-top: 18px;\n}\n\n.rm-modal-actions .left {\n  margin-right: auto;\n}\n\n@media (max-width: 1020px) {\n  .rm-home-inner {\n    width: min(100% - 36px, 760px);\n  }\n\n  .rm-hero {\n    grid-template-columns: 1fr;\n    gap: 26px;\n  }\n\n  .rm-hero-title {\n    font-size: clamp(38px, 8vw, 58px);\n  }\n\n  .rm-hero-lead {\n    max-width: 600px;\n  }\n\n  .rm-console-card {\n    max-width: 560px;\n  }\n}\n\n@media (max-width: 860px) {\n  .rm-detail {\n    padding: 12px;\n    overflow-y: auto;\n    display: block;\n  }\n\n  .rm-detail-top {\n    position: sticky;\n    top: -12px;\n    z-index: 8;\n    margin: -12px -12px 0;\n    padding: 16px 14px 11px;\n    background: rgba(246, 240, 229, 0.96);\n    backdrop-filter: blur(8px);\n  }\n\n  .rm-detail-grid {\n    display: flex;\n    flex-direction: column;\n    min-height: 0;\n    gap: 13px;\n    padding-top: 12px;\n  }\n\n  .rm-pane {\n    overflow: visible;\n    border-radius: 17px;\n  }\n\n  .rm-transcript-pane {\n    max-height: 55vh;\n  }\n\n  .rm-transcript-scroll {\n    max-height: 36vh;\n  }\n\n  .rm-work-pane {\n    min-height: 65vh;\n  }\n\n  .rm-summary-frame-wrap {\n    min-height: 480px;\n  }\n\n  .rm-detail-top-row {\n    flex-direction: column;\n    gap: 9px;\n  }\n\n  .rm-detail-actions {\n    justify-content: flex-start;\n    padding-left: 42px;\n  }\n}\n\n@media (max-width: 600px) {\n  .rm-home-inner {\n    width: min(100% - 24px, 760px);\n    padding-top: 18px;\n  }\n\n  .rm-brand-bar {\n    align-items: flex-start;\n    flex-direction: column;\n    gap: 11px;\n  }\n\n  .rm-top-meta {\n    justify-content: flex-start;\n  }\n\n  .rm-source-grid {\n    grid-template-columns: 1fr;\n  }\n\n  .rm-section-head {\n    align-items: flex-start;\n    flex-direction: column;\n    gap: 4px;\n  }\n\n  .rm-meeting-row {\n    grid-template-columns: 45px minmax(0, 1fr);\n    gap: 11px;\n    padding: 13px 12px 13px 10px;\n  }\n\n  .rm-row-side {\n    grid-column: 2;\n    justify-content: space-between;\n    padding-left: 0;\n  }\n\n  .rm-row-duration {\n    align-items: flex-start;\n    flex-direction: row;\n    gap: 7px;\n  }\n\n  .rm-row-arrow {\n    min-width: 0;\n    height: 28px;\n    padding: 0 9px 0 10px;\n    font-size: 10px;\n  }\n\n  .rm-empty-history {\n    padding: 25px 20px;\n    gap: 16px;\n  }\n\n  .rm-empty-art {\n    display: none;\n  }\n\n  .rm-detail-actions {\n    padding-left: 0;\n  }\n\n  .rm-field-row {\n    grid-template-columns: 1fr;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .rm-root *,\n  .rm-root *::before,\n  .rm-root *::after {\n    animation-duration: 0.001ms !important;\n    animation-iteration-count: 1 !important;\n    scroll-behavior: auto !important;\n    transition-duration: 0.001ms !important;\n  }\n}\n\n/* ========================================================================== \n   DSH visual refresh — quiet surfaces, system sans, blue accents\n   ========================================================================== */\n\n.rm-root .rm-home-scroll {\n  background: #fff;\n  scrollbar-color: rgba(17, 24, 39, 0.18) transparent;\n}\n\n.rm-root .rm-home-inner {\n  width: min(1080px, calc(100% - 48px));\n  padding: 20px 0 48px;\n}\n\n.rm-root .rm-brand-bar {\n  margin-bottom: 12px;\n  gap: 14px;\n}\n\n.rm-root .rm-brand {\n  gap: 9px;\n}\n\n.rm-root .rm-brand-mark {\n  width: 30px;\n  height: 30px;\n  border-radius: 8px;\n  background: var(--rm-accent);\n  color: #fff;\n  box-shadow: none;\n}\n\n.rm-root .rm-brand-name {\n  display: flex;\n  align-items: center;\n  font-size: 14.5px;\n  font-weight: 650;\n  letter-spacing: 0;\n}\n\n.rm-root .rm-brand-badge {\n  height: 18px;\n  margin-left: 6px;\n  padding: 0 6px;\n  border-radius: 4px;\n  border-color: #dbeafe;\n  background: #eff6ff;\n  color: var(--rm-accent-deep);\n  font-size: 10px;\n  font-weight: 500;\n  letter-spacing: 0;\n}\n\n.rm-root .rm-brand-caption {\n  margin-top: 2px;\n  font-family: var(--rm-sans);\n  font-size: 11px;\n  letter-spacing: 0;\n  text-transform: none;\n  color: var(--rm-faint);\n}\n\n.rm-root .rm-top-pill {\n  height: 28px;\n  padding: 0 9px;\n  border-radius: 6px;\n  background: #fff;\n  border-color: #e5e7eb;\n  font-size: 11px;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-top-pill.ok {\n  color: #1d6b40;\n  background: #f4faf6;\n  border-color: #dcebe2;\n}\n\n.rm-root .rm-hero {\n  grid-template-columns: minmax(0, 1.12fr) minmax(360px, 0.88fr);\n  gap: 36px;\n  align-items: start;\n  min-height: 0;\n  padding: 26px 0 30px;\n}\n\n.rm-root .rm-hero-copy {\n  padding: 18px 0 0;\n}\n\n.rm-root .rm-kicker {\n  margin-bottom: 12px;\n  font-family: var(--rm-sans);\n  font-size: 12px;\n  font-weight: 500;\n  letter-spacing: 0;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-kicker::before {\n  display: none;\n}\n\n.rm-root .rm-hero-title {\n  font-family: var(--rm-sans);\n  font-weight: 650;\n  font-size: clamp(28px, 3vw, 36px);\n  line-height: 1.32;\n  letter-spacing: -0.025em;\n  color: var(--rm-ink);\n}\n\n.rm-root .rm-hero-title em {\n  color: var(--rm-accent);\n}\n\n.rm-root .rm-hero-title em::after {\n  display: none;\n}\n\n.rm-root .rm-hero-lead {\n  max-width: 520px;\n  margin-top: 14px;\n  font-size: 13.5px;\n  line-height: 1.85;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-hero-features {\n  gap: 6px;\n  margin-top: 16px;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-hero-features li {\n  height: 22px;\n  padding: 0 8px;\n  border-radius: 5px;\n  background: #f5f6f8;\n  font-size: 11.5px;\n  color: #4b5563;\n}\n\n.rm-root .rm-hero-features li::before {\n  display: none;\n}\n\n.rm-root .rm-console-card {\n  padding: 17px 17px 15px;\n  border: 1px solid #e5e7eb;\n  border-radius: 12px;\n  background: #fff;\n  box-shadow: 0 10px 28px -24px rgba(16, 24, 40, 0.4);\n}\n\n.rm-root .rm-console-card::before {\n  display: none;\n}\n\n.rm-root .rm-console-head {\n  align-items: center;\n  margin-bottom: 11px;\n}\n\n.rm-root .rm-console-eyebrow {\n  margin-bottom: 2px;\n  font-family: var(--rm-sans);\n  font-size: 11px;\n  letter-spacing: 0;\n  color: var(--rm-faint);\n}\n\n.rm-root .rm-console-title {\n  font-family: var(--rm-sans);\n  font-size: 16px;\n  font-weight: 650;\n  letter-spacing: -0.01em;\n}\n\n.rm-root .rm-console-stamp {\n  width: auto;\n  height: 22px;\n  padding: 0 7px;\n  border: 1px solid #e5e7eb;\n  border-radius: 5px;\n  background: #fafafa;\n  transform: none;\n  font-family: var(--rm-sans);\n  font-size: 10.5px;\n  font-weight: 500;\n  line-height: 1;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-record-btn {\n  min-height: 56px;\n  gap: 10px;\n  padding: 9px 18px;\n  border: 0;\n  border-radius: 9px;\n  color: #fff;\n  background: var(--rm-accent);\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);\n  font-family: var(--rm-sans);\n  font-size: 15px;\n  font-weight: 600;\n  letter-spacing: 0;\n  transition: background 140ms ease;\n}\n\n.rm-root .rm-record-btn:hover:not(:disabled) {\n  transform: none;\n  filter: none;\n  background: var(--rm-accent-deep);\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);\n}\n\n.rm-root .rm-record-btn:active:not(:disabled) {\n  transform: none;\n  background: #1e40af;\n}\n\n.rm-root .rm-record-btn:disabled {\n  opacity: 0.6;\n}\n\n.rm-root .rm-record-btn-icon {\n  width: 30px;\n  height: 30px;\n  border-radius: 7px;\n  background: rgba(255, 255, 255, 0.15);\n  box-shadow: none;\n}\n\n.rm-root .rm-record-btn .rm-record-hint {\n  margin-top: 1px;\n  font-size: 10.5px;\n  font-weight: 400;\n  letter-spacing: 0;\n  opacity: 0.82;\n}\n\n.rm-root .rm-source-grid {\n  gap: 8px;\n  margin-top: 10px;\n}\n\n.rm-root .rm-source-card {\n  gap: 8px;\n  padding: 10px;\n  border-color: #e5e7eb;\n  border-radius: 8px;\n  background: #fff;\n}\n\n.rm-root .rm-source-card:hover {\n  border-color: #cbd5e1;\n}\n\n.rm-root .rm-source-card.checked {\n  background: #f7faff;\n  border-color: #93b4ff;\n  box-shadow: none;\n}\n\n.rm-root .rm-source-check {\n  width: 16px;\n  height: 16px;\n  border-radius: 4px;\n  background: #fff;\n}\n\n.rm-root .rm-source-card.checked .rm-source-check {\n  color: #fff;\n  background: var(--rm-accent);\n  border-color: var(--rm-accent);\n}\n\n.rm-root .rm-source-name {\n  font-size: 12.5px;\n  font-weight: 600;\n}\n\n.rm-root .rm-source-desc {\n  font-size: 11px;\n  line-height: 1.55;\n}\n\n.rm-root .rm-model-box,\n.rm-root .rm-model-box.ready {\n  margin-top: 10px;\n  padding: 8px 10px;\n  border-color: #e5e7eb;\n  border-radius: 7px;\n  background: #f8fafc;\n  color: var(--rm-muted);\n  font-size: 11.5px;\n}\n\n.rm-root .rm-model-box:not(.ready) {\n  border-color: #f1d9a7;\n  background: #fffbeb;\n  color: #8a5a12;\n}\n\n.rm-root .rm-progress {\n  background: #fde9c8;\n}\n\n.rm-root .rm-progress-bar {\n  background: var(--rm-accent);\n}\n\n.rm-root .rm-inline-link {\n  color: var(--rm-accent-deep);\n  text-decoration-color: rgba(37, 99, 235, 0.3);\n}\n\n.rm-root .rm-console-note {\n  margin-top: 10px;\n  font-size: 10.5px;\n  line-height: 1.55;\n}\n\n.rm-root .rm-active-banner {\n  margin-bottom: 10px;\n  padding: 9px 10px;\n  border: 1px solid #dcebe2;\n  border-radius: 8px;\n  background: #f4faf6;\n  color: #1d6b40;\n  font-size: 11.5px;\n}\n\n.rm-root .rm-history {\n  margin-top: 6px;\n}\n\n.rm-root .rm-section-head {\n  margin-bottom: 10px;\n}\n\n.rm-root .rm-section-title {\n  font-family: var(--rm-sans);\n  font-size: 18px;\n  font-weight: 650;\n  letter-spacing: -0.01em;\n}\n\n.rm-root .rm-section-sub {\n  font-size: 11px;\n  color: var(--rm-faint);\n}\n\n.rm-root .rm-history-tools {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  flex-wrap: wrap;\n  gap: 6px 10px;\n}\n\n.rm-root .rm-history-formats {\n  white-space: nowrap;\n}\n\n.rm-root .rm-history-import-btn {\n  flex: none;\n  gap: 5px;\n}\n\n.rm-root .rm-history-import-btn svg {\n  flex: none;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-count-pill {\n  height: 19px;\n  min-width: 22px;\n  font-family: var(--rm-sans);\n  font-size: 10.5px;\n}\n\n.rm-root .rm-meeting-list {\n  gap: 8px;\n}\n\n.rm-root .rm-meeting-row {\n  grid-template-columns: 46px minmax(0, 1fr) auto;\n  gap: 13px;\n  padding: 12px 13px 12px 11px;\n  border-color: #e5e7eb;\n  border-radius: 10px;\n  background: #fff;\n  transition: border-color 140ms ease, box-shadow 140ms ease;\n}\n\n.rm-root .rm-meeting-row:hover {\n  transform: none;\n  background: #fff;\n  border-color: #cbd5e1;\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);\n}\n\n.rm-root .rm-date-block {\n  width: 44px;\n  height: 42px;\n  border-right: 0;\n  border-radius: 7px;\n  background: #f3f4f6;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-date-day {\n  font-family: var(--rm-sans);\n  font-size: 18px;\n  font-weight: 600;\n  letter-spacing: 0;\n}\n\n.rm-root .rm-date-month {\n  margin-top: 1px;\n  font-family: var(--rm-sans);\n  font-size: 9px;\n  letter-spacing: 0;\n}\n\n.rm-root .rm-row-title {\n  font-size: 13.5px;\n  font-weight: 600;\n  letter-spacing: 0;\n}\n\n.rm-root .rm-row-excerpt {\n  margin-top: 2px;\n  font-size: 12px;\n}\n\n.rm-root .rm-row-meta {\n  gap: 3px 10px;\n  margin-top: 3px;\n  font-size: 10.5px;\n}\n\n.rm-root .rm-row-side {\n  gap: 10px;\n  padding-left: 4px;\n}\n\n.rm-root .rm-row-duration {\n  gap: 1px;\n  font-family: var(--rm-sans);\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--rm-ink);\n}\n\n.rm-root .rm-row-duration small {\n  display: none;\n}\n\n.rm-root .rm-row-arrow {\n  min-width: 76px;\n  height: 28px;\n  padding: 0 8px 0 10px;\n  border-color: #e5e7eb;\n  border-radius: 7px;\n  background: #fff;\n  color: var(--rm-muted);\n  font-size: 11px;\n  font-weight: 500;\n}\n\n.rm-root .rm-meeting-row:hover .rm-row-arrow {\n  transform: none;\n  color: var(--rm-ink);\n  background: #f3f4f6;\n  border-color: #cbd5e1;\n}\n\n.rm-root .rm-chip {\n  height: 18px;\n  border-radius: 4px;\n  font-size: 10px;\n  font-weight: 500;\n  background: #f3f4f6;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-chip.accent {\n  color: var(--rm-accent-deep);\n  background: var(--rm-accent-soft);\n}\n\n.rm-root .rm-chip.green {\n  color: var(--rm-green);\n  background: var(--rm-green-soft);\n}\n\n.rm-root .rm-chip.amber {\n  color: var(--rm-amber);\n  background: var(--rm-amber-soft);\n}\n\n.rm-root .rm-empty-history {\n  gap: 15px;\n  padding: 22px 18px;\n  border-color: #e5e7eb;\n  border-radius: 10px;\n  background: #fafbfc;\n}\n\n.rm-root .rm-empty-art {\n  width: 48px;\n  height: 48px;\n  border-radius: 10px;\n  background: #eff6ff;\n  color: var(--rm-accent);\n}\n\n.rm-root .rm-empty-art::before,\n.rm-root .rm-empty-art::after {\n  display: none;\n}\n\n.rm-root .rm-empty-title {\n  margin-bottom: 3px;\n  font-family: var(--rm-sans);\n  font-size: 14px;\n  font-weight: 600;\n}\n\n.rm-root .rm-empty-text {\n  font-size: 12px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-toast {\n  border-radius: 8px;\n  background: #111827;\n  box-shadow: 0 12px 28px -12px rgba(16, 24, 40, 0.36);\n}\n\n/* Detail workspace */\n\n.rm-root .rm-detail {\n  padding: 13px 16px 15px;\n  background: #fff;\n}\n\n.rm-root .rm-detail-top {\n  padding: 1px 2px 9px;\n  border-color: #e5e7eb;\n}\n\n.rm-root .rm-detail-heading {\n  align-items: flex-start;\n  gap: 10px;\n}\n\n.rm-root .rm-back-btn {\n  height: 29px;\n  margin-top: 1px;\n  padding: 0 9px 0 6px;\n  border-radius: 6px;\n  background: #fff;\n  font-size: 11.5px;\n}\n\n.rm-root .rm-title-line {\n  gap: 5px;\n}\n\n.rm-root .rm-detail-title {\n  font-family: var(--rm-sans);\n  font-size: clamp(18px, 1.8vw, 22px);\n  font-weight: 650;\n  letter-spacing: -0.015em;\n  line-height: 1.35;\n}\n\n.rm-root .rm-title-input {\n  height: 32px;\n  border-color: #93b4ff;\n  border-radius: 7px;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);\n  font-family: var(--rm-sans);\n  font-size: 18px;\n  font-weight: 600;\n}\n\n.rm-root .rm-detail-meta {\n  gap: 4px 8px;\n  margin-top: 4px;\n  font-size: 11px;\n}\n\n.rm-root .rm-live-pill {\n  height: 21px;\n  padding: 0 7px;\n  border-radius: 5px;\n  font-size: 10.5px;\n  font-weight: 550;\n}\n\n.rm-root .rm-live-pill.live {\n  color: var(--rm-accent-deep);\n  background: #eff6ff;\n}\n\n.rm-root .rm-live-pill.paused {\n  background: var(--rm-amber-soft);\n}\n\n.rm-root .rm-clock {\n  font-family: var(--rm-mono);\n  font-size: 15px;\n  font-weight: 600;\n}\n\n.rm-root .rm-detail-actions {\n  gap: 6px;\n}\n\n.rm-root .rm-btn {\n  height: 31px;\n  padding: 0 11px;\n  border-color: #e5e7eb;\n  border-radius: 7px;\n  background: #fff;\n  font-size: 12px;\n  font-weight: 550;\n  transition: background 130ms ease, border-color 130ms ease;\n}\n\n.rm-root .rm-btn:hover:not(:disabled) {\n  background: #f9fafb;\n  border-color: #cbd5e1;\n}\n\n.rm-root .rm-btn.small {\n  height: 26px;\n  padding: 0 8px;\n  border-radius: 6px;\n  font-size: 11px;\n}\n\n.rm-root .rm-btn.ghost {\n  background: transparent;\n}\n\n.rm-root .rm-btn.ghost:hover:not(:disabled) {\n  background: #f3f4f6;\n}\n\n.rm-root .rm-btn.primary {\n  color: #fff;\n  background: var(--rm-ink);\n  border-color: var(--rm-ink);\n}\n\n.rm-root .rm-btn.accent {\n  color: #fff;\n  background: var(--rm-accent);\n  border-color: var(--rm-accent);\n  box-shadow: none;\n}\n\n.rm-root .rm-btn.accent:hover:not(:disabled) {\n  background: var(--rm-accent-deep);\n  border-color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-btn.danger {\n  color: #fff;\n  background: #dc2626;\n  border-color: #dc2626;\n}\n\n.rm-root .rm-btn.danger:hover:not(:disabled) {\n  background: #b91c1c;\n  border-color: #b91c1c;\n}\n\n.rm-root .rm-detail-livebar {\n  gap: 10px;\n  margin-top: 8px;\n  padding: 5px 10px;\n  border-color: #e5e7eb;\n  border-radius: 7px;\n  background: #fafbfc;\n}\n\n.rm-root .rm-detail-livebar-label {\n  min-width: 68px;\n  font-size: 11px;\n  font-weight: 500;\n}\n\n.rm-root .rm-detail-livebar .rm-livebar-note {\n  font-size: 10.5px;\n}\n\n.rm-root .rm-wave {\n  height: 20px;\n  gap: 2px;\n}\n\n.rm-root .rm-wave-bar {\n  max-width: 3px;\n  min-width: 2px;\n  background: linear-gradient(180deg, #60a5fa, #2563eb);\n  opacity: 0.86;\n}\n\n.rm-root .rm-wave.paused .rm-wave-bar {\n  background: #cbd5e1;\n}\n\n.rm-root .rm-detail-grid {\n  grid-template-columns: minmax(290px, 35%) minmax(0, 65%);\n  gap: 12px;\n  padding-top: 10px;\n}\n\n.rm-root .rm-pane {\n  border-color: #e5e7eb;\n  border-radius: 10px;\n  background: #fff;\n  box-shadow: none;\n}\n\n.rm-root .rm-transcript-pane {\n  background: #fafbfc;\n}\n\n.rm-root .rm-pane-head {\n  padding: 11px 13px 8px;\n}\n\n.rm-root .rm-pane-title {\n  gap: 6px;\n  font-family: var(--rm-sans);\n  font-size: 13.5px;\n  font-weight: 600;\n  letter-spacing: 0;\n}\n\n.rm-root .rm-pane-title small {\n  font-family: var(--rm-sans);\n  font-size: 10.5px;\n  font-weight: 400;\n  letter-spacing: 0;\n}\n\n.rm-root .rm-roster {\n  gap: 5px;\n  margin-top: 7px;\n}\n\n.rm-root .rm-roster-chip {\n  height: 23px;\n  padding: 0 7px;\n  border-color: #e5e7eb;\n  border-radius: 5px;\n  background: #fff;\n  font-size: 11px;\n}\n\n.rm-root .rm-roster-chip:hover {\n  border-color: #93b4ff;\n  background: var(--rm-accent-soft);\n}\n\n.rm-root .rm-roster-chip.add {\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-audio-bar {\n  padding: 0 12px 8px;\n}\n\n.rm-root .rm-audio-shell {\n  gap: 8px;\n  padding: 4px 8px;\n  border-color: #e5e7eb;\n  border-radius: 7px;\n  background: #fff;\n}\n\n.rm-root .rm-transcript-scroll {\n  padding: 0 13px 8px;\n  border-top-color: #e5e7eb;\n  scrollbar-color: rgba(17, 24, 39, 0.16) transparent;\n}\n\n.rm-root .rm-caption {\n  grid-template-columns: 38px minmax(0, 1fr);\n  gap: 7px;\n  padding: 10px 0;\n  border-bottom-color: #eef0f3;\n}\n\n.rm-root .rm-caption-time {\n  font-size: 10px;\n}\n\n.rm-root .rm-caption-speaker-row {\n  gap: 5px;\n  margin-bottom: 3px;\n}\n\n.rm-root .rm-speaker-btn {\n  padding: 1px 5px 1px 0;\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-source-tag {\n  height: 17px;\n  border-radius: 4px;\n  background: #eef0f3;\n  font-size: 10px;\n}\n\n.rm-root .rm-caption-text {\n  font-size: 13px;\n  line-height: 1.72;\n  color: #1f2937;\n}\n\n.rm-root .rm-pane-status {\n  min-height: 32px;\n  padding: 6px 13px;\n  border-top-color: #e5e7eb;\n  background: #fff;\n  font-size: 10.5px;\n}\n\n.rm-root .rm-diarize-bar {\n  padding: 7px 13px;\n  border-top-color: #dcebe2;\n  background: #f4faf6;\n  font-size: 11px;\n}\n\n.rm-root .rm-empty-orb {\n  width: 46px;\n  height: 46px;\n  margin-bottom: 12px;\n  background: #eff6ff;\n  color: var(--rm-accent);\n}\n\n.rm-root .rm-empty-pane h3 {\n  font-family: var(--rm-sans);\n  font-size: 14px;\n  font-weight: 600;\n}\n\n.rm-root .rm-empty-pane p {\n  font-size: 12px;\n}\n\n/* Tabs and summary */\n\n.rm-root .rm-work-tabs {\n  gap: 2px;\n  padding: 0 7px;\n  border-bottom-color: #e5e7eb;\n  background: #fff;\n}\n\n.rm-root .rm-tab {\n  height: 40px;\n  padding: 0 11px;\n  font-size: 12.5px;\n  font-weight: 550;\n}\n\n.rm-root .rm-tab.active {\n  color: var(--rm-accent-deep);\n  border-bottom-color: var(--rm-accent);\n}\n\n.rm-root .rm-summary-bar {\n  padding: 6px 10px;\n  border-bottom-color: #e5e7eb;\n  background: #fafbfc;\n  font-size: 11px;\n}\n\n.rm-root .rm-summary-frame-wrap {\n  padding: 0;\n  background: #f3f4f6;\n}\n\n.rm-root .rm-summary-iframe {\n  border: 0;\n  border-radius: 0;\n  background: #fff;\n}\n\n.rm-root .rm-gen-shell {\n  padding: 22px 22px 34px;\n  background: #f8fafc;\n}\n\n.rm-root .rm-gen-card {\n  max-width: 560px;\n  padding: 22px 24px 20px;\n  border: 1px solid #e5e7eb;\n  border-radius: 12px;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);\n}\n\n.rm-root .rm-gen-mark {\n  gap: 6px;\n  margin-bottom: 8px;\n  font-family: var(--rm-sans);\n  font-size: 11px;\n  font-weight: 500;\n  letter-spacing: 0;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-gen-title {\n  margin-bottom: 7px;\n  font-family: var(--rm-sans);\n  font-size: clamp(20px, 2.2vw, 24px);\n  font-weight: 650;\n  line-height: 1.4;\n  letter-spacing: -0.015em;\n}\n\n.rm-root .rm-gen-title em {\n  color: var(--rm-accent);\n}\n\n.rm-root .rm-gen-desc {\n  margin-bottom: 16px;\n  font-size: 12.5px;\n  line-height: 1.8;\n}\n\n.rm-root .rm-field {\n  margin-top: 11px;\n}\n\n.rm-root .rm-field label {\n  margin-bottom: 4px;\n  font-size: 11.5px;\n  font-weight: 550;\n  color: #374151;\n}\n\n.rm-root .rm-select,\n.rm-root .rm-textarea {\n  border-color: #e5e7eb;\n  border-radius: 7px;\n  background: #fff;\n  font-size: 12.5px;\n}\n\n.rm-root .rm-select {\n  height: 36px;\n}\n\n.rm-root .rm-textarea {\n  min-height: 70px;\n}\n\n.rm-root .rm-select:focus,\n.rm-root .rm-textarea:focus {\n  border-color: #93b4ff;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);\n}\n\n.rm-root .rm-gen-actions {\n  margin-top: 16px;\n}\n\n.rm-root .rm-gen-note {\n  font-size: 10.5px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-info-box {\n  border-color: #dbeafe;\n  border-radius: 8px;\n  background: #f7faff;\n  color: #36558f;\n  font-size: 11.5px;\n}\n\n.rm-root .rm-error-box {\n  border-color: #f5cfcb;\n  border-radius: 8px;\n  font-size: 12px;\n}\n\n.rm-root .rm-gen-shell.rm-job {\n  max-width: 640px;\n  margin: 22px auto;\n  padding: 22px 24px;\n  border: 1px solid #e5e7eb;\n  border-radius: 12px;\n  background: #fff;\n}\n\n.rm-root .rm-job-title {\n  font-family: var(--rm-sans);\n  font-size: 19px;\n  font-weight: 650;\n  letter-spacing: -0.01em;\n}\n\n.rm-root .rm-job-stage {\n  font-size: 12.5px;\n  line-height: 1.7;\n}\n\n.rm-root .rm-stage {\n  padding: 6px 0;\n  font-size: 12px;\n}\n\n.rm-root .rm-gen-status-pill {\n  height: 24px;\n  border-radius: 6px;\n  font-size: 10.5px;\n  font-weight: 500;\n}\n\n.rm-root .rm-modal {\n  border-color: #e5e7eb;\n  border-radius: 12px;\n  box-shadow: 0 24px 48px -24px rgba(16, 24, 40, 0.35);\n}\n\n.rm-root .rm-modal-kicker {\n  font-family: var(--rm-sans);\n  letter-spacing: 0.02em;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-modal-title {\n  font-family: var(--rm-sans);\n  font-weight: 650;\n}\n\n.rm-root .rm-modal-input {\n  border-radius: 7px;\n}\n\n/* Markdown editor and reader */\n\n.rm-root .rm-editor-wrap {\n  background: #fff;\n}\n\n.rm-root .rm-editor-toolbar {\n  flex-wrap: wrap;\n  gap: 6px 8px;\n  padding: 6px 9px;\n  border-bottom-color: #e5e7eb;\n  background: #fafbfc;\n  font-size: 11px;\n}\n\n.rm-root .rm-editor-tools {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  flex-wrap: wrap;\n  gap: 5px;\n}\n\n.rm-root .rm-editor-status {\n  font-size: 10.5px;\n}\n\n.rm-root .rm-segmented {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 2px;\n  border-radius: 6px;\n  background: #f0f2f5;\n}\n\n.rm-root .rm-segment {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 22px;\n  padding: 0 8px;\n  border: 0;\n  border-radius: 4px;\n  background: transparent;\n  color: var(--rm-muted);\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n.rm-root .rm-segment:hover {\n  color: var(--rm-ink);\n}\n\n.rm-root .rm-segment.active {\n  background: #fff;\n  color: var(--rm-ink);\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);\n}\n\n.rm-root .rm-editor {\n  padding: 15px 18px 24px;\n  color: #1f2937;\n  font-family: var(--rm-mono);\n  font-size: 12.5px;\n  line-height: 1.8;\n  scrollbar-color: rgba(17, 24, 39, 0.16) transparent;\n}\n\n.rm-root .rm-editor.notes {\n  padding: 15px 16px 24px;\n  font-family: var(--rm-sans);\n  font-size: 13.5px;\n  line-height: 1.85;\n}\n\n.rm-root .rm-editor::placeholder {\n  color: var(--rm-faint);\n}\n\n/* Local Markdown + Mermaid preview */\n\n.rm-root .rm-md-reader {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  overflow: hidden;\n  background: #fff;\n}\n\n.rm-root .rm-md-toc {\n  flex: 0 0 168px;\n  width: 168px;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 10px 6px;\n  border-right: 1px solid #e5e7eb;\n  background: #fafbfc;\n  scrollbar-width: thin;\n  scrollbar-color: rgba(17, 24, 39, 0.14) transparent;\n}\n\n.rm-root .rm-md-toc-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n  padding: 0 7px 7px;\n  font-size: 11px;\n  font-weight: 600;\n  color: #4b5563;\n}\n\n.rm-root .rm-md-toc-count {\n  display: inline-grid;\n  place-items: center;\n  min-width: 18px;\n  height: 16px;\n  padding: 0 5px;\n  border-radius: 999px;\n  background: #eef0f3;\n  color: var(--rm-faint);\n  font-size: 9.5px;\n  font-weight: 500;\n}\n\n.rm-root .rm-md-toc-list {\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n}\n\n.rm-root .rm-md-toc-item {\n  display: block;\n  width: 100%;\n  padding: 5px 8px;\n  border: 0;\n  border-left: 2px solid transparent;\n  border-radius: 4px;\n  background: transparent;\n  color: #4b5563;\n  font-size: 12px;\n  line-height: 1.5;\n  text-align: left;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  cursor: pointer;\n}\n\n.rm-root .rm-md-toc-item:hover {\n  background: #eef2f7;\n  color: var(--rm-ink);\n}\n\n.rm-root .rm-md-toc-item.active {\n  border-left-color: var(--rm-accent);\n  background: #eff6ff;\n  color: var(--rm-accent-deep);\n  font-weight: 600;\n}\n\n.rm-root .rm-md-toc-empty {\n  margin: 0;\n  padding: 5px 8px;\n  color: var(--rm-faint);\n  font-size: 11px;\n}\n\n.rm-root .rm-md-main {\n  position: relative;\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n\n.rm-root .rm-md-scroll {\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 20px 24px 40px;\n  scroll-behavior: smooth;\n  scrollbar-width: thin;\n  scrollbar-color: rgba(17, 24, 39, 0.16) transparent;\n}\n\n.rm-root .rm-md-scroll[hidden] {\n  display: none;\n}\n\n.rm-root .rm-md-content {\n  max-width: 800px;\n  color: #1f2937;\n  font-family: var(--rm-sans);\n  font-size: 13.5px;\n  line-height: 1.85;\n  overflow-wrap: anywhere;\n}\n\n.rm-root .rm-md-content > :first-child {\n  margin-top: 0;\n}\n\n.rm-root .rm-md-content h1,\n.rm-root .rm-md-content h2,\n.rm-root .rm-md-content h3,\n.rm-root .rm-md-content h4,\n.rm-root .rm-md-content h5,\n.rm-root .rm-md-content h6 {\n  margin: 24px 0 9px;\n  color: var(--rm-ink);\n  font-family: var(--rm-sans);\n  font-weight: 650;\n  line-height: 1.42;\n  letter-spacing: -0.01em;\n  scroll-margin-top: 16px;\n}\n\n.rm-root .rm-md-content h1 {\n  margin-top: 0;\n  padding-bottom: 9px;\n  border-bottom: 1px solid #e5e7eb;\n  font-size: 24px;\n}\n\n.rm-root .rm-md-content h2 {\n  font-size: 19px;\n}\n\n.rm-root .rm-md-content h3 {\n  margin-top: 19px;\n  font-size: 15.5px;\n}\n\n.rm-root .rm-md-content h4 {\n  margin-top: 16px;\n  font-size: 14px;\n}\n\n.rm-root .rm-md-content h5,\n.rm-root .rm-md-content h6 {\n  margin-top: 14px;\n  font-size: 12.5px;\n  color: #4b5563;\n}\n\n.rm-root .rm-md-content p {\n  margin: 0 0 10px;\n}\n\n.rm-root .rm-md-content a {\n  color: var(--rm-accent-deep);\n  text-decoration: underline;\n  text-underline-offset: 2px;\n}\n\n.rm-root .rm-md-content strong {\n  color: var(--rm-ink);\n  font-weight: 650;\n}\n\n.rm-root .rm-md-content ul,\n.rm-root .rm-md-content ol {\n  margin: 6px 0 12px;\n  padding-left: 22px;\n}\n\n.rm-root .rm-md-content li {\n  margin: 3px 0;\n}\n\n.rm-root .rm-md-content li > p {\n  margin: 4px 0;\n}\n\n.rm-root .rm-md-content blockquote {\n  margin: 12px 0;\n  padding: 6px 12px;\n  border-left: 3px solid #93b4ff;\n  border-radius: 0 6px 6px 0;\n  background: #f8fafc;\n  color: #475569;\n}\n\n.rm-root .rm-md-content blockquote p:last-child {\n  margin-bottom: 0;\n}\n\n.rm-root .rm-md-content hr {\n  margin: 20px 0;\n  border: 0;\n  border-top: 1px solid #e5e7eb;\n}\n\n.rm-root .rm-md-content img {\n  max-width: 100%;\n  height: auto;\n  border-radius: 6px;\n}\n\n.rm-root .rm-md-content code {\n  padding: 1px 4px;\n  border-radius: 4px;\n  background: #f3f4f6;\n  font-family: var(--rm-mono);\n  font-size: 0.9em;\n}\n\n.rm-root .rm-md-content pre {\n  margin: 10px 0;\n  padding: 11px 12px;\n  overflow-x: auto;\n  border: 1px solid #e5e7eb;\n  border-radius: 7px;\n  background: #f8fafc;\n  font-family: var(--rm-mono);\n  font-size: 12px;\n  line-height: 1.7;\n}\n\n.rm-root .rm-md-content pre code {\n  padding: 0;\n  border-radius: 0;\n  background: transparent;\n  font-size: inherit;\n}\n\n.rm-root .rm-md-table-wrap {\n  margin: 12px 0;\n  overflow-x: auto;\n  border: 1px solid #e5e7eb;\n  border-radius: 7px;\n}\n\n.rm-root .rm-md-content table {\n  width: 100%;\n  margin: 0;\n  border-collapse: collapse;\n  font-size: 12.5px;\n}\n\n.rm-root .rm-md-content th,\n.rm-root .rm-md-content td {\n  padding: 7px 10px;\n  border-bottom: 1px solid #eef0f3;\n  text-align: left;\n  vertical-align: top;\n}\n\n.rm-root .rm-md-content th {\n  background: #f8fafc;\n  font-weight: 600;\n  white-space: nowrap;\n}\n\n.rm-root .rm-md-content tr:last-child td {\n  border-bottom: 0;\n}\n\n.rm-root .rm-md-content input[type=\"checkbox\"] {\n  margin: 0 5px 0 0;\n  vertical-align: middle;\n  accent-color: var(--rm-accent);\n}\n\n.rm-root .rm-md-content .task-list-item {\n  list-style: none;\n}\n\n.rm-root .rm-md-content .contains-task-list {\n  padding-left: 4px;\n}\n\n.rm-root .rm-md-content .footnotes {\n  margin-top: 24px;\n  padding-top: 10px;\n  border-top: 1px solid #e5e7eb;\n  color: var(--rm-muted);\n  font-size: 12px;\n}\n\n.rm-root .rm-md-content .footnotes ol {\n  margin: 4px 0 0;\n}\n\n.rm-root .rm-md-mermaid-block {\n  margin: 14px 0;\n  overflow: hidden;\n  border: 1px solid #e5e7eb;\n  border-radius: 8px;\n  background: #fff;\n}\n\n.rm-root .rm-md-mermaid-diagram {\n  overflow-x: auto;\n  padding: 14px;\n  text-align: center;\n  font-family: var(--rm-sans);\n  line-height: 1.5;\n}\n\n.rm-root .rm-md-mermaid-diagram svg {\n  max-width: 100%;\n  height: auto;\n}\n\n.rm-root .rm-md-mermaid-diagram.error {\n  padding: 0;\n  background: #fef3f2;\n}\n\n.rm-root .rm-md-mermaid-error {\n  padding: 10px 12px;\n  color: var(--rm-red);\n  font-size: 12px;\n  line-height: 1.7;\n  text-align: left;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.rm-root .rm-md-mermaid-source {\n  border-top: 1px solid #eef0f3;\n}\n\n.rm-root .rm-md-mermaid-source summary {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  padding: 7px 12px;\n  color: var(--rm-muted);\n  font-size: 11px;\n  list-style: none;\n  cursor: pointer;\n  user-select: none;\n}\n\n.rm-root .rm-md-mermaid-source summary::-webkit-details-marker {\n  display: none;\n}\n\n.rm-root .rm-md-mermaid-source summary::before {\n  content: \"▸\";\n  font-size: 10px;\n}\n\n.rm-root .rm-md-mermaid-source[open] summary::before {\n  content: \"▾\";\n}\n\n.rm-root .rm-md-mermaid-source pre {\n  max-height: 260px;\n  margin: 0;\n  border: 0;\n  border-top: 1px solid #eef0f3;\n  border-radius: 0;\n  background: #fafbfc;\n  font-size: 11.5px;\n}\n\n.rm-root .rm-md-state,\n.rm-root .rm-md-empty {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  flex: 1;\n  min-height: 160px;\n  padding: 28px 20px;\n  color: var(--rm-muted);\n  font-size: 12px;\n  line-height: 1.7;\n}\n\n.rm-root .rm-md-state.error {\n  flex-direction: column;\n  color: var(--rm-red);\n}\n\n.rm-root .rm-md-empty {\n  flex-direction: column;\n  color: var(--rm-faint);\n}\n\n.rm-root .rm-md-empty p {\n  max-width: 360px;\n  margin: 0;\n  text-align: center;\n}\n\n/* Theme breakpoints (kept after component styles) */\n\n@media (max-width: 1060px) {\n  .rm-root .rm-hero {\n    grid-template-columns: minmax(0, 1fr) minmax(340px, 0.9fr);\n    gap: 22px;\n  }\n\n  .rm-root .rm-detail-grid {\n    grid-template-columns: minmax(255px, 38%) minmax(0, 62%);\n  }\n\n  .rm-root .rm-md-toc {\n    flex-basis: 142px;\n    width: 142px;\n  }\n}\n\n@media (max-width: 900px) {\n  .rm-root .rm-hero {\n    grid-template-columns: 1fr;\n    gap: 18px;\n    padding: 16px 0 24px;\n  }\n\n  .rm-root .rm-hero-copy {\n    padding-top: 6px;\n  }\n\n  .rm-root .rm-console-card {\n    max-width: none;\n  }\n\n  .rm-root .rm-detail-top {\n    background: rgba(255, 255, 255, 0.97);\n  }\n}\n\n@media (max-width: 700px) {\n  .rm-root .rm-home-inner {\n    width: calc(100% - 26px);\n    padding-top: 14px;\n  }\n\n  .rm-root .rm-hero-title {\n    font-size: 26px;\n  }\n\n  .rm-root .rm-md-toc {\n    flex: none;\n    width: auto;\n    max-height: 130px;\n    padding: 6px 8px;\n    border-right: 0;\n    border-bottom: 1px solid #e5e7eb;\n  }\n\n  .rm-root .rm-md-reader {\n    flex-direction: column;\n  }\n\n  .rm-root .rm-md-toc-list {\n    flex-direction: row;\n    gap: 4px;\n    overflow-x: auto;\n    padding-bottom: 2px;\n  }\n\n  .rm-root .rm-md-toc-item {\n    flex: none;\n    width: auto;\n    padding: 3px 8px;\n    border: 1px solid #e5e7eb;\n    border-radius: 999px;\n    font-size: 11px;\n  }\n\n  .rm-root .rm-md-toc-item.active {\n    border-color: #bfdbfe;\n    border-left-color: #bfdbfe;\n  }\n\n  .rm-root .rm-md-scroll {\n    padding: 15px 15px 30px;\n  }\n\n  .rm-root .rm-md-content h1 {\n    font-size: 21px;\n  }\n\n  .rm-root .rm-md-content h2 {\n    font-size: 17px;\n  }\n\n  .rm-root .rm-gen-shell {\n    padding: 13px;\n  }\n\n  .rm-root .rm-gen-card {\n    padding: 18px 16px 16px;\n  }\n}\n\n/* Live recording workspace: controls left, Markdown notes right */\n\n.rm-root .rm-live-view {\n  background: #fff;\n}\n\n.rm-root .rm-live-grid {\n  flex: 1;\n  min-height: 0;\n  display: grid;\n  grid-template-columns: minmax(350px, 42%) minmax(0, 58%);\n  gap: 12px;\n  padding-top: 10px;\n}\n\n.rm-root .rm-live-pane {\n  border-color: #e5e7eb;\n  border-radius: 10px;\n  background: #fafbfc;\n  box-shadow: none;\n}\n\n.rm-root .rm-live-console {\n  flex: none;\n  padding: 13px 13px 11px;\n  border-bottom: 1px solid #e5e7eb;\n}\n\n.rm-root .rm-live-console-top {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 10px;\n}\n\n.rm-root .rm-live-console-main {\n  min-width: 0;\n  flex: 1;\n}\n\n.rm-root .rm-live-state {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 11.5px;\n  font-weight: 600;\n  line-height: 1.4;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-live-state.paused {\n  color: var(--rm-amber);\n}\n\n.rm-root .rm-live-dot {\n  width: 7px;\n  height: 7px;\n  flex: none;\n  border-radius: 50%;\n  background: currentColor;\n}\n\n.rm-root .rm-live-state:not(.paused) .rm-live-dot,\n.rm-root .rm-live-pill.live .rm-live-dot {\n  animation: rm-live-pulse 1.6s ease-in-out infinite;\n}\n\n@keyframes rm-live-pulse {\n  0%, 100% { opacity: 1; transform: scale(1); }\n  50% { opacity: 0.35; transform: scale(0.78); }\n}\n\n.rm-root .rm-live-timer {\n  margin-top: 2px;\n  font-family: var(--rm-sans);\n  font-size: 31px;\n  font-weight: 620;\n  line-height: 1.15;\n  letter-spacing: -0.025em;\n  font-variant-numeric: tabular-nums;\n  color: var(--rm-ink);\n}\n\n.rm-root .rm-live-hint {\n  margin: 3px 0 0;\n  color: var(--rm-muted);\n  font-size: 11px;\n  line-height: 1.55;\n}\n\n.rm-root .rm-live-local {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 21px;\n  padding: 0 6px;\n  border: 1px solid #e5e7eb;\n  border-radius: 5px;\n  background: #fff;\n  color: var(--rm-muted);\n  font-size: 10px;\n  white-space: nowrap;\n}\n\n.rm-root .rm-live-wave-box {\n  height: 48px;\n  margin-top: 10px;\n  padding: 7px 10px;\n  border: 1px solid #e5e7eb;\n  border-radius: 7px;\n  background: #fff;\n  overflow: hidden;\n}\n\n.rm-root .rm-live-wave-box .rm-wave {\n  width: 100%;\n  height: 100%;\n  gap: 2px;\n}\n\n.rm-root .rm-live-wave-box .rm-wave-bar {\n  max-width: 4px;\n  min-width: 2px;\n  background: linear-gradient(180deg, #60a5fa, #2563eb);\n  opacity: 0.8;\n}\n\n.rm-root .rm-live-wave-box .rm-wave.active .rm-wave-bar:nth-child(3n) {\n  opacity: 0.5;\n}\n\n.rm-root .rm-live-wave-box .rm-wave.paused .rm-wave-bar {\n  background: #cbd5e1;\n  opacity: 0.7;\n}\n\n.rm-root .rm-live-controls {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-top: 10px;\n}\n\n.rm-root .rm-live-controls .rm-btn.rm-live-control {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n  height: 31px;\n  min-height: 31px;\n  padding: 0 11px;\n  border-radius: 7px;\n  font-size: 11.5px;\n  font-weight: 550;\n  line-height: 1;\n  white-space: nowrap;\n}\n\n.rm-root .rm-live-controls .rm-btn.rm-live-stop {\n  margin-left: auto;\n}\n\n.rm-root .rm-live-controls .rm-btn.rm-live-control:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n\n.rm-root .rm-live-sources {\n  margin-top: 11px;\n  padding-top: 9px;\n  border-top: 1px solid #eef0f3;\n}\n\n.rm-root .rm-live-sources-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.rm-root .rm-live-sources-title {\n  font-size: 11px;\n  font-weight: 600;\n  color: #374151;\n}\n\n.rm-root .rm-live-sources-note {\n  color: var(--rm-faint);\n  font-size: 10px;\n  line-height: 1.5;\n  text-align: right;\n}\n\n.rm-root .rm-live-source-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 6px;\n  margin-top: 7px;\n}\n\n.rm-root .rm-source-switch {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  min-height: 45px;\n  padding: 6px 8px;\n  border: 1px solid #e5e7eb;\n  border-radius: 7px;\n  background: #fff;\n  color: var(--rm-ink);\n  text-align: left;\n  cursor: pointer;\n  transition: border-color 140ms ease, background 140ms ease;\n}\n\n.rm-root .rm-source-switch:hover:not(:disabled) {\n  border-color: #cbd5e1;\n  background: #fcfdfe;\n}\n\n.rm-root .rm-source-switch.on {\n  border-color: #bfdbfe;\n  background: #f8fbff;\n}\n\n.rm-root .rm-source-switch:disabled {\n  cursor: not-allowed;\n  opacity: 0.58;\n}\n\n.rm-root .rm-source-switch:focus-visible {\n  outline: 2px solid #93c5fd;\n  outline-offset: 1px;\n}\n\n.rm-root .rm-source-switch-icon {\n  flex: none;\n  display: inline-grid;\n  place-items: center;\n  width: 25px;\n  height: 25px;\n  border-radius: 6px;\n  background: #f3f4f6;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-source-switch.on .rm-source-switch-icon {\n  background: #eff6ff;\n  color: var(--rm-accent);\n}\n\n.rm-root .rm-source-switch-copy {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n}\n\n.rm-root .rm-source-switch-label {\n  font-size: 11.5px;\n  font-weight: 550;\n  line-height: 1.35;\n  color: #1f2937;\n}\n\n.rm-root .rm-source-switch-desc {\n  color: var(--rm-muted);\n  font-size: 9.5px;\n  line-height: 1.4;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.rm-root .rm-switch {\n  flex: none;\n  position: relative;\n  display: inline-block;\n  width: 27px;\n  height: 16px;\n  border-radius: 999px;\n  background: #d1d5db;\n  transition: background 140ms ease;\n}\n\n.rm-root .rm-switch > span {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 12px;\n  height: 12px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.22);\n  transition: transform 140ms ease;\n}\n\n.rm-root .rm-switch.on {\n  background: var(--rm-accent);\n}\n\n.rm-root .rm-switch.on > span {\n  transform: translateX(11px);\n}\n\n.rm-root .rm-live-transcript-head {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 10px 13px 8px;\n  border-bottom: 1px solid #e5e7eb;\n}\n\n.rm-root .rm-live-transcript-head .rm-pane-title {\n  padding: 0;\n  font-size: 12.5px;\n}\n\n.rm-root .rm-live-transcript-head .rm-chip {\n  height: 21px;\n  font-size: 10px;\n}\n\n.rm-root .rm-live-transcript-scroll {\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 0 13px 8px;\n  border-top: 0;\n  scrollbar-color: rgba(17, 24, 39, 0.16) transparent;\n}\n\n.rm-root .rm-live-empty {\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 22px;\n}\n\n.rm-root .rm-live-transcript-head .rm-chip.accent {\n  background: #eff6ff;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-live-transcript-head .rm-chip.amber {\n  background: var(--rm-amber-soft);\n  color: var(--rm-amber);\n}\n\n.rm-root .rm-live-pane .rm-caption-speaker-label {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  font-weight: 600;\n}\n\n.rm-root .rm-live-notes {\n  background: #fff;\n}\n\n.rm-root .rm-live-notes-head {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 10px 13px 9px;\n  border-bottom: 1px solid #e5e7eb;\n}\n\n.rm-root .rm-live-notes-head .rm-pane-title {\n  gap: 6px;\n  padding: 0;\n  font-size: 12.5px;\n}\n\n.rm-root .rm-live-notes-sub {\n  color: var(--rm-faint);\n  font-size: 10px;\n  white-space: nowrap;\n}\n\n.rm-root .rm-live-notes-body {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n\n.rm-root .rm-live-notes .rm-editor-wrap {\n  flex: 1;\n  min-height: 0;\n}\n\n.rm-root .rm-live-notes .rm-editor-toolbar {\n  padding: 5px 10px;\n  background: #fafbfc;\n}\n\n.rm-root .rm-live-notes .rm-formatbar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 4px 5px;\n  padding: 6px 9px;\n  border-bottom: 1px solid #e5e7eb;\n  background: #fff;\n}\n\n.rm-root .rm-format-field {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  margin: 0;\n  color: var(--rm-muted);\n  font-size: 10px;\n  line-height: 1;\n  white-space: nowrap;\n}\n\n.rm-root .rm-format-caption {\n  color: var(--rm-faint);\n  font-size: 9.5px;\n}\n\n.rm-root .rm-format-select {\n  height: 25px;\n  padding: 0 4px;\n  border: 1px solid #e5e7eb;\n  border-radius: 5px;\n  background: #fff;\n  color: #374151;\n  font-family: var(--rm-sans);\n  font-size: 10.5px;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.rm-root .rm-format-select:hover {\n  border-color: #cbd5e1;\n}\n\n.rm-root .rm-format-select:focus-visible {\n  outline: 2px solid #93c5fd;\n  outline-offset: 1px;\n}\n\n.rm-root .rm-format-sep {\n  display: inline-block;\n  width: 1px;\n  height: 17px;\n  margin: 0 1px;\n  background: #e5e7eb;\n}\n\n.rm-root .rm-format-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-width: 25px;\n  height: 25px;\n  padding: 0 6px;\n  border: 1px solid transparent;\n  border-radius: 5px;\n  background: transparent;\n  color: #4b5563;\n  font-family: var(--rm-sans);\n  font-size: 10.5px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n}\n\n.rm-root .rm-format-btn:hover {\n  border-color: #e5e7eb;\n  background: #f8fafc;\n  color: var(--rm-ink);\n}\n\n.rm-root .rm-format-btn:active {\n  background: #eff6ff;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-format-btn:focus-visible {\n  outline: 2px solid #93c5fd;\n  outline-offset: 1px;\n}\n\n.rm-root .rm-format-btn strong {\n  font-size: 12px;\n  font-weight: 750;\n}\n\n.rm-root .rm-format-btn em {\n  font-size: 12px;\n}\n\n.rm-root .rm-format-glyph {\n  font-family: var(--rm-mono);\n  font-size: 9.5px;\n}\n\n.rm-root .rm-live-notes .rm-editor.notes {\n  flex: 1;\n  min-height: 0;\n  padding: 14px 15px 22px;\n  background: #fff;\n  color: #1f2937;\n  font-size: 13px;\n  line-height: 1.85;\n}\n\n.rm-root .rm-live-notes .rm-editor-toolbar .rm-editor-status {\n  font-size: 10px;\n}\n\n.rm-root .rm-live-savehint {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  align-self: flex-start;\n  padding-top: 5px;\n  color: var(--rm-muted);\n  font-size: 10.5px;\n  white-space: nowrap;\n}\n\n.rm-root .rm-audio-download {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 27px;\n  padding: 0 7px;\n  border: 1px solid #e5e7eb;\n  border-radius: 5px;\n  background: #fff;\n  color: #4b5563;\n  font-size: 10.5px;\n  font-weight: 500;\n  line-height: 1;\n  text-decoration: none;\n  white-space: nowrap;\n}\n\n.rm-root .rm-audio-download:hover {\n  border-color: #93b4ff;\n  color: var(--rm-accent-deep);\n  background: #f8fbff;\n}\n\n@media (max-width: 1100px) {\n  .rm-root .rm-live-grid {\n    grid-template-columns: minmax(300px, 42%) minmax(0, 58%);\n  }\n\n  .rm-root .rm-source-switch-desc {\n    white-space: normal;\n  }\n}\n\n@media (max-width: 900px) {\n  .rm-root .rm-live-grid {\n    display: flex;\n    flex-direction: column;\n    flex: none;\n    gap: 12px;\n  }\n\n  .rm-root .rm-live-pane {\n    flex: none;\n    max-height: 620px;\n  }\n\n  .rm-root .rm-live-notes {\n    min-height: 420px;\n  }\n\n  .rm-root .rm-live-savehint {\n    display: none;\n  }\n}\n\n@media (max-width: 520px) {\n  .rm-root .rm-live-source-grid {\n    grid-template-columns: 1fr;\n  }\n\n  .rm-root .rm-live-timer {\n    font-size: 27px;\n  }\n\n  .rm-root .rm-audio-download {\n    padding: 0 5px;\n    font-size: 0;\n  }\n\n  .rm-root .rm-audio-download svg {\n    margin: 0;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .rm-root .rm-live-state:not(.paused) .rm-live-dot,\n  .rm-root .rm-live-pill.live .rm-live-dot {\n    animation: none;\n  }\n\n  .rm-root .rm-switch,\n  .rm-root .rm-switch > span,\n  .rm-root .rm-source-switch {\n    transition: none;\n  }\n}\n\n/* ---------- Global settings ---------- */\n\n.rm-root .rm-top-settings {\n  font: inherit;\n  color: var(--rm-muted);\n  background: #fff;\n  cursor: pointer;\n  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;\n}\n\n.rm-root .rm-top-settings:hover {\n  border-color: #bfdbfe;\n  color: var(--rm-accent-deep);\n  background: var(--rm-accent-soft);\n}\n\n.rm-root .rm-settings-page {\n  height: 100%;\n  overflow-y: auto;\n  padding: 0 32px 56px;\n  background: #fff;\n  color: var(--rm-ink);\n  scrollbar-width: thin;\n  scrollbar-color: rgba(17, 24, 39, 0.16) transparent;\n}\n\n.rm-root .rm-settings-head {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 20px;\n  width: 100%;\n  max-width: 1120px;\n  margin: 0 auto;\n  padding: 30px 0 22px;\n}\n\n.rm-root .rm-settings-head-copy {\n  min-width: 0;\n}\n\n.rm-root .rm-settings-eyebrow {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-settings-head h1 {\n  margin: 8px 0 6px;\n  font-size: 26px;\n  font-weight: 650;\n  line-height: 1.25;\n  letter-spacing: -0.02em;\n}\n\n.rm-root .rm-settings-head p {\n  margin: 0;\n  color: var(--rm-muted);\n  font-size: 12.5px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-settings-head-actions {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding-top: 4px;\n}\n\n.rm-root .rm-settings-layout {\n  display: grid;\n  grid-template-columns: 238px minmax(0, 1fr);\n  gap: 20px;\n  align-items: start;\n  width: 100%;\n  max-width: 1120px;\n  margin: 0 auto;\n}\n\n.rm-root .rm-settings-nav {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  padding: 8px;\n  border: 1px solid #e5e7eb;\n  border-radius: 12px;\n  background: #fafafa;\n}\n\n.rm-root .rm-settings-nav-item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  padding: 8px 9px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: #374151;\n  text-align: left;\n  cursor: pointer;\n  transition: background 140ms ease, color 140ms ease;\n}\n\n.rm-root .rm-settings-nav-item:hover {\n  background: #f3f4f6;\n}\n\n.rm-root .rm-settings-nav-item.active {\n  background: #eff6ff;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-settings-nav-item > svg {\n  flex: none;\n  color: #9ca3af;\n}\n\n.rm-root .rm-settings-nav-item.active > svg {\n  color: var(--rm-accent);\n}\n\n.rm-root .rm-settings-nav-icon {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 30px;\n  height: 30px;\n  border-radius: 8px;\n  background: #fff;\n  border: 1px solid #e5e7eb;\n  color: #6b7280;\n}\n\n.rm-root .rm-settings-nav-item.active .rm-settings-nav-icon {\n  border-color: #bfdbfe;\n  background: #dbeafe;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-settings-nav-copy {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  min-width: 0;\n  line-height: 1.35;\n}\n\n.rm-root .rm-settings-nav-copy strong {\n  font-size: 12.5px;\n  font-weight: 600;\n}\n\n.rm-root .rm-settings-nav-copy small {\n  margin-top: 2px;\n  color: var(--rm-muted);\n  font-size: 10.5px;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.rm-root .rm-settings-nav-note {\n  display: flex;\n  align-items: flex-start;\n  gap: 6px;\n  margin: 12px 6px 4px;\n  padding-top: 12px;\n  border-top: 1px solid #e5e7eb;\n  color: var(--rm-faint);\n  font-size: 10.5px;\n  line-height: 1.55;\n}\n\n.rm-root .rm-settings-nav-note svg {\n  flex: none;\n  margin-top: 1px;\n}\n\n.rm-root .rm-settings-panel {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 500px;\n  border: 1px solid #e5e7eb;\n  border-radius: 12px;\n  background: #fff;\n  overflow: hidden;\n}\n\n.rm-root .rm-settings-panel-body {\n  flex: 1;\n  padding: 24px 26px 22px;\n  min-width: 0;\n}\n\n.rm-root .rm-settings-title-block {\n  margin-bottom: 18px;\n}\n\n.rm-root .rm-settings-title-block .rm-kicker {\n  margin: 0 0 6px;\n  color: var(--rm-accent-deep);\n  font-size: 10.5px;\n  letter-spacing: 0.07em;\n}\n\n.rm-root .rm-settings-title-block h2 {\n  margin: 0 0 5px;\n  font-size: 19px;\n  font-weight: 650;\n  line-height: 1.35;\n  letter-spacing: -0.015em;\n}\n\n.rm-root .rm-settings-title-block p {\n  margin: 0;\n  color: var(--rm-muted);\n  font-size: 12.5px;\n  line-height: 1.7;\n}\n\n.rm-root .rm-settings-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 15px 18px;\n}\n\n.rm-root .rm-settings-field {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  min-width: 0;\n}\n\n.rm-root .rm-settings-field.wide {\n  grid-column: 1 / -1;\n  margin-top: 15px;\n}\n\n.rm-root .rm-settings-label-row {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 10px;\n  min-width: 0;\n}\n\n.rm-root .rm-settings-label-row label {\n  flex: none;\n  color: #1f2937;\n  font-size: 12.5px;\n  font-weight: 600;\n}\n\n.rm-root .rm-settings-label-row span {\n  min-width: 0;\n  color: var(--rm-faint);\n  font-size: 10.5px;\n  line-height: 1.4;\n  text-align: right;\n}\n\n.rm-root .rm-settings-field .rm-select {\n  width: 100%;\n  height: 38px;\n  padding: 0 10px;\n  border: 1px solid #e5e7eb;\n  border-radius: 8px;\n  background-color: #fff;\n  color: #111827;\n  font-size: 12.5px;\n  box-shadow: none;\n}\n\n.rm-root .rm-settings-field .rm-select:focus,\n.rm-root .rm-settings-field .rm-textarea:focus,\n.rm-root .rm-settings-check input:focus-visible {\n  outline: 2px solid rgba(37, 99, 235, 0.28);\n  outline-offset: 1px;\n  border-color: #93b4ff;\n}\n\n.rm-root .rm-settings-field .rm-textarea {\n  width: 100%;\n  min-height: 140px;\n  padding: 10px 12px;\n  border: 1px solid #e5e7eb;\n  border-radius: 8px;\n  background: #fff;\n  color: #111827;\n  font-size: 12.5px;\n  line-height: 1.75;\n  resize: vertical;\n  box-shadow: none;\n}\n\n.rm-root .rm-settings-counter {\n  align-self: flex-end;\n  margin-top: -1px;\n  color: var(--rm-faint);\n  font-family: var(--rm-mono);\n  font-size: 10px;\n}\n\n.rm-root .rm-settings-range {\n  width: 100%;\n  height: 32px;\n  accent-color: var(--rm-accent);\n  cursor: pointer;\n}\n\n.rm-root .rm-settings-divider {\n  height: 1px;\n  margin: 20px 0;\n  background: #eef0f3;\n}\n\n.rm-root .rm-settings-note {\n  margin: 15px 0 0;\n  color: var(--rm-muted);\n  font-size: 11.5px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-settings-tip {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  margin-top: 17px;\n  padding: 10px 12px;\n  border: 1px solid #e5e7eb;\n  border-radius: 8px;\n  background: #f8fafc;\n  color: var(--rm-muted);\n  font-size: 11.5px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-settings-tip svg {\n  flex: none;\n  margin-top: 2px;\n  color: var(--rm-accent);\n}\n\n.rm-root .rm-settings-check {\n  display: flex;\n  align-items: flex-start;\n  gap: 11px;\n  padding: 12px 13px;\n  border: 1px solid #e5e7eb;\n  border-radius: 9px;\n  background: #fff;\n  cursor: pointer;\n}\n\n.rm-root .rm-settings-check.disabled {\n  opacity: 0.58;\n  cursor: not-allowed;\n}\n\n.rm-root .rm-settings-check input {\n  position: relative;\n  flex: none;\n  appearance: none;\n  -webkit-appearance: none;\n  width: 34px;\n  height: 20px;\n  margin: 2px 0 0;\n  border: 0;\n  border-radius: 999px;\n  background: #d1d5db;\n  cursor: pointer;\n  transition: background 140ms ease;\n}\n\n.rm-root .rm-settings-check input::after {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.25);\n  content: '';\n  transition: transform 140ms ease;\n}\n\n.rm-root .rm-settings-check input:checked {\n  background: var(--rm-accent);\n}\n\n.rm-root .rm-settings-check input:checked::after {\n  transform: translateX(14px);\n}\n\n.rm-root .rm-settings-check input:disabled {\n  cursor: not-allowed;\n}\n\n.rm-root .rm-settings-check-copy {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  gap: 3px;\n}\n\n.rm-root .rm-settings-check-copy strong {\n  color: #1f2937;\n  font-size: 12.5px;\n  font-weight: 600;\n  line-height: 1.5;\n}\n\n.rm-root .rm-settings-check-copy small {\n  color: var(--rm-muted);\n  font-size: 11.5px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-settings-model-list {\n  display: flex;\n  flex-direction: column;\n  gap: 9px;\n}\n\n.rm-root .rm-settings-model {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  padding: 13px 14px;\n  border: 1px solid #e5e7eb;\n  border-radius: 9px;\n  background: #fff;\n}\n\n.rm-root .rm-settings-model.ready {\n  background: #fafcff;\n}\n\n.rm-root .rm-settings-model-copy {\n  min-width: 0;\n}\n\n.rm-root .rm-settings-model-title {\n  color: #1f2937;\n  font-size: 12.5px;\n  font-weight: 600;\n  line-height: 1.5;\n}\n\n.rm-root .rm-settings-model-copy p {\n  margin: 3px 0 0;\n  color: var(--rm-muted);\n  font-size: 11.5px;\n  line-height: 1.6;\n}\n\n.rm-root .rm-settings-model-action {\n  display: flex;\n  align-items: center;\n  flex: none;\n  gap: 9px;\n}\n\n.rm-root .rm-settings-state {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  color: var(--rm-muted);\n  font-size: 11px;\n  white-space: nowrap;\n}\n\n.rm-root .rm-settings-state-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: #9ca3af;\n}\n\n.rm-root .rm-settings-state.ok {\n  color: var(--rm-green);\n}\n\n.rm-root .rm-settings-state.ok .rm-settings-state-dot {\n  background: #16a34a;\n}\n\n.rm-root .rm-settings-state.warn {\n  color: var(--rm-amber);\n}\n\n.rm-root .rm-settings-state.warn .rm-settings-state-dot {\n  background: #f59e0b;\n}\n\n.rm-root .rm-settings-download {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  margin-bottom: 12px;\n  padding: 10px 12px;\n  border: 1px solid #dbeafe;\n  border-radius: 8px;\n  background: #f8fbff;\n  font-size: 11.5px;\n}\n\n.rm-root .rm-settings-download-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n}\n\n.rm-root .rm-settings-download-head strong {\n  font-family: var(--rm-mono);\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-settings-download small {\n  color: var(--rm-muted);\n  font-size: 10.5px;\n}\n\n.rm-root .rm-settings-download-error {\n  color: var(--rm-red) !important;\n}\n\n.rm-root .rm-settings-download .rm-progress {\n  height: 5px;\n  margin: 0;\n  border-radius: 999px;\n  background: #dbeafe;\n  overflow: hidden;\n}\n\n.rm-root .rm-settings-download .rm-progress-bar {\n  height: 100%;\n  border-radius: inherit;\n  background: var(--rm-accent);\n}\n\n.rm-root .rm-settings-loading {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n  min-height: 420px;\n  color: var(--rm-muted);\n  font-size: 12.5px;\n}\n\n.rm-root .rm-settings-loading.error {\n  color: var(--rm-red);\n}\n\n.rm-root .rm-settings-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 12px 22px;\n  border-top: 1px solid #e5e7eb;\n  background: #fafafa;\n}\n\n.rm-root .rm-settings-save-state {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--rm-faint);\n  font-size: 11.5px;\n  white-space: nowrap;\n}\n\n.rm-root .rm-settings-save-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: #c4c9d2;\n}\n\n.rm-root .rm-settings-save-state.dirty {\n  color: var(--rm-amber);\n}\n\n.rm-root .rm-settings-save-state.dirty .rm-settings-save-dot {\n  background: #f59e0b;\n}\n\n.rm-root .rm-settings-foot-actions {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n\n/* Live view: speaker editing + subtitle overlay switch */\n\n.rm-root .rm-live-savehint {\n  align-items: center;\n  align-self: center;\n  gap: 6px;\n  padding-top: 0;\n  white-space: nowrap;\n}\n\n.rm-root .rm-live-save-note {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  margin-right: 2px;\n}\n\n.rm-root .rm-live-savehint .rm-btn {\n  height: 26px;\n  padding: 0 8px;\n  border-radius: 6px;\n  font-size: 11px;\n}\n\n.rm-root .rm-live-savehint .rm-btn.is-on {\n  border-color: #bfdbfe;\n  background: var(--rm-accent-soft);\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-live-roster {\n  flex: none;\n  margin: 0;\n  padding: 8px 13px 2px;\n  border-bottom: 1px solid #eef0f3;\n}\n\n.rm-root .rm-live-roster .rm-roster-chip {\n  height: 25px;\n  border-color: #e5e7eb;\n  border-radius: 7px;\n  background: #fff;\n  font-size: 11px;\n}\n\n.rm-root .rm-live-roster .rm-roster-chip:hover {\n  border-color: #bfdbfe;\n  background: var(--rm-accent-soft);\n}\n\n.rm-root .rm-live-pane .rm-live-speaker-btn {\n  border: 0;\n  background: transparent;\n  font-weight: 600;\n}\n\n.rm-root .rm-live-pane .rm-live-speaker-btn:hover:not(:disabled) {\n  background: var(--rm-accent-soft);\n}\n\n@media (max-width: 1100px) {\n  .rm-root .rm-settings-page {\n    padding-left: 22px;\n    padding-right: 22px;\n  }\n\n  .rm-root .rm-settings-layout {\n    grid-template-columns: 210px minmax(0, 1fr);\n    gap: 14px;\n  }\n\n  .rm-root .rm-live-save-note {\n    display: none;\n  }\n}\n\n@media (max-width: 860px) {\n  .rm-root .rm-settings-layout {\n    grid-template-columns: 1fr;\n  }\n\n  .rm-root .rm-settings-nav {\n    flex-direction: row;\n    overflow-x: auto;\n    padding: 6px;\n  }\n\n  .rm-root .rm-settings-nav-item {\n    flex: none;\n    width: auto;\n    padding: 7px 9px;\n  }\n\n  .rm-root .rm-settings-nav-copy small,\n  .rm-root .rm-settings-nav-item > svg:last-child,\n  .rm-root .rm-settings-nav-note {\n    display: none;\n  }\n}\n\n@media (max-width: 600px) {\n  .rm-root .rm-settings-page {\n    padding: 0 14px 40px;\n  }\n\n  .rm-root .rm-settings-head {\n    flex-direction: column;\n    gap: 12px;\n    padding-top: 20px;\n  }\n\n  .rm-root .rm-settings-head h1 {\n    font-size: 22px;\n  }\n\n  .rm-root .rm-settings-panel-body {\n    padding: 18px 15px 18px;\n  }\n\n  .rm-root .rm-settings-grid {\n    grid-template-columns: 1fr;\n  }\n\n  .rm-root .rm-settings-model {\n    flex-direction: column;\n    align-items: flex-start;\n    gap: 9px;\n  }\n\n  .rm-root .rm-settings-foot {\n    flex-wrap: wrap;\n    padding: 11px 14px;\n  }\n\n  .rm-root .rm-live-savehint {\n    display: none;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .rm-root .rm-settings-nav-item,\n  .rm-root .rm-settings-check input,\n  .rm-root .rm-settings-check input::after,\n  .rm-root .rm-top-settings {\n    transition: none;\n  }\n}\n\n/* Live transcript: streaming typewriter, local autosave cursor and AI revision badge. */\n.rm-root .rm-live-head-chips {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  flex: none;\n}\n\n.rm-root .rm-live-transcript-head .rm-chip.rm-ai-chip {\n  background: #eff6ff;\n  color: #1d4ed8;\n}\n\n.rm-root .rm-caption.partial .rm-caption-text {\n  color: #1f2937;\n}\n\n.rm-typed-text {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.rm-typing-caret {\n  display: inline-block;\n  width: 2px;\n  height: 1.05em;\n  margin-left: 2px;\n  border-radius: 1px;\n  vertical-align: -0.14em;\n  background: var(--rm-accent, #2563eb);\n  animation: rm-typing-blink 900ms steps(1, end) infinite;\n}\n\n@keyframes rm-typing-blink {\n  0%,\n  55% {\n    opacity: 1;\n  }\n  56%,\n  100% {\n    opacity: 0;\n  }\n}\n\n.rm-root .rm-ai-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  height: 17px;\n  padding: 0 5px;\n  border-radius: 4px;\n  background: #eff6ff;\n  color: #1d4ed8;\n  font-size: 10px;\n  font-weight: 500;\n  white-space: nowrap;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .rm-typing-caret {\n    animation: none;\n    opacity: 0.6;\n  }\n}\n\n/* Settings: a quieter, DSH-native workspace pass. */\n\n.rm-root .rm-settings-page {\n  padding: 0 34px 56px;\n  background: linear-gradient(180deg, #f8fbff 0, #ffffff 190px);\n}\n\n.rm-root .rm-settings-head {\n  align-items: flex-end;\n  max-width: 1120px;\n  margin: 0 auto 20px;\n  padding: 28px 0 21px;\n  border-bottom: 1px solid #e9edf3;\n}\n\n.rm-root .rm-settings-head-copy {\n  max-width: 680px;\n}\n\n.rm-root .rm-settings-eyebrow {\n  gap: 7px;\n  color: #64748b;\n  font-size: 11.5px;\n  font-weight: 500;\n  letter-spacing: 0.01em;\n}\n\n.rm-root .rm-settings-brandmark {\n  display: inline-grid;\n  place-items: center;\n  width: 22px;\n  height: 22px;\n  border-radius: 6px;\n  background: #2563eb;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);\n  color: #fff;\n  font-size: 11px;\n  font-weight: 700;\n  line-height: 1;\n}\n\n.rm-root .rm-settings-brandmark-name {\n  color: #334155;\n  font-weight: 600;\n}\n\n.rm-root .rm-settings-title-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin: 9px 0 7px;\n}\n\n.rm-root .rm-settings-head .rm-settings-title-row h1 {\n  margin: 0;\n  color: #0f172a;\n  font-size: 30px;\n  font-weight: 650;\n  line-height: 1.2;\n  letter-spacing: -0.03em;\n}\n\n.rm-root .rm-settings-local-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 22px;\n  padding: 0 8px;\n  border: 1px solid #e2e8f0;\n  border-radius: 999px;\n  background: #fff;\n  color: #64748b;\n  font-size: 10.5px;\n  font-weight: 500;\n  white-space: nowrap;\n}\n\n.rm-root .rm-settings-local-badge svg {\n  color: #16a34a;\n}\n\n.rm-root .rm-settings-head p {\n  max-width: 620px;\n  color: #64748b;\n  font-size: 12.5px;\n  line-height: 1.7;\n}\n\n.rm-root .rm-settings-head-actions {\n  gap: 10px;\n  padding-top: 0;\n}\n\n.rm-root .rm-settings-dirty-hint {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  color: #b45309;\n  font-size: 11px;\n  white-space: nowrap;\n}\n\n.rm-root .rm-settings-head-actions .rm-btn {\n  height: 32px;\n  padding: 0 11px;\n  border-color: #dfe5ed;\n  border-radius: 8px;\n  color: #334155;\n  font-size: 12px;\n}\n\n.rm-root .rm-settings-head-actions .rm-btn:hover:not(:disabled) {\n  border-color: #c6d2e3;\n  background: #f8fafc;\n}\n\n.rm-root .rm-settings-layout {\n  grid-template-columns: 244px minmax(0, 1fr);\n  gap: 22px;\n  align-items: stretch;\n}\n\n.rm-root .rm-settings-nav {\n  gap: 2px;\n  min-height: 432px;\n  padding: 12px 10px 10px;\n  border-color: #e4e9f0;\n  border-radius: 14px;\n  background: #f8fafc;\n}\n\n.rm-root .rm-settings-nav::before {\n  display: block;\n  padding: 1px 9px 9px;\n  color: #94a3b8;\n  content: '设置目录';\n  font-size: 10px;\n  font-weight: 500;\n  letter-spacing: 0.08em;\n}\n\n.rm-root .rm-settings-nav-item {\n  display: grid;\n  grid-template-columns: 22px minmax(0, 1fr) 16px;\n  gap: 8px;\n  width: 100%;\n  padding: 9px 9px;\n  border: 1px solid transparent;\n  border-radius: 9px;\n  color: #475569;\n  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;\n}\n\n.rm-root .rm-settings-nav-item:hover {\n  border-color: #e5ebf2;\n  background: #fff;\n  color: #1e293b;\n}\n\n.rm-root .rm-settings-nav-item.active {\n  border-color: #dbe6f7;\n  background: #fff;\n  box-shadow: inset 3px 0 0 #2563eb, 0 1px 2px rgba(15, 23, 42, 0.04);\n  color: #1d4ed8;\n}\n\n.rm-root .rm-settings-nav-index {\n  align-self: center;\n  color: #94a3b8;\n  font-family: var(--rm-mono);\n  font-size: 10px;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0;\n  text-align: center;\n}\n\n.rm-root .rm-settings-nav-item.active .rm-settings-nav-index {\n  color: #2563eb;\n  font-weight: 600;\n}\n\n.rm-root .rm-settings-nav-copy {\n  gap: 2px;\n  line-height: 1.35;\n}\n\n.rm-root .rm-settings-nav-copy strong {\n  color: inherit;\n  font-size: 12.5px;\n  font-weight: 600;\n}\n\n.rm-root .rm-settings-nav-copy small {\n  margin-top: 0;\n  color: #8a96a8;\n  font-size: 10.5px;\n}\n\n.rm-root .rm-settings-nav-chev {\n  display: grid;\n  place-items: center;\n  color: #c0cad8;\n}\n\n.rm-root .rm-settings-nav-item.active .rm-settings-nav-chev {\n  color: #60a5fa;\n}\n\n.rm-root .rm-settings-nav-status {\n  display: grid;\n  grid-template-columns: 28px minmax(0, 1fr) 8px;\n  align-items: center;\n  gap: 9px;\n  margin-top: auto;\n  padding: 14px 7px 3px;\n  border-top: 1px solid #e6ebf2;\n}\n\n.rm-root .rm-settings-nav-status-icon {\n  display: grid;\n  place-items: center;\n  width: 28px;\n  height: 28px;\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  background: #fff;\n  color: #64748b;\n}\n\n.rm-root .rm-settings-nav-status-copy {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  min-width: 0;\n}\n\n.rm-root .rm-settings-nav-status-copy strong {\n  overflow: hidden;\n  color: #334155;\n  font-size: 11px;\n  font-weight: 600;\n  line-height: 1.45;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.rm-root .rm-settings-nav-status-copy small {\n  overflow: hidden;\n  color: #8a96a8;\n  font-size: 10px;\n  line-height: 1.45;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.rm-root .rm-settings-nav-status-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: #cbd5e1;\n}\n\n.rm-root .rm-settings-nav-status-dot.is-ready {\n  background: #10b981;\n  box-shadow: 0 0 0 3px #d7f6ea;\n}\n\n.rm-root .rm-settings-nav-status-dot.is-busy {\n  background: #3b82f6;\n  box-shadow: 0 0 0 3px #dbeafe;\n}\n\n.rm-root .rm-settings-panel {\n  min-height: 432px;\n  border-color: #e4e9f0;\n  border-radius: 14px;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);\n}\n\n.rm-root .rm-settings-panel-meta {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 10px 26px;\n  border-bottom: 1px solid #eef1f6;\n  background: #fbfcfe;\n  color: #94a3b8;\n  font-size: 10.5px;\n  line-height: 1.5;\n}\n\n.rm-root .rm-settings-panel-meta-current {\n  color: #64748b;\n  font-family: var(--rm-mono);\n  font-size: 10px;\n  letter-spacing: 0.01em;\n}\n\n.rm-root .rm-settings-panel-body {\n  padding: 24px 28px 26px;\n}\n\n.rm-root .rm-settings-title-block {\n  margin-bottom: 21px;\n}\n\n.rm-root .rm-settings-title-block .rm-kicker {\n  margin-bottom: 7px;\n  color: #2563eb;\n  font-size: 10.5px;\n  font-weight: 600;\n  letter-spacing: 0.09em;\n}\n\n.rm-root .rm-settings-title-block h2 {\n  margin-bottom: 6px;\n  color: #0f172a;\n  font-size: 22px;\n  font-weight: 650;\n  letter-spacing: -0.02em;\n}\n\n.rm-root .rm-settings-title-block p {\n  max-width: 640px;\n  color: #64748b;\n  font-size: 12.5px;\n  line-height: 1.75;\n}\n\n.rm-root .rm-settings-grid {\n  gap: 17px 20px;\n}\n\n.rm-root .rm-settings-field {\n  gap: 6px;\n}\n\n.rm-root .rm-settings-label-row label {\n  color: #334155;\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.rm-root .rm-settings-label-row span {\n  color: #94a3b8;\n  font-size: 10.5px;\n}\n\n.rm-root .rm-settings-field .rm-select {\n  height: 40px;\n  padding: 0 12px;\n  border-color: #dfe5ee;\n  border-radius: 9px;\n  background-color: #fff;\n  color: #0f172a;\n  font-size: 12.5px;\n}\n\n.rm-root .rm-settings-field .rm-select:hover {\n  border-color: #c6d2e3;\n}\n\n.rm-root .rm-settings-field .rm-textarea {\n  min-height: 132px;\n  padding: 11px 13px;\n  border-color: #dfe5ee;\n  border-radius: 10px;\n  background: #fff;\n  color: #0f172a;\n  font-size: 12.5px;\n  line-height: 1.8;\n}\n\n.rm-root .rm-settings-field .rm-textarea::placeholder {\n  color: #9aa7b8;\n}\n\n.rm-root .rm-settings-divider {\n  margin: 18px 0;\n  background: #eef1f6;\n}\n\n.rm-root .rm-settings-check {\n  padding: 12px 14px;\n  border-color: #e4e9f0;\n  border-radius: 10px;\n  background: #fff;\n  transition: border-color 140ms ease, background 140ms ease;\n}\n\n.rm-root .rm-settings-check:hover {\n  border-color: #cbd8ea;\n  background: #fcfdff;\n}\n\n.rm-root .rm-settings-check:has(input:checked) {\n  border-color: #d5e3fa;\n  background: #f8fbff;\n}\n\n.rm-root .rm-settings-check-copy {\n  gap: 2px;\n}\n\n.rm-root .rm-settings-check-copy strong {\n  color: #1e293b;\n  font-size: 12.5px;\n  font-weight: 600;\n}\n\n.rm-root .rm-settings-check-copy small {\n  color: #64748b;\n  font-size: 11.5px;\n  line-height: 1.7;\n}\n\n.rm-root .rm-settings-model-list {\n  gap: 8px;\n}\n\n.rm-root .rm-settings-model {\n  padding: 12px 14px;\n  border-color: #e4e9f0;\n  border-radius: 10px;\n}\n\n.rm-root .rm-settings-model.ready {\n  background: #fcfdff;\n}\n\n.rm-root .rm-settings-model-title {\n  color: #1e293b;\n  font-size: 12.5px;\n}\n\n.rm-root .rm-settings-model-copy p {\n  color: #64748b;\n  font-size: 11.5px;\n}\n\n.rm-root .rm-settings-tip {\n  margin-top: 18px;\n  padding: 10px 12px;\n  border-color: #e5eaf2;\n  border-radius: 9px;\n  background: #f8fafc;\n  color: #64748b;\n  font-size: 11.5px;\n}\n\n.rm-root .rm-settings-foot {\n  padding: 12px 24px;\n  border-top-color: #e9edf3;\n  background: #fbfcfe;\n}\n\n.rm-root .rm-settings-foot-actions .rm-btn {\n  height: 32px;\n  border-radius: 8px;\n  font-size: 12px;\n}\n\n.rm-root .rm-settings-foot-actions .rm-btn.accent {\n  min-width: 96px;\n  justify-content: center;\n}\n\n@media (max-width: 1100px) {\n  .rm-root .rm-settings-layout {\n    grid-template-columns: 228px minmax(0, 1fr);\n    gap: 16px;\n  }\n\n  .rm-root .rm-settings-panel-body {\n    padding-left: 22px;\n    padding-right: 22px;\n  }\n}\n\n@media (max-width: 860px) {\n  .rm-root .rm-settings-layout {\n    grid-template-columns: 1fr;\n    align-items: start;\n  }\n\n  .rm-root .rm-settings-nav {\n    flex-direction: row;\n    align-items: center;\n    gap: 4px;\n    min-height: 0;\n    padding: 6px;\n    overflow-x: auto;\n  }\n\n  .rm-root .rm-settings-nav::before {\n    display: none;\n  }\n\n  .rm-root .rm-settings-nav-item {\n    flex: none;\n    grid-template-columns: auto auto;\n    width: auto;\n    gap: 6px;\n    padding: 8px 10px;\n  }\n\n  .rm-root .rm-settings-nav-copy small,\n  .rm-root .rm-settings-nav-chev,\n  .rm-root .rm-settings-nav-status {\n    display: none;\n  }\n\n  .rm-root .rm-settings-nav-item.active {\n    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);\n  }\n}\n\n@media (max-width: 600px) {\n  .rm-root .rm-settings-page {\n    padding: 0 14px 40px;\n  }\n\n  .rm-root .rm-settings-head {\n    align-items: flex-start;\n    padding-top: 20px;\n  }\n\n  .rm-root .rm-settings-head-actions {\n    flex-wrap: wrap;\n  }\n\n  .rm-root .rm-settings-dirty-hint {\n    display: none;\n  }\n\n  .rm-root .rm-settings-head .rm-settings-title-row h1 {\n    font-size: 26px;\n  }\n\n  .rm-root .rm-settings-panel-body {\n    padding: 18px 15px 20px;\n  }\n\n  .rm-root .rm-settings-panel-meta {\n    padding: 9px 16px;\n  }\n\n  .rm-root .rm-settings-title-block h2 {\n    font-size: 20px;\n  }\n\n  .rm-root .rm-settings-foot {\n    padding: 11px 14px;\n  }\n}\n\n.rm-root .rm-settings-grid + .rm-settings-check {\n  margin-top: 16px;\n}\n\n/* Global interface refresh: reload the DSH page after a plugin rebuild */\n.rm-root .rm-top-refresh {\n  cursor: pointer;\n  background: #fff;\n  color: #374151;\n}\n\n.rm-root .rm-top-refresh:hover {\n  border-color: #bfdbfe;\n  background: #eff6ff;\n  color: #1d4ed8;\n}\n\n.rm-root .rm-header-refresh {\n  flex-shrink: 0;\n}\n\n/* Meeting history: delete action and irreversible-action confirmation */\n.rm-root .rm-meeting-item {\n  position: relative;\n}\n\n.rm-root .rm-meeting-row {\n  padding-right: 64px;\n}\n\n.rm-root .rm-meeting-delete {\n  position: absolute;\n  top: 50%;\n  right: 10px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-width: 42px;\n  height: 28px;\n  padding: 0 9px;\n  border: 1px solid transparent;\n  border-radius: 7px;\n  background: transparent;\n  color: #b42318;\n  font-family: var(--rm-sans);\n  font-size: 11px;\n  font-weight: 500;\n  line-height: 1;\n  letter-spacing: 0;\n  cursor: pointer;\n  transform: translateY(-50%);\n  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;\n}\n\n.rm-root .rm-meeting-delete:hover:not(:disabled) {\n  color: #991b1b;\n  background: #fef2f2;\n  border-color: #fecaca;\n}\n\n.rm-root .rm-meeting-delete:active:not(:disabled) {\n  background: #fee2e2;\n  border-color: #fca5a5;\n}\n\n.rm-root .rm-meeting-delete:focus-visible {\n  outline: 2px solid #fda29b;\n  outline-offset: 2px;\n  color: #b42318;\n  background: #fef2f2;\n  border-color: #fecaca;\n}\n\n.rm-root .rm-meeting-delete:disabled {\n  cursor: not-allowed;\n  color: #94a3b8;\n  opacity: 0.55;\n}\n\n.rm-root .rm-delete-dialog {\n  width: min(420px, 100%);\n}\n\n.rm-root .rm-delete-dialog .rm-modal-desc {\n  margin-bottom: 4px;\n}\n\n.rm-root .rm-delete-dialog .rm-modal-actions {\n  margin-top: 20px;\n}\n\n.rm-root .rm-delete-dialog .rm-btn.danger {\n  min-width: 84px;\n  justify-content: center;\n}\n\n@media (max-width: 600px) {\n  .rm-root .rm-meeting-row {\n    padding-right: 50px;\n  }\n\n  .rm-root .rm-meeting-delete {\n    right: 6px;\n    min-width: 36px;\n    padding: 0 6px;\n    font-size: 10.5px;\n  }\n\n  .rm-root .rm-history-tools {\n    justify-content: flex-start;\n  }\n\n  .rm-root .rm-history-formats {\n    white-space: normal;\n  }\n}\n\n/* Speaker dialog: assign a caption, rename a speaker, remember their voice */\n.rm-root .rm-speaker-dialog {\n  width: min(440px, 100%);\n}\n\n.rm-root .rm-speaker-dialog .rm-modal-desc {\n  margin-bottom: 14px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-speaker-dialog .rm-modal-field {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  margin: 0 0 12px;\n}\n\n.rm-root .rm-speaker-dialog .rm-modal-field > span {\n  font-size: 11.5px;\n  font-weight: 500;\n  line-height: 1.4;\n  color: #6b7280;\n}\n\n.rm-root .rm-speaker-dialog .rm-modal-select,\n.rm-root .rm-speaker-dialog .rm-modal-input {\n  width: 100%;\n  height: 40px;\n  padding: 0 11px;\n  border: 1px solid #d1d5db;\n  border-radius: 7px;\n  outline: none;\n  background: #fff;\n  box-shadow: none;\n  color: #111827;\n  font-family: var(--rm-sans);\n  font-size: 13px;\n  line-height: 1.4;\n}\n\n.rm-root .rm-speaker-dialog .rm-modal-select {\n  padding-right: 30px;\n  cursor: pointer;\n}\n\n.rm-root .rm-speaker-dialog .rm-modal-select:focus-visible,\n.rm-root .rm-speaker-dialog .rm-modal-input:focus {\n  border-color: #3b82f6;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);\n}\n\n.rm-root .rm-speaker-dialog .rm-modal-select:disabled,\n.rm-root .rm-speaker-dialog .rm-modal-input:disabled {\n  cursor: not-allowed;\n  background: #f8fafc;\n  color: #94a3b8;\n}\n\n.rm-root .rm-speaker-remember {\n  display: flex;\n  align-items: flex-start;\n  gap: 9px;\n  margin-top: 12px;\n  padding: 10px 12px;\n  border: 1px solid #e5e7eb;\n  border-radius: 8px;\n  background: #fafbfc;\n  cursor: pointer;\n  transition: border-color 140ms ease, background-color 140ms ease;\n}\n\n.rm-root .rm-speaker-remember:hover {\n  border-color: #bfdbfe;\n  background: #f8fbff;\n}\n\n.rm-root .rm-speaker-remember.muted {\n  cursor: default;\n  opacity: 0.62;\n}\n\n.rm-root .rm-speaker-remember input[type=\"checkbox\"] {\n  flex: none;\n  width: 15px;\n  height: 15px;\n  margin: 1px 0 0;\n  padding: 0;\n  accent-color: #2563eb;\n  cursor: pointer;\n}\n\n.rm-root .rm-speaker-remember input[type=\"checkbox\"]:disabled {\n  cursor: not-allowed;\n}\n\n.rm-root .rm-speaker-remember > span {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  min-width: 0;\n}\n\n.rm-root .rm-speaker-remember strong {\n  color: #1f2937;\n  font-size: 12px;\n  font-weight: 600;\n  line-height: 1.4;\n}\n\n.rm-root .rm-speaker-remember small {\n  color: #6b7280;\n  font-size: 10.5px;\n  line-height: 1.55;\n}\n\n.rm-root .rm-speaker-btn.unassigned {\n  color: #475569;\n  font-weight: 500;\n}\n\n.rm-root .rm-speaker-btn.unassigned:hover:not(:disabled) {\n  color: var(--rm-accent-deep);\n  background: var(--rm-accent-soft);\n}\n\n.rm-root .rm-speaker-btn:disabled {\n  color: #94a3b8;\n}\n\n.rm-root .rm-speaker-btn.unassigned:disabled {\n  color: #94a3b8;\n}\n\n/* ASR model chooser: live drafts are optional; the final SenseVoice pass is fixed. */\n.rm-root .rm-asr-head {\n  margin-top: 18px;\n}\n\n.rm-root .rm-asr-title {\n  margin-bottom: 0;\n}\n\n.rm-root .rm-asr-title h3 {\n  margin: 0;\n  color: #1f2937;\n  font-size: 15px;\n  font-weight: 650;\n}\n\n.rm-root .rm-asr-title p {\n  margin: 4px 0 0;\n  color: var(--rm-muted);\n  font-size: 11.5px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-asr-final {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 10px 12px;\n  margin: 11px 0 8px;\n  padding: 10px 12px;\n  border: 1px solid #dbeafe;\n  border-radius: 9px;\n  background: #f8fbff;\n}\n\n.rm-root .rm-asr-final.off {\n  border-color: #e5e7eb;\n  background: #fafafa;\n}\n\n.rm-root .rm-asr-final-label {\n  flex: none;\n  padding: 2px 7px;\n  border-radius: 5px;\n  background: #dbeafe;\n  color: var(--rm-accent-deep);\n  font-size: 10.5px;\n  font-weight: 600;\n}\n\n.rm-root .rm-asr-final strong {\n  display: block;\n  color: #1f2937;\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.rm-root .rm-asr-final small {\n  display: block;\n  margin-top: 2px;\n  color: var(--rm-muted);\n  font-size: 11px;\n  line-height: 1.55;\n}\n\n.rm-root .rm-asr-final-state {\n  flex: none;\n  margin-left: auto;\n  color: var(--rm-faint);\n  font-size: 10.5px;\n  white-space: nowrap;\n}\n\n.rm-root .rm-asr-intro {\n  display: flex;\n  align-items: baseline;\n  flex-wrap: wrap;\n  gap: 5px;\n  margin: 7px 0;\n  color: var(--rm-muted);\n  font-size: 11.5px;\n}\n\n.rm-root .rm-asr-intro strong {\n  color: #1f2937;\n  font-weight: 600;\n}\n\n.rm-root .rm-asr-intro-warn {\n  color: var(--rm-amber);\n}\n\n.rm-root .rm-asr-cards {\n  display: flex;\n  flex-direction: column;\n  gap: 9px;\n}\n\n.rm-root .rm-asr-card {\n  padding: 13px 14px;\n  border: 1px solid #e5e7eb;\n  border-radius: 10px;\n  background: #fff;\n}\n\n.rm-root .rm-asr-card.selected {\n  border-color: #93c5fd;\n  background: #f8fbff;\n  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.07);\n}\n\n.rm-root .rm-asr-card-head {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 12px;\n}\n\n.rm-root .rm-asr-card-title-wrap {\n  min-width: 0;\n}\n\n.rm-root .rm-asr-card-title {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 5px;\n  color: #1f2937;\n  font-size: 12.5px;\n  font-weight: 600;\n  line-height: 1.5;\n}\n\n.rm-root .rm-asr-badge {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 6px;\n  border-radius: 999px;\n  background: #eef2f7;\n  color: #4b5563;\n  font-size: 9.5px;\n  font-weight: 500;\n  line-height: 1.6;\n  white-space: nowrap;\n}\n\n.rm-root .rm-asr-badge.accent {\n  background: #dbeafe;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-asr-card-desc {\n  margin: 4px 0 0;\n  color: var(--rm-muted);\n  font-size: 11.5px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-asr-status {\n  display: inline-flex;\n  align-items: center;\n  flex: none;\n  gap: 5px;\n  padding-top: 1px;\n  color: var(--rm-muted);\n  font-size: 10.5px;\n  white-space: nowrap;\n}\n\n.rm-root .rm-asr-status-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: #f59e0b;\n}\n\n.rm-root .rm-asr-status.ok {\n  color: var(--rm-green);\n}\n\n.rm-root .rm-asr-status.ok .rm-asr-status-dot {\n  background: #16a34a;\n}\n\n.rm-root .rm-asr-status.warn {\n  color: var(--rm-amber);\n}\n\n.rm-root .rm-asr-facts {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n  margin-top: 8px;\n}\n\n.rm-root .rm-asr-fact {\n  display: inline-flex;\n  align-items: center;\n  padding: 2px 7px;\n  border-radius: 999px;\n  background: #f3f4f6;\n  color: #4b5563;\n  font-size: 10.5px;\n  line-height: 1.55;\n}\n\n.rm-root .rm-asr-detail {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 10px;\n  margin-top: 10px;\n}\n\n.rm-root .rm-asr-points strong {\n  color: #6b7280;\n  font-size: 10.5px;\n  font-weight: 600;\n}\n\n.rm-root .rm-asr-points ul {\n  margin: 3px 0 0;\n  padding: 0;\n  list-style: none;\n}\n\n.rm-root .rm-asr-points li {\n  position: relative;\n  margin: 2px 0;\n  padding-left: 10px;\n  color: #4b5563;\n  font-size: 11px;\n  line-height: 1.6;\n}\n\n.rm-root .rm-asr-points li::before {\n  position: absolute;\n  top: 0.68em;\n  left: 1px;\n  width: 3px;\n  height: 3px;\n  border-radius: 50%;\n  background: #9ca3af;\n  content: '';\n}\n\n.rm-root .rm-asr-bestfor {\n  margin: 9px 0 0;\n  padding: 6px 8px;\n  border-left: 2px solid #cbd5e1;\n  border-radius: 0 6px 6px 0;\n  background: #fafafa;\n  color: #4b5563;\n  font-size: 11px;\n  line-height: 1.6;\n}\n\n.rm-root .rm-asr-bestfor strong {\n  color: #374151;\n  font-weight: 600;\n}\n\n.rm-root .rm-asr-speed-detail {\n  display: block;\n  margin-top: 2px;\n  color: var(--rm-faint);\n  font-size: 10.5px;\n}\n\n.rm-root .rm-asr-card-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin-top: 10px;\n  padding-top: 9px;\n  border-top: 1px dashed #edf0f4;\n}\n\n.rm-root .rm-asr-card-actions {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 7px;\n}\n\n.rm-root .rm-asr-select {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n\n.rm-root .rm-asr-radio {\n  position: relative;\n  display: inline-block;\n  width: 12px;\n  height: 12px;\n  border: 1.5px solid #9ca3af;\n  border-radius: 50%;\n  background: transparent;\n}\n\n.rm-root .rm-asr-select.accent .rm-asr-radio {\n  border-color: var(--rm-accent);\n}\n\n.rm-root .rm-asr-select.accent .rm-asr-radio::after {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 5px;\n  height: 5px;\n  border-radius: 50%;\n  background: var(--rm-accent);\n  content: '';\n}\n\n.rm-root .rm-asr-warning {\n  margin: 8px 0 0;\n  padding: 6px 8px;\n  border-radius: 6px;\n  background: #fffbeb;\n  color: var(--rm-amber);\n  font-size: 10.5px;\n  line-height: 1.6;\n}\n\n.rm-root .rm-asr-bench {\n  margin-top: 13px;\n  padding: 11px 12px;\n  border: 1px solid #edf0f4;\n  border-radius: 9px;\n  background: #fbfcfe;\n}\n\n.rm-root .rm-asr-bench-head {\n  display: flex;\n  align-items: baseline;\n  flex-wrap: wrap;\n  gap: 4px 8px;\n}\n\n.rm-root .rm-asr-bench-head strong {\n  color: #374151;\n  font-size: 11.5px;\n  font-weight: 600;\n}\n\n.rm-root .rm-asr-bench-head small {\n  color: var(--rm-faint);\n  font-size: 10px;\n  line-height: 1.55;\n}\n\n.rm-root .rm-asr-table-wrap {\n  margin-top: 7px;\n  overflow-x: auto;\n}\n\n.rm-root .rm-asr-table {\n  width: 100%;\n  min-width: 480px;\n  border-collapse: collapse;\n  font-size: 10.5px;\n}\n\n.rm-root .rm-asr-table th,\n.rm-root .rm-asr-table td {\n  padding: 5px 7px;\n  border-bottom: 1px solid #edf0f4;\n  text-align: right;\n  white-space: nowrap;\n}\n\n.rm-root .rm-asr-table thead th {\n  color: #6b7280;\n  font-weight: 500;\n}\n\n.rm-root .rm-asr-table th:first-child {\n  text-align: left;\n}\n\n.rm-root .rm-asr-table tbody th {\n  color: #374151;\n  font-weight: 500;\n}\n\n.rm-root .rm-asr-table tbody tr.selected {\n  background: #eff6ff;\n}\n\n.rm-root .rm-asr-table td {\n  color: #4b5563;\n  font-variant-numeric: tabular-nums;\n}\n\n.rm-root .rm-asr-table td.best {\n  color: #15803d;\n  font-weight: 600;\n}\n\n.rm-root .rm-asr-table tbody tr:last-child th,\n.rm-root .rm-asr-table tbody tr:last-child td {\n  border-bottom: 0;\n}\n\n.rm-root .rm-asr-bench-note {\n  margin: 5px 0 0;\n  color: var(--rm-faint);\n  font-size: 10px;\n  line-height: 1.6;\n}\n\n.rm-root .rm-asr-bench-note a {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  margin-left: 5px;\n  color: var(--rm-accent-deep);\n  text-decoration: none;\n}\n\n.rm-root .rm-asr-bench-note a:hover {\n  text-decoration: underline;\n}\n\n@media (max-width: 720px) {\n  .rm-root .rm-asr-detail {\n    grid-template-columns: 1fr;\n  }\n\n  .rm-root .rm-asr-final-state {\n    width: 100%;\n    margin-left: 0;\n  }\n}\n\n/* Home audio import: hidden file input and shared progress display. */\n.rm-root .rm-import-input {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip: rect(0 0 0 0);\n  white-space: nowrap;\n}\n\n\n.rm-root .rm-import-progress {\n  position: relative;\n  width: 100%;\n  height: 4px;\n  overflow: hidden;\n  border-radius: 99px;\n  background: #e5edf9;\n}\n\n.rm-root .rm-import-progress-bar {\n  height: 100%;\n  border-radius: inherit;\n  background: var(--rm-accent);\n  transition: width 0.18s ease;\n}\n\n.rm-root .rm-import-progress-bar.indeterminate {\n  width: 34%;\n  animation: rm-import-slide 1.25s ease-in-out infinite;\n}\n\n@keyframes rm-import-slide {\n  0% {\n    transform: translateX(-110%);\n  }\n  100% {\n    transform: translateX(310%);\n  }\n}\n\n\n.rm-root .rm-import-detail-box {\n  margin: 10px 0 0;\n  padding: 11px 13px;\n  border: 1px solid #bfdbfe;\n  border-radius: 10px;\n  background: #f8fbff;\n}\n\n.rm-root .rm-import-detail-box.error {\n  border-color: #fde68a;\n  background: #fffbeb;\n}\n\n.rm-root .rm-import-detail-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-import-detail-box.error .rm-import-detail-row {\n  align-items: flex-start;\n  color: #b45309;\n}\n\n.rm-root .rm-import-detail-row > svg {\n  flex: none;\n}\n\n.rm-root .rm-import-detail-text {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  min-width: 0;\n  font-size: 12px;\n  font-weight: 600;\n  line-height: 1.5;\n}\n\n.rm-root .rm-import-detail-text small {\n  color: var(--rm-muted);\n  font-size: 10.5px;\n  font-weight: 400;\n  line-height: 1.6;\n}\n\n.rm-root .rm-import-detail-pct {\n  flex: none;\n  color: var(--rm-accent-deep);\n  font-size: 10.5px;\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n}\n\n.rm-root .rm-import-detail-box .rm-import-progress {\n  margin-top: 8px;\n  background: #dbeafe;\n}\n\n.rm-root .rm-import-detail-note {\n  margin: 6px 0 0;\n  color: var(--rm-muted);\n  font-size: 10.5px;\n  line-height: 1.65;\n}\n\n\n.rm-root .rm-asr-reset {\n  padding: 2px 7px;\n  font-size: 10px;\n  line-height: 1.6;\n}\n\n.rm-root .rm-asr-confirm {\n  margin-top: 12px;\n  padding: 12px 13px;\n  border: 1px solid #bfdbfe;\n  border-radius: 10px;\n  background: #eff6ff;\n}\n\n.rm-root .rm-asr-confirm-head {\n  display: flex;\n  align-items: baseline;\n  flex-wrap: wrap;\n  gap: 4px 8px;\n}\n\n.rm-root .rm-asr-confirm-head strong {\n  color: #1e3a8a;\n  font-size: 12.5px;\n  font-weight: 650;\n}\n\n.rm-root .rm-asr-confirm-head span {\n  color: #64748b;\n  font-size: 10.5px;\n}\n\n.rm-root .rm-asr-confirm-flow {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 7px;\n  margin-top: 9px;\n  color: #1e3a8a;\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.rm-root .rm-asr-confirm-flow b {\n  color: #60a5fa;\n  font-weight: 400;\n}\n\n.rm-root .rm-asr-confirm-list {\n  display: grid;\n  grid-template-columns: 38px 1fr;\n  gap: 4px 8px;\n  margin: 9px 0 0;\n  padding: 8px 0 0;\n  border-top: 1px solid #dbeafe;\n  font-size: 11px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-asr-confirm-list dt {\n  color: #64748b;\n  font-weight: 500;\n}\n\n.rm-root .rm-asr-confirm-list dd {\n  margin: 0;\n  color: #334155;\n}\n\n.rm-root .rm-asr-confirm-actions {\n  display: flex;\n  justify-content: flex-end;\n  flex-wrap: wrap;\n  gap: 7px;\n  margin-top: 10px;\n}\n\n/* Inline correction of a finalized transcript segment */\n.rm-root .rm-caption-text.rm-caption-editable {\n  margin: -1px -4px;\n  padding: 1px 4px;\n  border-radius: 5px;\n  cursor: text;\n  transition: background-color 140ms ease;\n}\n\n.rm-root .rm-caption-text.rm-caption-editable:hover {\n  background: rgba(37, 99, 235, 0.055);\n}\n\n@media (hover: none) {\n  .rm-root .rm-caption-text.rm-caption-editable {\n    cursor: default;\n  }\n}\n\n.rm-root .rm-caption-editor {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  min-width: 0;\n}\n\n.rm-root .rm-caption-editor-input {\n  display: block;\n  width: 100%;\n  min-height: 32px;\n  margin: 0;\n  padding: 6px 9px;\n  border: 1px solid #93b9fa;\n  border-radius: 8px;\n  outline: none;\n  background: #ffffff;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.09);\n  color: #1f2937;\n  font: inherit;\n  font-size: 13.5px;\n  line-height: 1.7;\n  resize: none;\n  overflow-y: auto;\n}\n\n.rm-root .rm-caption-editor-input:read-only {\n  opacity: 0.78;\n}\n\n.rm-root .rm-caption-editor-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  min-height: 25px;\n}\n\n.rm-root .rm-caption-editor-note {\n  min-width: 0;\n  color: #8b93a1;\n  font-size: 10.5px;\n  line-height: 1.5;\n}\n\n.rm-root .rm-caption-editor-note.error {\n  color: #b42318;\n}\n\n.rm-root .rm-caption-editor-actions {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  gap: 4px;\n}\n\n.rm-root .rm-caption-editor-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 25px;\n  height: 25px;\n  padding: 0;\n  border: 1px solid transparent;\n  border-radius: 6px;\n  cursor: pointer;\n  line-height: 1;\n  transition: background-color 120ms ease, color 120ms ease, opacity 120ms ease;\n}\n\n.rm-root .rm-caption-editor-btn.cancel {\n  background: #f3f4f6;\n  color: #5b6473;\n}\n\n.rm-root .rm-caption-editor-btn.cancel:hover:not(:disabled) {\n  background: #e5e7eb;\n  color: #111827;\n}\n\n.rm-root .rm-caption-editor-btn.save {\n  background: #2563eb;\n  color: #ffffff;\n}\n\n.rm-root .rm-caption-editor-btn.save:hover:not(:disabled) {\n  background: #1d4ed8;\n}\n\n.rm-root .rm-caption-editor-btn:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n\n.rm-root .rm-caption-editor-btn:focus-visible {\n  outline: 2px solid #2563eb;\n  outline-offset: 2px;\n}\n\n/* DSH frame-wide floating recording control (shell.overlay slot) */\n.rm-float-control,\n.rm-float-control * {\n  box-sizing: border-box;\n}\n\n.rm-float-control {\n  position: fixed;\n  right: 26px;\n  bottom: 24px;\n  z-index: 30;\n  display: flex;\n  flex-direction: column;\n  width: 396px;\n  max-width: calc(100vw - 32px);\n  padding: 16px 18px 14px;\n  border: 1px solid rgba(15, 23, 42, 0.12);\n  border-radius: 22px;\n  background: rgba(255, 255, 255, 0.985);\n  box-shadow: 0 30px 60px -24px rgba(15, 23, 42, 0.34), 0 8px 22px -14px rgba(15, 23, 42, 0.16);\n  color: #111827;\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif;\n  font-size: 13px;\n  line-height: 1.5;\n  text-align: left;\n  pointer-events: auto;\n  cursor: pointer;\n  -webkit-user-select: none;\n  user-select: none;\n  animation: rmFloatControlIn 180ms ease-out;\n}\n\n.rm-float-control button {\n  font: inherit;\n  -webkit-tap-highlight-color: transparent;\n}\n\n.rm-float-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  min-width: 0;\n}\n\n.rm-float-heading {\n  display: flex;\n  flex: 1 1 auto;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n\n.rm-float-dot {\n  flex: none;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: #2563eb;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);\n  animation: rmFloatPulse 1.6s ease-in-out infinite;\n}\n\n.rm-float-control.is-paused .rm-float-dot {\n  background: #d97706;\n  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);\n  animation: none;\n}\n\n.rm-float-status {\n  display: flex;\n  align-items: baseline;\n  gap: 8px;\n  min-width: 0;\n  font-size: 11.5px;\n}\n\n.rm-float-status strong {\n  flex: none;\n  color: #1d4ed8;\n  font-size: 11.5px;\n  font-weight: 650;\n  letter-spacing: 0.01em;\n}\n\n.rm-float-control.is-paused .rm-float-status strong {\n  color: #b45309;\n}\n\n.rm-float-title {\n  overflow: hidden;\n  max-width: 142px;\n  color: #98a2b3;\n  font-size: 11px;\n  font-weight: 400;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.rm-float-head-actions {\n  display: flex;\n  flex: none;\n  align-items: center;\n  gap: 5px;\n}\n\n.rm-float-hide-wrap {\n  position: relative;\n  display: flex;\n  flex: none;\n}\n\n.rm-float-hide {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 26px;\n  height: 26px;\n  padding: 0;\n  border: 1px solid transparent;\n  border-radius: 999px;\n  background: transparent;\n  color: #7b8aa0;\n  line-height: 1;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;\n}\n\n.rm-float-hide:hover:not(:disabled),\n.rm-float-hide.is-open {\n  border-color: #dbe5f5;\n  background: #edf4ff;\n  color: #2453b8;\n}\n\n.rm-float-hide:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n\n.rm-float-hide:focus-visible {\n  outline: 2px solid #2563eb;\n  outline-offset: 2px;\n}\n\n.rm-float-hide-menu {\n  position: absolute;\n  right: 0;\n  bottom: calc(100% + 8px);\n  z-index: 6;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  width: 238px;\n  padding: 6px;\n  border: 1px solid rgba(15, 23, 42, 0.11);\n  border-radius: 12px;\n  background: #fff;\n  box-shadow: 0 16px 36px -14px rgba(15, 23, 42, 0.26), 0 2px 6px rgba(15, 23, 42, 0.05);\n  cursor: default;\n  animation: rmFloatMenuIn 120ms ease-out;\n}\n\n.rm-float-hide-option {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 3px;\n  width: 100%;\n  padding: 8px 10px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: #111827;\n  text-align: left;\n  cursor: pointer;\n}\n\n.rm-float-hide-option:hover:not(:disabled) {\n  background: #f2f6fc;\n}\n\n.rm-float-hide-option:focus-visible {\n  outline: 2px solid #2563eb;\n  outline-offset: -2px;\n}\n\n.rm-float-hide-option:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n\n.rm-float-hide-option strong {\n  font-size: 12.5px;\n  font-weight: 650;\n  line-height: 1.4;\n}\n\n.rm-float-hide-option small {\n  color: #6b7a90;\n  font-size: 10.5px;\n  font-weight: 400;\n  line-height: 1.45;\n}\n\n.rm-float-hide-divider {\n  display: block;\n  height: 1px;\n  margin: 3px 4px;\n  background: #edf1f6;\n}\n\n@keyframes rmFloatMenuIn {\n  from {\n    opacity: 0;\n    transform: translateY(4px) scale(0.98);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n.rm-float-return {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  gap: 2px;\n  height: 26px;\n  padding: 0 7px 0 10px;\n  border: 1px solid #dbe5f5;\n  border-radius: 999px;\n  background: #f6f9ff;\n  color: #2453b8;\n  font-size: 11px;\n  font-weight: 600;\n  line-height: 1;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n\n.rm-float-return:hover {\n  border-color: #bfd3f7;\n  background: #edf4ff;\n}\n\n.rm-float-return:focus-visible,\n.rm-float-action:focus-visible {\n  outline: 2px solid #2563eb;\n  outline-offset: 2px;\n}\n\n.rm-float-text {\n  display: -webkit-box;\n  overflow: hidden;\n  min-height: 66px;\n  max-height: 99px;\n  margin: 8px 0 9px;\n  color: #111827;\n  font-size: 22px;\n  font-weight: 600;\n  line-height: 1.5;\n  letter-spacing: -0.02em;\n  overflow-wrap: anywhere;\n  word-break: break-word;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 3;\n  line-clamp: 3;\n}\n\n.rm-float-control.is-paused .rm-float-text {\n  color: #64748b;\n  font-weight: 500;\n}\n\n.rm-float-wave {\n  display: flex;\n  align-items: center;\n  gap: 3px;\n  height: 42px;\n  margin: 0 0 12px;\n  padding: 0 1px 12px;\n  border-bottom: 1px solid rgba(15, 23, 42, 0.07);\n  overflow: hidden;\n}\n\n.rm-float-wave span {\n  flex: 1 1 2px;\n  min-width: 2px;\n  max-width: 4px;\n  border-radius: 4px;\n  background: linear-gradient(180deg, #c7dcfd 0%, #6d9ef0 100%);\n  opacity: 0.85;\n  transform-origin: center;\n  animation: rmFloatWave 1.05s ease-in-out infinite alternate;\n}\n\n.rm-float-control.is-paused .rm-float-wave span {\n  background: #cbd5e1;\n  opacity: 0.5;\n  animation: none;\n  transform: scaleY(0.55);\n}\n\n.rm-float-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n}\n\n.rm-float-time {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  gap: 6px;\n  color: #5b6473;\n  font-size: 13px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0.01em;\n}\n\n.rm-float-actions {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n}\n\n.rm-float-action {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 13px;\n  border: 1px solid transparent;\n  border-radius: 12px;\n  font-size: 12.5px;\n  font-weight: 600;\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, opacity 120ms ease;\n}\n\n.rm-float-action.primary {\n  border-color: #dbe7ff;\n  background: #eef4ff;\n  color: #1d4ed8;\n}\n\n.rm-float-action.primary:hover:not(:disabled) {\n  border-color: #bfd4ff;\n  background: #e3eeff;\n}\n\n.rm-float-action.stop {\n  border-color: #e5e7eb;\n  background: #f3f4f6;\n  color: #273244;\n}\n\n.rm-float-action.stop:hover:not(:disabled) {\n  border-color: #fecaca;\n  background: #fef2f2;\n  color: #b42318;\n}\n\n.rm-float-action:disabled {\n  opacity: 0.52;\n  cursor: default;\n}\n\n.rm-float-error {\n  margin-top: 9px;\n  padding: 6px 8px;\n  border-radius: 8px;\n  background: #fef2f2;\n  color: #b42318;\n  font-size: 11.5px;\n  line-height: 1.5;\n}\n\n@keyframes rmFloatControlIn {\n  from {\n    opacity: 0;\n    transform: translateY(10px) scale(0.985);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0) scale(1);\n  }\n}\n\n@keyframes rmFloatWave {\n  from {\n    opacity: 0.5;\n    transform: scaleY(0.42);\n  }\n  to {\n    opacity: 0.95;\n    transform: scaleY(1);\n  }\n}\n\n@keyframes rmFloatPulse {\n  0%, 100% { opacity: 1; }\n  50% { opacity: 0.4; }\n}\n\n@media (max-width: 640px) {\n  .rm-float-control {\n    right: 12px;\n    bottom: 12px;\n    left: 12px;\n    width: auto;\n    max-width: none;\n    padding: 14px 14px 12px;\n    border-radius: 18px;\n  }\n\n  .rm-float-text {\n    min-height: 56px;\n    margin-top: 7px;\n    font-size: 19px;\n  }\n\n  .rm-float-title {\n    max-width: 100px;\n  }\n\n  .rm-float-action {\n    height: 34px;\n    padding: 0 10px;\n    font-size: 12px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .rm-float-control,\n  .rm-float-dot,\n  .rm-float-wave span {\n    animation: none;\n  }\n}\n\n/* Transcript export menu */\n.rm-export-wrap {\n  position: relative;\n  display: inline-flex;\n}\n\n.rm-export-toggle {\n  white-space: nowrap;\n}\n\n.rm-export-pop {\n  position: absolute;\n  top: calc(100% + 6px);\n  right: 0;\n  z-index: 80;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  min-width: 236px;\n  padding: 6px;\n  border: 1px solid var(--rm-line);\n  border-radius: 12px;\n  background: var(--rm-card);\n  box-shadow: 0 16px 36px -14px rgba(15, 23, 42, 0.26), 0 2px 6px rgba(15, 23, 42, 0.05);\n}\n\n.rm-export-option {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 3px;\n  width: 100%;\n  padding: 9px 10px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--rm-ink);\n  text-align: left;\n  cursor: pointer;\n}\n\n.rm-export-option:hover {\n  background: var(--rm-paper-deep);\n}\n\n.rm-export-option:focus-visible {\n  outline: 2px solid var(--rm-accent);\n  outline-offset: -2px;\n}\n\n.rm-export-option strong {\n  font-size: 12.5px;\n  font-weight: 650;\n}\n\n.rm-export-option small {\n  font-size: 10.5px;\n  line-height: 1.45;\n  color: var(--rm-muted);\n}\n\n/* First-run setup dialog */\n\n.rm-top-setup {\n  cursor: pointer;\n  font-family: inherit;\n}\n\n.rm-top-setup:hover {\n  border-color: var(--rm-line-strong);\n  background: var(--rm-card);\n}\n\n.rm-setup-backdrop {\n  z-index: 40;\n  background: rgba(15, 23, 42, 0.36);\n}\n\n.rm-setup-dialog {\n  width: min(730px, 100%);\n  max-height: 100%;\n  padding: 0;\n  overflow-y: auto;\n  border-radius: 18px;\n  background: #fff;\n  box-shadow: 0 28px 90px -22px rgba(15, 23, 42, 0.55);\n  animation: rm-setup-in 180ms ease-out;\n}\n\n@keyframes rm-setup-in {\n  from {\n    opacity: 0;\n    transform: translateY(6px) scale(0.992);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n.rm-setup-net {\n  padding: 15px 24px 13px;\n  border-bottom: 1px solid rgba(37, 99, 235, 0.11);\n  background: linear-gradient(120deg, #f8fbff 0%, #eef5ff 62%, #f7faff 100%);\n}\n\n.rm-setup-net-line {\n  display: flex;\n  align-items: flex-start;\n  gap: 10px;\n}\n\n.rm-setup-net-dot {\n  flex: none;\n  width: 8px;\n  height: 8px;\n  margin-top: 5px;\n  border-radius: 50%;\n  background: #c1c9d4;\n  box-shadow: 0 0 0 3px rgba(193, 201, 212, 0.18);\n}\n\n.rm-setup-net.ok .rm-setup-net-dot {\n  background: #1e9e6a;\n  box-shadow: 0 0 0 3px rgba(30, 158, 106, 0.14);\n}\n\n.rm-setup-net.pending .rm-setup-net-dot {\n  background: #d99a1f;\n  box-shadow: 0 0 0 3px rgba(217, 154, 31, 0.15);\n}\n\n.rm-setup-net.fail .rm-setup-net-dot {\n  background: var(--rm-red);\n  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.14);\n}\n\n.rm-setup-net-copy {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  color: #5f6f86;\n  font-size: 11.5px;\n  line-height: 1.55;\n}\n\n.rm-setup-net-copy strong {\n  color: #1f314d;\n  font-size: 13px;\n  font-weight: 650;\n}\n\n.rm-setup-probe {\n  flex: none;\n  height: 28px;\n  padding: 0 10px;\n  color: #1e4f9e;\n  background: rgba(255, 255, 255, 0.65);\n  border-color: rgba(37, 99, 235, 0.18);\n}\n\n.rm-setup-source-line {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px 10px;\n  margin-top: 10px;\n  padding-top: 10px;\n  border-top: 1px dashed rgba(37, 99, 235, 0.15);\n}\n\n.rm-setup-source-label {\n  flex: none;\n  color: #374a64;\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.rm-setup-source-select {\n  flex: 0 1 390px;\n  min-width: 0;\n  height: 33px;\n  padding: 0 29px 0 10px;\n  border: 1px solid rgba(37, 99, 235, 0.22);\n  border-radius: 8px;\n  outline: none;\n  background-color: rgba(255, 255, 255, 0.9);\n  color: #1e314b;\n  font-size: 12px;\n  text-overflow: ellipsis;\n}\n\n.rm-setup-source-select:focus-visible {\n  border-color: var(--rm-accent);\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);\n}\n\n.rm-setup-source-select:disabled {\n  opacity: 0.6;\n}\n\n.rm-setup-source-hint {\n  flex: 1 1 150px;\n  color: #75849b;\n  font-size: 11px;\n  line-height: 1.45;\n}\n\n.rm-setup-effective {\n  margin-top: 8px;\n  color: #516982;\n  font-size: 11px;\n  line-height: 1.5;\n  font-variant-numeric: tabular-nums;\n}\n\n.rm-setup-body {\n  padding: 20px 26px 22px;\n}\n\n.rm-setup-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  min-height: 28px;\n}\n\n.rm-setup-kicker {\n  color: var(--rm-accent);\n  font-size: 11px;\n  font-weight: 650;\n  letter-spacing: 0.04em;\n}\n\n.rm-setup-close {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 29px;\n  height: 29px;\n  margin-top: -7px;\n  margin-right: -7px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: #8a96a8;\n  cursor: pointer;\n}\n\n.rm-setup-close:hover {\n  background: #f1f4f9;\n  color: #344054;\n}\n\n.rm-setup-title {\n  margin: 3px 0 7px;\n  color: var(--rm-ink);\n  font-size: 23px;\n  font-weight: 650;\n  letter-spacing: -0.025em;\n  line-height: 1.35;\n}\n\n.rm-setup-lead {\n  max-width: 620px;\n  margin: 0 0 15px;\n  color: var(--rm-muted);\n  font-size: 12.5px;\n  line-height: 1.75;\n}\n\n.rm-setup-alert {\n  margin: 0 0 11px;\n  font-size: 12px;\n}\n\n.rm-setup-progress {\n  margin: 0 0 12px;\n  padding: 11px 14px 10px;\n  border: 1px solid rgba(37, 99, 235, 0.13);\n  border-radius: 12px;\n  background: #f8faff;\n}\n\n.rm-setup-progress-head {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 12px;\n  color: #2f4160;\n  font-size: 12px;\n  font-weight: 550;\n}\n\n.rm-setup-progress-head strong {\n  flex: none;\n  color: var(--rm-accent);\n  font-size: 12px;\n  font-weight: 650;\n  font-variant-numeric: tabular-nums;\n}\n\n.rm-setup-bar {\n  height: 6px;\n  margin: 8px 0 7px;\n  overflow: hidden;\n  border-radius: 999px;\n  background: rgba(37, 99, 235, 0.12);\n}\n\n.rm-setup-bar > span {\n  display: block;\n  height: 100%;\n  border-radius: inherit;\n  background: linear-gradient(90deg, #60a5fa, #2563eb);\n  transition: width 240ms ease;\n}\n\n.rm-setup-bar.indeterminate > span {\n  width: 36%;\n  animation: rm-setup-indeterminate 1.2s ease-in-out infinite;\n}\n\n@keyframes rm-setup-indeterminate {\n  from {\n    transform: translateX(-110%);\n  }\n  to {\n    transform: translateX(310%);\n  }\n}\n\n.rm-setup-progress-note {\n  display: block;\n  color: var(--rm-faint);\n  font-size: 11px;\n  line-height: 1.5;\n}\n\n.rm-setup-list {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n  overflow: hidden;\n  border: 1px solid var(--rm-line);\n  border-radius: 13px;\n  background: #fff;\n}\n\n.rm-setup-row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 12px 15px;\n}\n\n.rm-setup-row + .rm-setup-row {\n  border-top: 1px solid #eef1f5;\n}\n\n.rm-setup-row-icon {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 35px;\n  height: 35px;\n  border-radius: 10px;\n  background: var(--rm-accent-soft);\n  color: var(--rm-accent);\n}\n\n.rm-setup-row.ok .rm-setup-row-icon {\n  background: #f2f5f9;\n  color: #6a7b92;\n}\n\n.rm-setup-row-copy {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.rm-setup-row-title {\n  color: var(--rm-ink);\n  font-size: 13px;\n  font-weight: 600;\n  line-height: 1.45;\n}\n\n.rm-setup-row-desc {\n  color: var(--rm-muted);\n  font-size: 11.5px;\n  line-height: 1.55;\n  overflow-wrap: anywhere;\n}\n\n.rm-setup-status {\n  flex: none;\n  padding: 3px 8px;\n  border: 1px solid rgba(180, 83, 9, 0.15);\n  border-radius: 999px;\n  background: #fff7e6;\n  color: var(--rm-amber);\n  font-size: 10.5px;\n  font-weight: 600;\n  line-height: 1.5;\n  white-space: nowrap;\n}\n\n.rm-setup-status.ok {\n  border-color: rgba(29, 122, 70, 0.14);\n  background: var(--rm-green-soft);\n  color: var(--rm-green);\n}\n\n.rm-setup-status.warn {\n  border-color: rgba(180, 35, 24, 0.14);\n  background: var(--rm-red-soft);\n  color: var(--rm-red);\n}\n\n.rm-setup-footnote {\n  display: flex;\n  align-items: flex-start;\n  gap: 6px;\n  margin: 12px 0 0;\n  color: var(--rm-faint);\n  font-size: 11px;\n  line-height: 1.6;\n}\n\n.rm-setup-footnote svg {\n  flex: none;\n  margin-top: 2px;\n}\n\n.rm-setup-actions {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin-top: 17px;\n}\n\n.rm-setup-actions .rm-btn.accent {\n  height: 38px;\n  padding: 0 17px;\n  border-radius: 10px;\n  box-shadow: 0 8px 18px -12px rgba(37, 99, 235, 0.7);\n}\n\n.rm-setup-actions .rm-btn.ghost {\n  color: #526174;\n}\n\n.rm-setup-done-note {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  margin-right: auto;\n  color: var(--rm-green);\n  font-size: 12px;\n  font-weight: 600;\n}\n\n@media (max-width: 760px) {\n  .rm-setup-backdrop {\n    padding: 10px;\n  }\n  .rm-setup-net {\n    padding: 13px 16px 11px;\n  }\n  .rm-setup-body {\n    padding: 16px 16px 18px;\n  }\n  .rm-setup-title {\n    font-size: 20px;\n  }\n  .rm-setup-source-select {\n    flex-basis: 100%;\n  }\n  .rm-setup-probe {\n    align-self: center;\n  }\n}\n";
+  var __RM_CSS__ = ".rm-root {\n  --rm-paper: #ffffff;\n  --rm-paper-deep: #f3f5f7;\n  --rm-card: #ffffff;\n  --rm-ink: #111827;\n  --rm-muted: #6b7280;\n  --rm-faint: #8b93a1;\n  --rm-line: rgba(17, 24, 39, 0.1);\n  --rm-line-strong: rgba(17, 24, 39, 0.2);\n  --rm-accent: #2563eb;\n  --rm-accent-deep: #1d4ed8;\n  --rm-accent-soft: #eff6ff;\n  --rm-green: #1d7a46;\n  --rm-green-soft: #eef7f1;\n  --rm-amber: #b45309;\n  --rm-amber-soft: #fff7e6;\n  --rm-red: #b42318;\n  --rm-red-soft: #fef1ef;\n  --rm-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 24px -18px rgba(16, 24, 40, 0.24);\n  --rm-shadow-soft: 0 1px 2px rgba(16, 24, 40, 0.04);\n  --rm-serif: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif;\n  --rm-sans: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif;\n  --rm-mono: \"SFMono-Regular\", \"JetBrains Mono\", Menlo, Consolas, monospace;\n  position: relative;\n  height: 100%;\n  min-height: 0;\n  overflow: hidden;\n  color: var(--rm-ink);\n  font-family: var(--rm-sans);\n  font-size: 14px;\n  line-height: 1.55;\n  background: #ffffff;\n  color-scheme: light;\n}\n\n.rm-root * {\n  box-sizing: border-box;\n}\n\n.rm-root button,\n.rm-root input,\n.rm-root textarea,\n.rm-root select {\n  font: inherit;\n  color: inherit;\n}\n\n.rm-root button {\n  -webkit-tap-highlight-color: transparent;\n}\n\n.rm-root ::selection {\n  background: rgba(37, 99, 235, 0.16);\n}\n\n.rm-sr-only {\n  position: absolute !important;\n  width: 1px;\n  height: 1px;\n  padding: 0;\n  margin: -1px;\n  overflow: hidden;\n  clip: rect(0, 0, 0, 0);\n  white-space: nowrap;\n  border: 0;\n}\n\n.rm-home-scroll {\n  height: 100%;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  scrollbar-width: thin;\n  scrollbar-color: rgba(29, 27, 22, 0.22) transparent;\n}\n\n.rm-home-inner {\n  width: min(1180px, calc(100% - 64px));\n  margin: 0 auto;\n  padding: 28px 0 72px;\n}\n\n.rm-brand-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  margin-bottom: 32px;\n}\n\n.rm-brand {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-width: 0;\n}\n\n.rm-brand-mark {\n  width: 42px;\n  height: 42px;\n  display: grid;\n  place-items: center;\n  color: #fff8ef;\n  background: var(--rm-ink);\n  border-radius: 13px;\n  box-shadow: 4px 4px 0 rgba(232, 86, 46, 0.88);\n  flex: none;\n}\n\n.rm-brand-text {\n  display: flex;\n  flex-direction: column;\n  line-height: 1.22;\n}\n\n.rm-brand-name {\n  font-size: 17px;\n  font-weight: 700;\n  letter-spacing: 0.03em;\n}\n\n.rm-brand-caption {\n  margin-top: 3px;\n  font-family: var(--rm-mono);\n  font-size: 10px;\n  letter-spacing: 0.15em;\n  color: var(--rm-muted);\n  text-transform: uppercase;\n}\n\n.rm-brand-badge {\n  display: inline-flex;\n  align-items: center;\n  margin-left: 6px;\n  padding: 2px 8px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: 0.04em;\n  color: var(--rm-accent-deep);\n  background: var(--rm-accent-soft);\n  border: 1px solid rgba(232, 86, 46, 0.2);\n  border-radius: 999px;\n  white-space: nowrap;\n}\n\n.rm-top-meta {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n  justify-content: flex-end;\n}\n\n.rm-top-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 30px;\n  padding: 0 11px;\n  font-size: 12px;\n  color: var(--rm-muted);\n  background: rgba(255, 253, 248, 0.55);\n  border: 1px solid var(--rm-line);\n  border-radius: 999px;\n  white-space: nowrap;\n}\n\n.rm-top-pill.ok {\n  color: var(--rm-green);\n  background: rgba(232, 240, 235, 0.65);\n  border-color: rgba(38, 87, 74, 0.16);\n}\n\n.rm-top-pill.warn {\n  color: var(--rm-amber);\n  background: rgba(251, 241, 223, 0.72);\n  border-color: rgba(181, 118, 18, 0.2);\n}\n\n.rm-hero {\n  display: grid;\n  grid-template-columns: minmax(0, 1.04fr) minmax(380px, 0.96fr);\n  gap: clamp(28px, 4.6vw, 64px);\n  align-items: center;\n  min-height: 390px;\n}\n\n.rm-hero-copy {\n  padding: 12px 0 8px;\n  min-width: 0;\n}\n\n.rm-kicker {\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  margin-bottom: 20px;\n  font-family: var(--rm-mono);\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: 0.17em;\n  color: var(--rm-accent-deep);\n}\n\n.rm-kicker::before {\n  content: \"\";\n  width: 24px;\n  height: 1px;\n  background: var(--rm-accent);\n}\n\n.rm-hero-title {\n  margin: 0;\n  font-family: var(--rm-serif);\n  font-weight: 700;\n  font-size: clamp(40px, 5.2vw, 66px);\n  line-height: 1.16;\n  letter-spacing: -0.035em;\n  text-wrap: balance;\n}\n\n.rm-hero-title em {\n  position: relative;\n  display: inline-block;\n  font-style: normal;\n  color: var(--rm-accent);\n  white-space: nowrap;\n}\n\n.rm-hero-title em::after {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 2px;\n  height: 7px;\n  border-radius: 50%;\n  background: rgba(232, 86, 46, 0.16);\n  transform: rotate(-1.5deg);\n  z-index: -1;\n}\n\n.rm-hero-lead {\n  max-width: 510px;\n  margin: 22px 0 0;\n  font-size: 15px;\n  line-height: 1.9;\n  color: var(--rm-muted);\n}\n\n.rm-hero-features {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px 18px;\n  margin-top: 24px;\n  padding: 0;\n  list-style: none;\n  font-size: 12.5px;\n  color: #4e493f;\n}\n\n.rm-hero-features li {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n\n.rm-hero-features li::before {\n  content: \"\";\n  width: 4px;\n  height: 4px;\n  border-radius: 50%;\n  background: var(--rm-accent);\n}\n\n.rm-console-card {\n  position: relative;\n  overflow: hidden;\n  padding: 25px 25px 21px;\n  background: var(--rm-card);\n  border: 1px solid rgba(29, 27, 22, 0.11);\n  border-radius: 28px;\n  box-shadow: var(--rm-shadow);\n}\n\n.rm-console-card::before {\n  content: \"\";\n  position: absolute;\n  width: 180px;\n  height: 180px;\n  right: -70px;\n  top: -70px;\n  border: 1px solid rgba(232, 86, 46, 0.16);\n  border-radius: 50%;\n  box-shadow: 0 0 0 26px rgba(232, 86, 46, 0.045), 0 0 0 54px rgba(232, 86, 46, 0.025);\n  pointer-events: none;\n}\n\n.rm-console-head {\n  position: relative;\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 12px;\n  margin-bottom: 18px;\n}\n\n.rm-console-eyebrow {\n  margin-bottom: 5px;\n  font-family: var(--rm-mono);\n  font-size: 10px;\n  letter-spacing: 0.16em;\n  color: var(--rm-faint);\n}\n\n.rm-console-title {\n  margin: 0;\n  font-family: var(--rm-serif);\n  font-size: 22px;\n  line-height: 1.3;\n  letter-spacing: -0.02em;\n}\n\n.rm-console-stamp {\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: 44px;\n  height: 44px;\n  color: var(--rm-accent-deep);\n  border: 1px dashed rgba(232, 86, 46, 0.45);\n  border-radius: 50%;\n  transform: rotate(8deg);\n  font-family: var(--rm-serif);\n  font-size: 12px;\n  line-height: 1.15;\n  text-align: center;\n}\n\n.rm-record-btn {\n  position: relative;\n  width: 100%;\n  min-height: 68px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 14px;\n  padding: 12px 26px;\n  border: 0;\n  border-radius: 19px;\n  color: #fffaf3;\n  background: linear-gradient(132deg, #f06a3f 0%, #e5542b 48%, #d4431e 100%);\n  box-shadow: 0 16px 28px -16px rgba(196, 63, 24, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.22);\n  cursor: pointer;\n  font-size: 19px;\n  font-weight: 700;\n  letter-spacing: 0.045em;\n  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;\n}\n\n.rm-record-btn:hover:not(:disabled) {\n  transform: translateY(-2px);\n  filter: saturate(1.04);\n  box-shadow: 0 22px 34px -16px rgba(196, 63, 24, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.22);\n}\n\n.rm-record-btn:active:not(:disabled) {\n  transform: translateY(0) scale(0.99);\n}\n\n.rm-record-btn:focus-visible,\n.rm-btn:focus-visible,\n.rm-meeting-row:focus-visible,\n.rm-tab:focus-visible,\n.rm-icon-btn:focus-visible,\n.rm-roster-chip:focus-visible,\n.rm-back-btn:focus-visible,\n.rm-speaker-btn:focus-visible {\n  outline: 2px solid var(--rm-accent);\n  outline-offset: 3px;\n}\n\n.rm-record-btn:disabled {\n  cursor: default;\n  opacity: 0.84;\n}\n\n.rm-record-btn-icon {\n  display: grid;\n  place-items: center;\n  width: 39px;\n  height: 39px;\n  border-radius: 50%;\n  background: rgba(255, 250, 243, 0.18);\n  box-shadow: inset 0 0 0 1px rgba(255, 250, 243, 0.32);\n}\n\n.rm-record-btn .rm-record-hint {\n  display: block;\n  margin-top: 2px;\n  font-size: 11px;\n  font-weight: 500;\n  letter-spacing: 0.03em;\n  opacity: 0.82;\n}\n\n.rm-record-btn .rm-record-label {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  line-height: 1.25;\n}\n\n.rm-source-grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 10px;\n  margin-top: 14px;\n}\n\n.rm-source-card {\n  position: relative;\n  display: flex;\n  align-items: flex-start;\n  gap: 10px;\n  min-width: 0;\n  padding: 12px 11px;\n  border: 1px solid var(--rm-line);\n  border-radius: 14px;\n  background: rgba(248, 244, 236, 0.6);\n  cursor: pointer;\n  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;\n}\n\n.rm-source-card:hover {\n  border-color: rgba(29, 27, 22, 0.25);\n}\n\n.rm-source-card.checked {\n  background: #fffaf4;\n  border-color: rgba(232, 86, 46, 0.42);\n  box-shadow: inset 0 0 0 1px rgba(232, 86, 46, 0.07);\n}\n\n.rm-source-card.disabled {\n  opacity: 0.55;\n  cursor: not-allowed;\n}\n\n.rm-source-card:focus-within {\n  outline: 2px solid var(--rm-accent);\n  outline-offset: 2px;\n}\n\n.rm-source-check {\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: 18px;\n  height: 18px;\n  margin-top: 1px;\n  border: 1.5px solid var(--rm-line-strong);\n  border-radius: 5px;\n  color: transparent;\n  background: rgba(255, 253, 248, 0.8);\n  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;\n}\n\n.rm-source-card.checked .rm-source-check {\n  color: #fffaf3;\n  background: var(--rm-accent);\n  border-color: var(--rm-accent);\n}\n\n.rm-source-copy {\n  min-width: 0;\n}\n\n.rm-source-name {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 13.5px;\n  font-weight: 600;\n  line-height: 1.35;\n}\n\n.rm-source-desc {\n  margin-top: 2px;\n  font-size: 11.5px;\n  line-height: 1.5;\n  color: var(--rm-muted);\n}\n\n.rm-console-note {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  margin-top: 15px;\n  font-size: 11.5px;\n  color: var(--rm-faint);\n}\n\n.rm-model-box {\n  margin-top: 13px;\n  padding: 11px 12px;\n  border: 1px solid rgba(181, 118, 18, 0.2);\n  border-radius: 13px;\n  background: var(--rm-amber-soft);\n  font-size: 12px;\n  color: #785310;\n}\n\n.rm-model-box.ready {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  border-color: var(--rm-line);\n  background: rgba(248, 244, 236, 0.7);\n  color: var(--rm-muted);\n}\n\n.rm-inline-link {\n  padding: 0;\n  border: 0;\n  background: none;\n  color: var(--rm-accent-deep);\n  font-weight: 600;\n  cursor: pointer;\n  text-decoration: underline;\n  text-decoration-color: rgba(186, 55, 23, 0.35);\n  text-underline-offset: 3px;\n}\n\n.rm-inline-link:hover {\n  color: var(--rm-accent);\n}\n\n.rm-inline-link:disabled {\n  opacity: 0.55;\n  cursor: default;\n}\n\n.rm-progress {\n  height: 5px;\n  margin-top: 9px;\n  overflow: hidden;\n  border-radius: 99px;\n  background: rgba(120, 83, 16, 0.13);\n}\n\n.rm-progress-bar {\n  height: 100%;\n  width: 0;\n  max-width: 100%;\n  border-radius: inherit;\n  background: linear-gradient(90deg, #c88b2d, #e8562e);\n  transition: width 300ms ease;\n}\n\n.rm-progress.indeterminate .rm-progress-bar {\n  width: 36% !important;\n  animation: rm-indeterminate 1.4s ease-in-out infinite;\n}\n\n@keyframes rm-indeterminate {\n  0% { transform: translateX(-110%); }\n  100% { transform: translateX(310%); }\n}\n\n.rm-spin {\n  animation: rm-spin 1s linear infinite;\n}\n\n@keyframes rm-spin {\n  to { transform: rotate(360deg); }\n}\n\n.rm-history {\n  margin-top: 48px;\n}\n\n.rm-section-head {\n  display: flex;\n  align-items: flex-end;\n  justify-content: space-between;\n  gap: 18px;\n  margin-bottom: 17px;\n}\n\n.rm-section-title-wrap {\n  display: flex;\n  align-items: baseline;\n  gap: 10px;\n  flex-wrap: wrap;\n}\n\n.rm-section-title {\n  margin: 0;\n  font-family: var(--rm-serif);\n  font-size: 25px;\n  font-weight: 700;\n  letter-spacing: -0.025em;\n}\n\n.rm-count-pill {\n  display: inline-grid;\n  place-items: center;\n  min-width: 24px;\n  height: 21px;\n  padding: 0 7px;\n  border: 1px solid var(--rm-line);\n  border-radius: 999px;\n  font-family: var(--rm-mono);\n  font-size: 11px;\n  color: var(--rm-muted);\n}\n\n.rm-section-sub {\n  font-size: 12px;\n  color: var(--rm-faint);\n}\n\n.rm-meeting-list {\n  display: flex;\n  flex-direction: column;\n  gap: 9px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.rm-meeting-row {\n  position: relative;\n  width: 100%;\n  display: grid;\n  grid-template-columns: 64px minmax(0, 1fr) auto;\n  align-items: center;\n  gap: 18px;\n  padding: 17px 20px 17px 16px;\n  text-align: left;\n  border: 1px solid var(--rm-line);\n  border-radius: 19px;\n  background: rgba(255, 253, 248, 0.68);\n  cursor: pointer;\n  transition: transform 170ms ease, background 170ms ease, border-color 170ms ease, box-shadow 170ms ease;\n}\n\n.rm-meeting-row:hover {\n  transform: translateY(-2px);\n  background: var(--rm-card);\n  border-color: rgba(232, 86, 46, 0.3);\n  box-shadow: var(--rm-shadow-soft);\n}\n\n.rm-date-block {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  height: 58px;\n  border-right: 1px solid var(--rm-line);\n  color: var(--rm-muted);\n  line-height: 1.1;\n}\n\n.rm-date-day {\n  font-family: var(--rm-serif);\n  font-size: 27px;\n  font-weight: 700;\n  color: var(--rm-ink);\n  letter-spacing: -0.04em;\n}\n\n.rm-date-month {\n  margin-top: 5px;\n  font-family: var(--rm-mono);\n  font-size: 9px;\n  letter-spacing: 0.09em;\n  color: var(--rm-faint);\n}\n\n.rm-row-main {\n  min-width: 0;\n}\n\n.rm-row-top {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n\n.rm-row-title {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-size: 15px;\n  font-weight: 650;\n  letter-spacing: -0.01em;\n}\n\n.rm-row-excerpt {\n  display: block;\n  max-width: 100%;\n  margin-top: 4px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-size: 12.5px;\n  color: var(--rm-muted);\n}\n\n.rm-row-meta {\n  display: flex;\n  align-items: center;\n  gap: 7px 12px;\n  flex-wrap: wrap;\n  margin-top: 7px;\n  font-size: 11.5px;\n  color: var(--rm-faint);\n}\n\n.rm-row-meta span {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n}\n\n.rm-row-side {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  padding-left: 8px;\n}\n\n.rm-row-duration {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n  gap: 3px;\n  font-family: var(--rm-mono);\n  font-size: 12px;\n  color: var(--rm-muted);\n  white-space: nowrap;\n}\n\n.rm-row-duration small {\n  font-size: 9px;\n  letter-spacing: 0.10em;\n  color: var(--rm-faint);\n}\n\n.rm-row-arrow {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n  min-width: 82px;\n  height: 34px;\n  padding: 0 11px 0 12px;\n  border: 1px solid var(--rm-line);\n  border-radius: 999px;\n  color: var(--rm-muted);\n  font-size: 11px;\n  font-weight: 600;\n  white-space: nowrap;\n  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, transform 160ms ease;\n}\n\n.rm-meeting-row:hover .rm-row-arrow {\n  color: #fffaf3;\n  background: var(--rm-ink);\n  border-color: var(--rm-ink);\n  transform: translateX(2px);\n}\n\n.rm-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  flex: none;\n  height: 21px;\n  padding: 0 7px;\n  border-radius: 6px;\n  font-size: 10.5px;\n  font-weight: 600;\n  letter-spacing: 0.01em;\n  color: var(--rm-muted);\n  background: rgba(29, 27, 22, 0.055);\n  white-space: nowrap;\n}\n\n.rm-chip.accent {\n  color: var(--rm-accent-deep);\n  background: var(--rm-accent-soft);\n}\n\n.rm-chip.green {\n  color: var(--rm-green);\n  background: var(--rm-green-soft);\n}\n\n.rm-chip.amber {\n  color: var(--rm-amber);\n  background: var(--rm-amber-soft);\n}\n\n.rm-empty-history {\n  display: flex;\n  align-items: center;\n  gap: 25px;\n  padding: 30px 34px;\n  border: 1px dashed var(--rm-line-strong);\n  border-radius: 22px;\n  background: rgba(255, 253, 248, 0.35);\n}\n\n.rm-empty-art {\n  position: relative;\n  flex: none;\n  width: 78px;\n  height: 78px;\n  border-radius: 50%;\n  background: var(--rm-accent-soft);\n  color: var(--rm-accent);\n  display: grid;\n  place-items: center;\n}\n\n.rm-empty-art::before,\n.rm-empty-art::after {\n  content: \"\";\n  position: absolute;\n  border: 1px solid rgba(232, 86, 46, 0.2);\n  border-radius: 50%;\n}\n\n.rm-empty-art::before {\n  inset: -10px;\n}\n\n.rm-empty-art::after {\n  inset: -22px;\n  border-color: rgba(232, 86, 46, 0.09);\n}\n\n.rm-empty-title {\n  margin: 0 0 5px;\n  font-family: var(--rm-serif);\n  font-size: 19px;\n  font-weight: 700;\n}\n\n.rm-empty-text {\n  margin: 0;\n  font-size: 12.5px;\n  line-height: 1.7;\n  color: var(--rm-muted);\n}\n\n.rm-active-banner {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  margin-bottom: 13px;\n  padding: 12px 16px;\n  border: 1px solid rgba(38, 87, 74, 0.2);\n  border-radius: 15px;\n  background: var(--rm-green-soft);\n  color: var(--rm-green);\n  font-size: 12.5px;\n}\n\n.rm-active-banner strong {\n  font-weight: 700;\n}\n\n.rm-toast {\n  position: absolute;\n  left: 50%;\n  bottom: 24px;\n  z-index: 50;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  max-width: min(560px, calc(100% - 36px));\n  padding: 12px 14px 12px 16px;\n  border: 1px solid var(--rm-line);\n  border-radius: 14px;\n  background: var(--rm-ink);\n  color: #fdf7ec;\n  box-shadow: 0 14px 38px -12px rgba(29, 27, 22, 0.5);\n  transform: translateX(-50%);\n  font-size: 12.5px;\n  line-height: 1.6;\n}\n\n.rm-toast.error {\n  background: #7f2e22;\n  border-color: rgba(255, 255, 255, 0.12);\n}\n\n.rm-toast.success {\n  background: #214b3f;\n  border-color: rgba(255, 255, 255, 0.12);\n}\n\n.rm-toast-action {\n  flex: none;\n  padding: 4px 9px;\n  border: 1px solid rgba(255, 255, 255, 0.28);\n  border-radius: 7px;\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.rm-toast-close {\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: 24px;\n  height: 24px;\n  padding: 0;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n  opacity: 0.75;\n}\n\n/* ---------- Recording / detail workspace ---------- */\n\n.rm-detail {\n  height: 100%;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n  padding: 18px 22px 18px;\n}\n\n.rm-detail-top {\n  flex: none;\n  padding: 2px 2px 14px;\n  border-bottom: 1px solid var(--rm-line);\n}\n\n.rm-detail-top-row {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 18px;\n}\n\n.rm-detail-heading {\n  display: flex;\n  align-items: flex-start;\n  gap: 13px;\n  min-width: 0;\n  flex: 1;\n}\n\n.rm-back-btn {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  height: 34px;\n  margin-top: 2px;\n  padding: 0 10px 0 7px;\n  border: 1px solid var(--rm-line);\n  border-radius: 10px;\n  background: rgba(255, 253, 248, 0.55);\n  color: var(--rm-muted);\n  font-size: 12px;\n  cursor: pointer;\n  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;\n}\n\n.rm-back-btn:hover {\n  background: var(--rm-card);\n  color: var(--rm-ink);\n  border-color: var(--rm-line-strong);\n}\n\n.rm-title-wrap {\n  min-width: 0;\n  flex: 1;\n}\n\n.rm-title-line {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n\n.rm-detail-title {\n  min-width: 0;\n  margin: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-family: var(--rm-serif);\n  font-size: clamp(20px, 2.25vw, 29px);\n  font-weight: 700;\n  line-height: 1.25;\n  letter-spacing: -0.025em;\n}\n\n.rm-title-edit-btn {\n  flex: none;\n}\n\n.rm-title-form {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n\n.rm-title-input {\n  width: min(520px, 100%);\n  height: 36px;\n  padding: 0 11px;\n  border: 1px solid rgba(232, 86, 46, 0.55);\n  border-radius: 9px;\n  outline: none;\n  background: var(--rm-card);\n  box-shadow: 0 0 0 3px rgba(232, 86, 46, 0.09);\n  font-family: var(--rm-serif);\n  font-size: 21px;\n  font-weight: 700;\n}\n\n.rm-detail-meta {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 5px 10px;\n  margin-top: 5px;\n  padding-left: 2px;\n  font-size: 11.5px;\n  color: var(--rm-muted);\n}\n\n.rm-detail-meta .dot {\n  width: 3px;\n  height: 3px;\n  border-radius: 50%;\n  background: var(--rm-faint);\n}\n\n.rm-live-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 24px;\n  padding: 0 9px;\n  border-radius: 999px;\n  font-size: 11px;\n  font-weight: 650;\n  white-space: nowrap;\n}\n\n.rm-live-pill.live {\n  color: var(--rm-accent-deep);\n  background: var(--rm-accent-soft);\n}\n\n.rm-live-pill.paused {\n  color: var(--rm-amber);\n  background: var(--rm-amber-soft);\n}\n\n.rm-live-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: currentColor;\n}\n\n.rm-live-pill.live .rm-live-dot {\n  animation: rm-pulse 1.35s ease-in-out infinite;\n}\n\n@keyframes rm-pulse {\n  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(232, 86, 46, 0.35); }\n  50% { opacity: 0.55; box-shadow: 0 0 0 4px rgba(232, 86, 46, 0.06); }\n}\n\n.rm-detail-actions {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  flex-wrap: wrap;\n  flex: none;\n}\n\n.rm-clock {\n  font-family: var(--rm-mono);\n  font-size: 18px;\n  font-weight: 600;\n  letter-spacing: -0.02em;\n  font-variant-numeric: tabular-nums;\n  color: var(--rm-ink);\n}\n\n.rm-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 13px;\n  border: 1px solid var(--rm-line);\n  border-radius: 10px;\n  background: rgba(255, 253, 248, 0.65);\n  color: var(--rm-ink);\n  cursor: pointer;\n  font-size: 12.5px;\n  font-weight: 600;\n  white-space: nowrap;\n  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease, opacity 140ms ease;\n}\n\n.rm-btn:hover:not(:disabled) {\n  background: var(--rm-card);\n  border-color: var(--rm-line-strong);\n}\n\n.rm-btn:active:not(:disabled) {\n  transform: translateY(1px);\n}\n\n.rm-btn:disabled {\n  cursor: default;\n  opacity: 0.5;\n}\n\n.rm-btn.primary {\n  color: #fffaf3;\n  background: var(--rm-ink);\n  border-color: var(--rm-ink);\n}\n\n.rm-btn.primary:hover:not(:disabled) {\n  background: #312d25;\n  border-color: #312d25;\n}\n\n.rm-btn.accent {\n  color: #fffaf3;\n  background: var(--rm-accent);\n  border-color: var(--rm-accent);\n  box-shadow: 0 8px 18px -12px rgba(196, 63, 24, 0.7);\n}\n\n.rm-btn.accent:hover:not(:disabled) {\n  background: var(--rm-accent-deep);\n  border-color: var(--rm-accent-deep);\n}\n\n.rm-btn.danger {\n  color: #fffaf3;\n  background: var(--rm-red);\n  border-color: var(--rm-red);\n}\n\n.rm-btn.danger:hover:not(:disabled) {\n  background: #9d2c20;\n  border-color: #9d2c20;\n}\n\n.rm-btn.ghost {\n  background: transparent;\n}\n\n.rm-btn.small {\n  height: 28px;\n  padding: 0 9px;\n  border-radius: 8px;\n  font-size: 11.5px;\n}\n\n.rm-icon-btn {\n  display: inline-grid;\n  place-items: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 1px solid transparent;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--rm-muted);\n  cursor: pointer;\n}\n\n.rm-icon-btn:hover {\n  color: var(--rm-ink);\n  background: rgba(29, 27, 22, 0.055);\n}\n\n.rm-detail-livebar {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  margin-top: 12px;\n  padding: 8px 11px;\n  border-radius: 11px;\n  background: rgba(255, 253, 248, 0.46);\n  border: 1px solid var(--rm-line);\n}\n\n.rm-detail-livebar-label {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  min-width: 78px;\n  font-size: 11.5px;\n  font-weight: 600;\n  color: var(--rm-muted);\n}\n\n.rm-detail-livebar .rm-livebar-note {\n  flex: none;\n  font-size: 11px;\n  color: var(--rm-faint);\n  white-space: nowrap;\n}\n\n.rm-wave {\n  flex: 1;\n  min-width: 40px;\n  height: 26px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 3px;\n  overflow: hidden;\n}\n\n.rm-wave-bar {\n  flex: 1;\n  max-width: 5px;\n  min-width: 2px;\n  height: 100%;\n  border-radius: 99px;\n  background: linear-gradient(180deg, #f07b55, #d94a24);\n  transform-origin: center;\n  opacity: 0.82;\n  will-change: transform;\n  transition: transform 70ms linear;\n}\n\n.rm-wave.paused .rm-wave-bar {\n  background: #b9a889;\n  opacity: 0.55;\n}\n\n.rm-wave.active .rm-wave-bar:nth-child(3n) {\n  opacity: 0.55;\n}\n\n.rm-detail-grid {\n  flex: 1;\n  min-height: 0;\n  display: grid;\n  grid-template-columns: minmax(300px, 39%) minmax(0, 61%);\n  gap: 16px;\n  padding-top: 14px;\n}\n\n.rm-pane {\n  min-width: 0;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n  border: 1px solid var(--rm-line);\n  border-radius: 20px;\n  background: rgba(255, 253, 248, 0.7);\n  box-shadow: var(--rm-shadow-soft);\n  overflow: hidden;\n}\n\n.rm-transcript-pane {\n  background: rgba(255, 253, 248, 0.58);\n}\n\n.rm-work-pane {\n  background: var(--rm-card);\n}\n\n.rm-pane-head {\n  flex: none;\n  padding: 15px 17px 11px;\n}\n\n.rm-pane-head-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n}\n\n.rm-pane-title {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  margin: 0;\n  font-family: var(--rm-serif);\n  font-size: 17px;\n  font-weight: 700;\n  letter-spacing: -0.015em;\n}\n\n.rm-pane-title small {\n  font-family: var(--rm-mono);\n  font-size: 10px;\n  font-weight: 500;\n  letter-spacing: 0.04em;\n  color: var(--rm-faint);\n}\n\n.rm-roster {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-top: 10px;\n}\n\n.rm-roster-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  max-width: 100%;\n  height: 26px;\n  padding: 0 8px;\n  border: 1px solid var(--rm-line);\n  border-radius: 8px;\n  background: rgba(248, 244, 236, 0.64);\n  color: var(--rm-ink);\n  cursor: pointer;\n  font-size: 11.5px;\n  white-space: nowrap;\n  transition: border-color 140ms ease, background 140ms ease;\n}\n\n.rm-roster-chip:hover {\n  border-color: rgba(232, 86, 46, 0.4);\n  background: var(--rm-accent-soft);\n}\n\n.rm-roster-chip .rm-roster-count {\n  font-family: var(--rm-mono);\n  font-size: 10px;\n  color: var(--rm-faint);\n}\n\n.rm-roster-chip.add {\n  border-style: dashed;\n  color: var(--rm-accent-deep);\n  background: transparent;\n}\n\n.rm-roster-chip:disabled {\n  opacity: 0.55;\n  cursor: default;\n}\n\n.rm-audio-bar {\n  flex: none;\n  padding: 0 15px 11px;\n}\n\n.rm-audio-shell {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 7px 10px 7px 12px;\n  border: 1px solid var(--rm-line);\n  border-radius: 12px;\n  background: rgba(248, 244, 236, 0.58);\n}\n\n.rm-audio-label {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  font-size: 11px;\n  color: var(--rm-muted);\n  white-space: nowrap;\n}\n\n.rm-audio-shell audio {\n  flex: 1;\n  min-width: 0;\n  height: 30px;\n  width: 100%;\n}\n\n.rm-transcript-scroll {\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 2px 17px 12px 17px;\n  scrollbar-width: thin;\n  scrollbar-color: rgba(29, 27, 22, 0.18) transparent;\n  border-top: 1px solid rgba(29, 27, 22, 0.06);\n}\n\n.rm-transcript-scroll::-webkit-scrollbar,\n.rm-editor::-webkit-scrollbar,\n.rm-home-scroll::-webkit-scrollbar {\n  width: 6px;\n}\n\n.rm-transcript-scroll::-webkit-scrollbar-thumb,\n.rm-editor::-webkit-scrollbar-thumb,\n.rm-home-scroll::-webkit-scrollbar-thumb {\n  background: rgba(29, 27, 22, 0.17);\n  border-radius: 99px;\n}\n\n.rm-caption {\n  display: grid;\n  grid-template-columns: 42px minmax(0, 1fr);\n  gap: 9px;\n  padding: 12px 0 12px;\n  border-bottom: 1px solid rgba(29, 27, 22, 0.065);\n  animation: rm-rise 220ms ease both;\n}\n\n.rm-caption:last-child {\n  border-bottom: 0;\n}\n\n@keyframes rm-rise {\n  from { opacity: 0; transform: translateY(4px); }\n  to { opacity: 1; transform: translateY(0); }\n}\n\n.rm-caption-time {\n  padding-top: 2px;\n  font-family: var(--rm-mono);\n  font-size: 10.5px;\n  color: var(--rm-faint);\n  letter-spacing: -0.02em;\n  white-space: nowrap;\n}\n\n.rm-caption-body {\n  min-width: 0;\n}\n\n.rm-caption-speaker-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-bottom: 4px;\n}\n\n.rm-speaker-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  max-width: 100%;\n  padding: 1px 7px 1px 0;\n  border: 0;\n  border-radius: 5px;\n  background: transparent;\n  color: var(--rm-accent-deep);\n  font-size: 11.5px;\n  font-weight: 650;\n  cursor: pointer;\n}\n\n.rm-speaker-btn:disabled {\n  cursor: default;\n  color: var(--rm-muted);\n}\n\n.rm-speaker-btn:hover:not(:disabled) {\n  background: var(--rm-accent-soft);\n}\n\n.rm-source-tag {\n  height: 18px;\n  display: inline-flex;\n  align-items: center;\n  padding: 0 6px;\n  border-radius: 4px;\n  background: rgba(29, 27, 22, 0.05);\n  font-size: 10px;\n  color: var(--rm-muted);\n}\n\n.rm-caption-text {\n  margin: 0;\n  font-size: 13.5px;\n  line-height: 1.8;\n  color: #353128;\n  overflow-wrap: anywhere;\n}\n\n.rm-caption.partial .rm-caption-text {\n  color: var(--rm-muted);\n}\n\n.rm-pane-status {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-height: 38px;\n  padding: 8px 17px;\n  border-top: 1px solid rgba(29, 27, 22, 0.07);\n  background: rgba(248, 244, 236, 0.46);\n  font-size: 11px;\n  color: var(--rm-muted);\n}\n\n.rm-pane-status .grow {\n  flex: 1;\n  min-width: 0;\n}\n\n.rm-diarize-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 9px 17px;\n  border-top: 1px solid rgba(29, 27, 22, 0.06);\n  background: var(--rm-green-soft);\n  color: var(--rm-green);\n  font-size: 11.5px;\n}\n\n.rm-empty-pane {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  text-align: center;\n  padding: 26px;\n  color: var(--rm-muted);\n}\n\n.rm-empty-orb {\n  position: relative;\n  display: grid;\n  place-items: center;\n  width: 54px;\n  height: 54px;\n  margin-bottom: 15px;\n  border-radius: 50%;\n  background: var(--rm-accent-soft);\n  color: var(--rm-accent);\n}\n\n.rm-empty-orb.recording {\n  animation: rm-orb 1.8s ease-in-out infinite;\n}\n\n@keyframes rm-orb {\n  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 86, 46, 0.17); }\n  50% { box-shadow: 0 0 0 12px rgba(232, 86, 46, 0); }\n}\n\n.rm-empty-pane h3 {\n  margin: 0 0 5px;\n  font-family: var(--rm-serif);\n  font-size: 16px;\n  color: var(--rm-ink);\n}\n\n.rm-empty-pane p {\n  max-width: 270px;\n  margin: 0;\n  font-size: 12px;\n  line-height: 1.7;\n}\n\n/* Right-hand workspace tabs */\n\n.rm-work-tabs {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  padding: 11px 14px 0;\n  border-bottom: 1px solid var(--rm-line);\n}\n\n.rm-tab {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 39px;\n  padding: 0 13px;\n  border: 0;\n  border-bottom: 2px solid transparent;\n  background: transparent;\n  color: var(--rm-muted);\n  cursor: pointer;\n  font-size: 12.5px;\n  font-weight: 600;\n  white-space: nowrap;\n  transition: color 140ms ease;\n}\n\n.rm-tab:hover {\n  color: var(--rm-ink);\n}\n\n.rm-tab.active {\n  color: var(--rm-ink);\n  border-bottom-color: var(--rm-accent);\n}\n\n.rm-tab-dot {\n  width: 5px;\n  height: 5px;\n  border-radius: 50%;\n  background: var(--rm-accent);\n}\n\n.rm-tab-count {\n  font-family: var(--rm-mono);\n  font-size: 9.5px;\n  font-weight: 500;\n  color: var(--rm-faint);\n}\n\n.rm-work-body {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n\n.rm-summary-panel {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n\n.rm-summary-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 9px 14px;\n  border-bottom: 1px solid rgba(29, 27, 22, 0.07);\n  background: rgba(248, 244, 236, 0.43);\n  font-size: 11.5px;\n  color: var(--rm-muted);\n}\n\n.rm-summary-bar-title {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.rm-summary-bar-actions {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  flex: none;\n}\n\n.rm-summary-frame-wrap {\n  position: relative;\n  flex: 1;\n  min-height: 0;\n  padding: 8px;\n  background: #f1ebdf;\n}\n\n.rm-summary-iframe {\n  width: 100%;\n  height: 100%;\n  display: block;\n  border: 1px solid var(--rm-line);\n  border-radius: 12px;\n  background: #fff;\n}\n\n.rm-gen-shell {\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  padding: clamp(25px, 5vh, 48px) clamp(20px, 5vw, 58px);\n  background:\n    radial-gradient(550px 260px at 100% 0%, rgba(232, 86, 46, 0.08), transparent 70%),\n    linear-gradient(180deg, #fffdf8 0%, #fbf5e9 100%);\n}\n\n.rm-gen-card {\n  max-width: 560px;\n  margin: 0 auto;\n}\n\n.rm-gen-mark {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  margin-bottom: 14px;\n  font-family: var(--rm-mono);\n  font-size: 10px;\n  font-weight: 600;\n  letter-spacing: 0.13em;\n  color: var(--rm-accent-deep);\n}\n\n.rm-gen-title {\n  margin: 0 0 10px;\n  font-family: var(--rm-serif);\n  font-size: clamp(25px, 3.1vw, 38px);\n  line-height: 1.26;\n  letter-spacing: -0.035em;\n}\n\n.rm-gen-title em {\n  font-style: normal;\n  color: var(--rm-accent);\n}\n\n.rm-gen-desc {\n  margin: 0 0 22px;\n  font-size: 13px;\n  line-height: 1.85;\n  color: var(--rm-muted);\n}\n\n.rm-field {\n  margin-top: 13px;\n}\n\n.rm-field label {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  margin-bottom: 5px;\n  font-size: 11.5px;\n  font-weight: 600;\n  color: #554f43;\n}\n\n.rm-field label small {\n  font-weight: 400;\n  color: var(--rm-faint);\n}\n\n.rm-select,\n.rm-textarea {\n  width: 100%;\n  border: 1px solid var(--rm-line);\n  border-radius: 10px;\n  background: rgba(255, 253, 248, 0.84);\n  color: var(--rm-ink);\n  outline: none;\n  transition: border-color 140ms ease, box-shadow 140ms ease;\n}\n\n.rm-select {\n  height: 38px;\n  padding: 0 10px;\n  font-size: 12.5px;\n}\n\n.rm-textarea {\n  min-height: 75px;\n  padding: 9px 11px;\n  resize: vertical;\n  line-height: 1.7;\n  font-size: 12.5px;\n}\n\n.rm-select:focus,\n.rm-textarea:focus {\n  border-color: rgba(232, 86, 46, 0.55);\n  box-shadow: 0 0 0 3px rgba(232, 86, 46, 0.09);\n}\n\n.rm-field-row {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 11px;\n}\n\n.rm-gen-actions {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 9px;\n  margin-top: 20px;\n}\n\n.rm-gen-note {\n  margin: 10px 0 0;\n  font-size: 11px;\n  line-height: 1.65;\n  color: var(--rm-faint);\n}\n\n.rm-error-box {\n  margin-top: 14px;\n  padding: 11px 13px;\n  border: 1px solid rgba(183, 58, 44, 0.22);\n  border-radius: 11px;\n  background: var(--rm-red-soft);\n  color: #7d2a1e;\n  font-size: 12.5px;\n  line-height: 1.7;\n  overflow-wrap: anywhere;\n}\n\n.rm-info-box {\n  margin-top: 14px;\n  padding: 11px 13px;\n  border: 1px solid rgba(38, 87, 74, 0.16);\n  border-radius: 11px;\n  background: var(--rm-green-soft);\n  color: var(--rm-green);\n  font-size: 12px;\n  line-height: 1.7;\n}\n\n.rm-job {\n  padding: clamp(22px, 5vh, 42px) clamp(18px, 5vw, 50px);\n}\n\n.rm-job .rm-gen-mark {\n  margin-bottom: 10px;\n}\n\n.rm-job-title {\n  margin: 0 0 5px;\n  font-family: var(--rm-serif);\n  font-size: 26px;\n  letter-spacing: -0.03em;\n}\n\n.rm-job-stage {\n  margin: 0 0 18px;\n  font-size: 13px;\n  color: var(--rm-muted);\n}\n\n.rm-stages {\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n  margin: 0 0 20px;\n  padding: 0;\n  list-style: none;\n}\n\n.rm-stage {\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  padding: 7px 0;\n  color: var(--rm-faint);\n  font-size: 12px;\n}\n\n.rm-stage-dot {\n  width: 16px;\n  height: 16px;\n  display: grid;\n  place-items: center;\n  border: 1px solid currentColor;\n  border-radius: 50%;\n  font-size: 9px;\n  flex: none;\n}\n\n.rm-stage.done {\n  color: var(--rm-green);\n}\n\n.rm-stage.current {\n  color: var(--rm-accent-deep);\n  font-weight: 600;\n}\n\n.rm-stage.current .rm-stage-dot {\n  border-color: var(--rm-accent);\n  background: var(--rm-accent);\n  color: #fffaf3;\n}\n\n.rm-gen-status-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 26px;\n  padding: 0 10px;\n  border-radius: 999px;\n  background: var(--rm-accent-soft);\n  color: var(--rm-accent-deep);\n  font-size: 11px;\n  font-weight: 600;\n}\n\n/* Markdown editor tabs */\n\n.rm-editor-wrap {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n\n.rm-editor-toolbar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 8px 13px;\n  border-bottom: 1px solid rgba(29, 27, 22, 0.07);\n  background: rgba(248, 244, 236, 0.43);\n  font-size: 11.5px;\n  color: var(--rm-muted);\n}\n\n.rm-editor-status {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  font-size: 11px;\n  color: var(--rm-faint);\n}\n\n.rm-editor-status.error {\n  color: var(--rm-red);\n}\n\n.rm-editor {\n  flex: 1;\n  min-height: 0;\n  width: 100%;\n  padding: 19px 22px 28px;\n  border: 0;\n  outline: none;\n  resize: none;\n  background: transparent;\n  color: #322e26;\n  font-family: var(--rm-mono);\n  font-size: 12.5px;\n  line-height: 1.9;\n  tab-size: 2;\n  scrollbar-width: thin;\n  scrollbar-color: rgba(29, 27, 22, 0.18) transparent;\n}\n\n.rm-editor.notes {\n  font-family: var(--rm-sans);\n  font-size: 14px;\n  line-height: 1.95;\n}\n\n.rm-editor::placeholder {\n  color: #ada494;\n}\n\n/* Speaker dialog + generic modal */\n\n.rm-modal-backdrop {\n  position: absolute;\n  inset: 0;\n  z-index: 30;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 22px;\n  background: rgba(29, 27, 22, 0.32);\n  backdrop-filter: blur(4px);\n}\n\n.rm-modal {\n  width: min(390px, 100%);\n  padding: 23px;\n  border: 1px solid var(--rm-line);\n  border-radius: 20px;\n  background: var(--rm-card);\n  box-shadow: 0 24px 70px -18px rgba(29, 27, 22, 0.45);\n}\n\n.rm-modal-kicker {\n  margin-bottom: 5px;\n  font-family: var(--rm-mono);\n  font-size: 10px;\n  letter-spacing: 0.12em;\n  color: var(--rm-accent-deep);\n}\n\n.rm-modal-title {\n  margin: 0 0 7px;\n  font-family: var(--rm-serif);\n  font-size: 22px;\n  line-height: 1.3;\n  letter-spacing: -0.025em;\n}\n\n.rm-modal-desc {\n  margin: 0 0 15px;\n  font-size: 12.5px;\n  line-height: 1.7;\n  color: var(--rm-muted);\n}\n\n.rm-modal-input {\n  width: 100%;\n  height: 42px;\n  padding: 0 12px;\n  border: 1px solid rgba(232, 86, 46, 0.5);\n  border-radius: 10px;\n  outline: none;\n  background: #fffdf8;\n  box-shadow: 0 0 0 3px rgba(232, 86, 46, 0.09);\n  font-size: 14px;\n}\n\n.rm-modal-actions {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin-top: 18px;\n}\n\n.rm-modal-actions .left {\n  margin-right: auto;\n}\n\n@media (max-width: 1020px) {\n  .rm-home-inner {\n    width: min(100% - 36px, 760px);\n  }\n\n  .rm-hero {\n    grid-template-columns: 1fr;\n    gap: 26px;\n  }\n\n  .rm-hero-title {\n    font-size: clamp(38px, 8vw, 58px);\n  }\n\n  .rm-hero-lead {\n    max-width: 600px;\n  }\n\n  .rm-console-card {\n    max-width: 560px;\n  }\n}\n\n@media (max-width: 860px) {\n  .rm-detail {\n    padding: 12px;\n    overflow-y: auto;\n    display: block;\n  }\n\n  .rm-detail-top {\n    position: sticky;\n    top: -12px;\n    z-index: 8;\n    margin: -12px -12px 0;\n    padding: 16px 14px 11px;\n    background: rgba(246, 240, 229, 0.96);\n    backdrop-filter: blur(8px);\n  }\n\n  .rm-detail-grid {\n    display: flex;\n    flex-direction: column;\n    min-height: 0;\n    gap: 13px;\n    padding-top: 12px;\n  }\n\n  .rm-pane {\n    overflow: visible;\n    border-radius: 17px;\n  }\n\n  .rm-transcript-pane {\n    max-height: 55vh;\n  }\n\n  .rm-transcript-scroll {\n    max-height: 36vh;\n  }\n\n  .rm-work-pane {\n    min-height: 65vh;\n  }\n\n  .rm-summary-frame-wrap {\n    min-height: 480px;\n  }\n\n  .rm-detail-top-row {\n    flex-direction: column;\n    gap: 9px;\n  }\n\n  .rm-detail-actions {\n    justify-content: flex-start;\n    padding-left: 42px;\n  }\n}\n\n@media (max-width: 600px) {\n  .rm-home-inner {\n    width: min(100% - 24px, 760px);\n    padding-top: 18px;\n  }\n\n  .rm-brand-bar {\n    align-items: flex-start;\n    flex-direction: column;\n    gap: 11px;\n  }\n\n  .rm-top-meta {\n    justify-content: flex-start;\n  }\n\n  .rm-source-grid {\n    grid-template-columns: 1fr;\n  }\n\n  .rm-section-head {\n    align-items: flex-start;\n    flex-direction: column;\n    gap: 4px;\n  }\n\n  .rm-meeting-row {\n    grid-template-columns: 45px minmax(0, 1fr);\n    gap: 11px;\n    padding: 13px 12px 13px 10px;\n  }\n\n  .rm-row-side {\n    grid-column: 2;\n    justify-content: space-between;\n    padding-left: 0;\n  }\n\n  .rm-row-duration {\n    align-items: flex-start;\n    flex-direction: row;\n    gap: 7px;\n  }\n\n  .rm-row-arrow {\n    min-width: 0;\n    height: 28px;\n    padding: 0 9px 0 10px;\n    font-size: 10px;\n  }\n\n  .rm-empty-history {\n    padding: 25px 20px;\n    gap: 16px;\n  }\n\n  .rm-empty-art {\n    display: none;\n  }\n\n  .rm-detail-actions {\n    padding-left: 0;\n  }\n\n  .rm-field-row {\n    grid-template-columns: 1fr;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .rm-root *,\n  .rm-root *::before,\n  .rm-root *::after {\n    animation-duration: 0.001ms !important;\n    animation-iteration-count: 1 !important;\n    scroll-behavior: auto !important;\n    transition-duration: 0.001ms !important;\n  }\n}\n\n/* ========================================================================== \n   DSH visual refresh — quiet surfaces, system sans, blue accents\n   ========================================================================== */\n\n.rm-root .rm-home-scroll {\n  background: #fff;\n  scrollbar-color: rgba(17, 24, 39, 0.18) transparent;\n}\n\n.rm-root .rm-home-inner {\n  width: min(1080px, calc(100% - 48px));\n  padding: 20px 0 48px;\n}\n\n.rm-root .rm-brand-bar {\n  margin-bottom: 12px;\n  gap: 14px;\n}\n\n.rm-root .rm-brand {\n  gap: 9px;\n}\n\n.rm-root .rm-brand-mark {\n  width: 30px;\n  height: 30px;\n  border-radius: 8px;\n  background: var(--rm-accent);\n  color: #fff;\n  box-shadow: none;\n}\n\n.rm-root .rm-brand-name {\n  display: flex;\n  align-items: center;\n  font-size: 14.5px;\n  font-weight: 650;\n  letter-spacing: 0;\n}\n\n.rm-root .rm-brand-badge {\n  height: 18px;\n  margin-left: 6px;\n  padding: 0 6px;\n  border-radius: 4px;\n  border-color: #dbeafe;\n  background: #eff6ff;\n  color: var(--rm-accent-deep);\n  font-size: 10px;\n  font-weight: 500;\n  letter-spacing: 0;\n}\n\n.rm-root .rm-brand-caption {\n  margin-top: 2px;\n  font-family: var(--rm-sans);\n  font-size: 11px;\n  letter-spacing: 0;\n  text-transform: none;\n  color: var(--rm-faint);\n}\n\n.rm-root .rm-top-pill {\n  height: 28px;\n  padding: 0 9px;\n  border-radius: 6px;\n  background: #fff;\n  border-color: #e5e7eb;\n  font-size: 11px;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-top-pill.ok {\n  color: #1d6b40;\n  background: #f4faf6;\n  border-color: #dcebe2;\n}\n\n.rm-root .rm-hero {\n  grid-template-columns: minmax(0, 1.12fr) minmax(360px, 0.88fr);\n  gap: 36px;\n  align-items: start;\n  min-height: 0;\n  padding: 26px 0 30px;\n}\n\n.rm-root .rm-hero-copy {\n  padding: 18px 0 0;\n}\n\n.rm-root .rm-kicker {\n  margin-bottom: 12px;\n  font-family: var(--rm-sans);\n  font-size: 12px;\n  font-weight: 500;\n  letter-spacing: 0;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-kicker::before {\n  display: none;\n}\n\n.rm-root .rm-hero-title {\n  font-family: var(--rm-sans);\n  font-weight: 650;\n  font-size: clamp(28px, 3vw, 36px);\n  line-height: 1.32;\n  letter-spacing: -0.025em;\n  color: var(--rm-ink);\n}\n\n.rm-root .rm-hero-title em {\n  color: var(--rm-accent);\n}\n\n.rm-root .rm-hero-title em::after {\n  display: none;\n}\n\n.rm-root .rm-hero-lead {\n  max-width: 520px;\n  margin-top: 14px;\n  font-size: 13.5px;\n  line-height: 1.85;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-hero-features {\n  gap: 6px;\n  margin-top: 16px;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-hero-features li {\n  height: 22px;\n  padding: 0 8px;\n  border-radius: 5px;\n  background: #f5f6f8;\n  font-size: 11.5px;\n  color: #4b5563;\n}\n\n.rm-root .rm-hero-features li::before {\n  display: none;\n}\n\n.rm-root .rm-console-card {\n  padding: 17px 17px 15px;\n  border: 1px solid #e5e7eb;\n  border-radius: 12px;\n  background: #fff;\n  box-shadow: 0 10px 28px -24px rgba(16, 24, 40, 0.4);\n}\n\n.rm-root .rm-console-card::before {\n  display: none;\n}\n\n.rm-root .rm-console-head {\n  align-items: center;\n  margin-bottom: 11px;\n}\n\n.rm-root .rm-console-eyebrow {\n  margin-bottom: 2px;\n  font-family: var(--rm-sans);\n  font-size: 11px;\n  letter-spacing: 0;\n  color: var(--rm-faint);\n}\n\n.rm-root .rm-console-title {\n  font-family: var(--rm-sans);\n  font-size: 16px;\n  font-weight: 650;\n  letter-spacing: -0.01em;\n}\n\n.rm-root .rm-console-stamp {\n  width: auto;\n  height: 22px;\n  padding: 0 7px;\n  border: 1px solid #e5e7eb;\n  border-radius: 5px;\n  background: #fafafa;\n  transform: none;\n  font-family: var(--rm-sans);\n  font-size: 10.5px;\n  font-weight: 500;\n  line-height: 1;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-record-btn {\n  min-height: 56px;\n  gap: 10px;\n  padding: 9px 18px;\n  border: 0;\n  border-radius: 9px;\n  color: #fff;\n  background: var(--rm-accent);\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);\n  font-family: var(--rm-sans);\n  font-size: 15px;\n  font-weight: 600;\n  letter-spacing: 0;\n  transition: background 140ms ease;\n}\n\n.rm-root .rm-record-btn:hover:not(:disabled) {\n  transform: none;\n  filter: none;\n  background: var(--rm-accent-deep);\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);\n}\n\n.rm-root .rm-record-btn:active:not(:disabled) {\n  transform: none;\n  background: #1e40af;\n}\n\n.rm-root .rm-record-btn:disabled {\n  opacity: 0.6;\n}\n\n.rm-root .rm-record-btn-icon {\n  width: 30px;\n  height: 30px;\n  border-radius: 7px;\n  background: rgba(255, 255, 255, 0.15);\n  box-shadow: none;\n}\n\n.rm-root .rm-record-btn .rm-record-hint {\n  margin-top: 1px;\n  font-size: 10.5px;\n  font-weight: 400;\n  letter-spacing: 0;\n  opacity: 0.82;\n}\n\n.rm-root .rm-source-grid {\n  gap: 8px;\n  margin-top: 10px;\n}\n\n.rm-root .rm-source-card {\n  gap: 8px;\n  padding: 10px;\n  border-color: #e5e7eb;\n  border-radius: 8px;\n  background: #fff;\n}\n\n.rm-root .rm-source-card:hover {\n  border-color: #cbd5e1;\n}\n\n.rm-root .rm-source-card.checked {\n  background: #f7faff;\n  border-color: #93b4ff;\n  box-shadow: none;\n}\n\n.rm-root .rm-source-check {\n  width: 16px;\n  height: 16px;\n  border-radius: 4px;\n  background: #fff;\n}\n\n.rm-root .rm-source-card.checked .rm-source-check {\n  color: #fff;\n  background: var(--rm-accent);\n  border-color: var(--rm-accent);\n}\n\n.rm-root .rm-source-name {\n  font-size: 12.5px;\n  font-weight: 600;\n}\n\n.rm-root .rm-source-desc {\n  font-size: 11px;\n  line-height: 1.55;\n}\n\n.rm-root .rm-model-box,\n.rm-root .rm-model-box.ready {\n  margin-top: 10px;\n  padding: 8px 10px;\n  border-color: #e5e7eb;\n  border-radius: 7px;\n  background: #f8fafc;\n  color: var(--rm-muted);\n  font-size: 11.5px;\n}\n\n.rm-root .rm-model-box:not(.ready) {\n  border-color: #f1d9a7;\n  background: #fffbeb;\n  color: #8a5a12;\n}\n\n.rm-root .rm-progress {\n  background: #fde9c8;\n}\n\n.rm-root .rm-progress-bar {\n  background: var(--rm-accent);\n}\n\n.rm-root .rm-inline-link {\n  color: var(--rm-accent-deep);\n  text-decoration-color: rgba(37, 99, 235, 0.3);\n}\n\n.rm-root .rm-console-note {\n  margin-top: 10px;\n  font-size: 10.5px;\n  line-height: 1.55;\n}\n\n.rm-root .rm-active-banner {\n  margin-bottom: 10px;\n  padding: 9px 10px;\n  border: 1px solid #dcebe2;\n  border-radius: 8px;\n  background: #f4faf6;\n  color: #1d6b40;\n  font-size: 11.5px;\n}\n\n.rm-root .rm-history {\n  margin-top: 6px;\n}\n\n.rm-root .rm-section-head {\n  margin-bottom: 10px;\n}\n\n.rm-root .rm-section-title {\n  font-family: var(--rm-sans);\n  font-size: 18px;\n  font-weight: 650;\n  letter-spacing: -0.01em;\n}\n\n.rm-root .rm-section-sub {\n  font-size: 11px;\n  color: var(--rm-faint);\n}\n\n.rm-root .rm-history-tools {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  flex-wrap: wrap;\n  gap: 6px 10px;\n}\n\n.rm-root .rm-history-formats {\n  white-space: nowrap;\n}\n\n.rm-root .rm-history-import-btn {\n  flex: none;\n  gap: 5px;\n}\n\n.rm-root .rm-history-import-btn svg {\n  flex: none;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-count-pill {\n  height: 19px;\n  min-width: 22px;\n  font-family: var(--rm-sans);\n  font-size: 10.5px;\n}\n\n.rm-root .rm-meeting-list {\n  gap: 8px;\n}\n\n.rm-root .rm-meeting-row {\n  grid-template-columns: 46px minmax(0, 1fr) auto;\n  gap: 13px;\n  padding: 12px 13px 12px 11px;\n  border-color: #e5e7eb;\n  border-radius: 10px;\n  background: #fff;\n  transition: border-color 140ms ease, box-shadow 140ms ease;\n}\n\n.rm-root .rm-meeting-row:hover {\n  transform: none;\n  background: #fff;\n  border-color: #cbd5e1;\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);\n}\n\n.rm-root .rm-date-block {\n  width: 44px;\n  height: 42px;\n  border-right: 0;\n  border-radius: 7px;\n  background: #f3f4f6;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-date-day {\n  font-family: var(--rm-sans);\n  font-size: 18px;\n  font-weight: 600;\n  letter-spacing: 0;\n}\n\n.rm-root .rm-date-month {\n  margin-top: 1px;\n  font-family: var(--rm-sans);\n  font-size: 9px;\n  letter-spacing: 0;\n}\n\n.rm-root .rm-row-title {\n  font-size: 13.5px;\n  font-weight: 600;\n  letter-spacing: 0;\n}\n\n.rm-root .rm-row-excerpt {\n  margin-top: 2px;\n  font-size: 12px;\n}\n\n.rm-root .rm-row-meta {\n  gap: 3px 10px;\n  margin-top: 3px;\n  font-size: 10.5px;\n}\n\n.rm-root .rm-row-side {\n  gap: 10px;\n  padding-left: 4px;\n}\n\n.rm-root .rm-row-duration {\n  gap: 1px;\n  font-family: var(--rm-sans);\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--rm-ink);\n}\n\n.rm-root .rm-row-duration small {\n  display: none;\n}\n\n.rm-root .rm-row-arrow {\n  min-width: 76px;\n  height: 28px;\n  padding: 0 8px 0 10px;\n  border-color: #e5e7eb;\n  border-radius: 7px;\n  background: #fff;\n  color: var(--rm-muted);\n  font-size: 11px;\n  font-weight: 500;\n}\n\n.rm-root .rm-meeting-row:hover .rm-row-arrow {\n  transform: none;\n  color: var(--rm-ink);\n  background: #f3f4f6;\n  border-color: #cbd5e1;\n}\n\n.rm-root .rm-chip {\n  height: 18px;\n  border-radius: 4px;\n  font-size: 10px;\n  font-weight: 500;\n  background: #f3f4f6;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-chip.accent {\n  color: var(--rm-accent-deep);\n  background: var(--rm-accent-soft);\n}\n\n.rm-root .rm-chip.green {\n  color: var(--rm-green);\n  background: var(--rm-green-soft);\n}\n\n.rm-root .rm-chip.amber {\n  color: var(--rm-amber);\n  background: var(--rm-amber-soft);\n}\n\n.rm-root .rm-empty-history {\n  gap: 15px;\n  padding: 22px 18px;\n  border-color: #e5e7eb;\n  border-radius: 10px;\n  background: #fafbfc;\n}\n\n.rm-root .rm-empty-art {\n  width: 48px;\n  height: 48px;\n  border-radius: 10px;\n  background: #eff6ff;\n  color: var(--rm-accent);\n}\n\n.rm-root .rm-empty-art::before,\n.rm-root .rm-empty-art::after {\n  display: none;\n}\n\n.rm-root .rm-empty-title {\n  margin-bottom: 3px;\n  font-family: var(--rm-sans);\n  font-size: 14px;\n  font-weight: 600;\n}\n\n.rm-root .rm-empty-text {\n  font-size: 12px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-toast {\n  border-radius: 8px;\n  background: #111827;\n  box-shadow: 0 12px 28px -12px rgba(16, 24, 40, 0.36);\n}\n\n/* Detail workspace */\n\n.rm-root .rm-detail {\n  padding: 13px 16px 15px;\n  background: #fff;\n}\n\n.rm-root .rm-detail-top {\n  padding: 1px 2px 9px;\n  border-color: #e5e7eb;\n}\n\n.rm-root .rm-detail-heading {\n  align-items: flex-start;\n  gap: 10px;\n}\n\n.rm-root .rm-back-btn {\n  height: 29px;\n  margin-top: 1px;\n  padding: 0 9px 0 6px;\n  border-radius: 6px;\n  background: #fff;\n  font-size: 11.5px;\n}\n\n.rm-root .rm-title-line {\n  gap: 5px;\n}\n\n.rm-root .rm-detail-title {\n  font-family: var(--rm-sans);\n  font-size: clamp(18px, 1.8vw, 22px);\n  font-weight: 650;\n  letter-spacing: -0.015em;\n  line-height: 1.35;\n}\n\n.rm-root .rm-title-input {\n  height: 32px;\n  border-color: #93b4ff;\n  border-radius: 7px;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);\n  font-family: var(--rm-sans);\n  font-size: 18px;\n  font-weight: 600;\n}\n\n.rm-root .rm-detail-meta {\n  gap: 4px 8px;\n  margin-top: 4px;\n  font-size: 11px;\n}\n\n.rm-root .rm-live-pill {\n  height: 21px;\n  padding: 0 7px;\n  border-radius: 5px;\n  font-size: 10.5px;\n  font-weight: 550;\n}\n\n.rm-root .rm-live-pill.live {\n  color: var(--rm-accent-deep);\n  background: #eff6ff;\n}\n\n.rm-root .rm-live-pill.paused {\n  background: var(--rm-amber-soft);\n}\n\n.rm-root .rm-clock {\n  font-family: var(--rm-mono);\n  font-size: 15px;\n  font-weight: 600;\n}\n\n.rm-root .rm-detail-actions {\n  gap: 6px;\n}\n\n.rm-root .rm-btn {\n  height: 31px;\n  padding: 0 11px;\n  border-color: #e5e7eb;\n  border-radius: 7px;\n  background: #fff;\n  font-size: 12px;\n  font-weight: 550;\n  transition: background 130ms ease, border-color 130ms ease;\n}\n\n.rm-root .rm-btn:hover:not(:disabled) {\n  background: #f9fafb;\n  border-color: #cbd5e1;\n}\n\n.rm-root .rm-btn.small {\n  height: 26px;\n  padding: 0 8px;\n  border-radius: 6px;\n  font-size: 11px;\n}\n\n.rm-root .rm-btn.ghost {\n  background: transparent;\n}\n\n.rm-root .rm-btn.ghost:hover:not(:disabled) {\n  background: #f3f4f6;\n}\n\n.rm-root .rm-btn.primary {\n  color: #fff;\n  background: var(--rm-ink);\n  border-color: var(--rm-ink);\n}\n\n.rm-root .rm-btn.accent {\n  color: #fff;\n  background: var(--rm-accent);\n  border-color: var(--rm-accent);\n  box-shadow: none;\n}\n\n.rm-root .rm-btn.accent:hover:not(:disabled) {\n  background: var(--rm-accent-deep);\n  border-color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-btn.danger {\n  color: #fff;\n  background: #dc2626;\n  border-color: #dc2626;\n}\n\n.rm-root .rm-btn.danger:hover:not(:disabled) {\n  background: #b91c1c;\n  border-color: #b91c1c;\n}\n\n.rm-root .rm-detail-livebar {\n  gap: 10px;\n  margin-top: 8px;\n  padding: 5px 10px;\n  border-color: #e5e7eb;\n  border-radius: 7px;\n  background: #fafbfc;\n}\n\n.rm-root .rm-detail-livebar-label {\n  min-width: 68px;\n  font-size: 11px;\n  font-weight: 500;\n}\n\n.rm-root .rm-detail-livebar .rm-livebar-note {\n  font-size: 10.5px;\n}\n\n.rm-root .rm-wave {\n  height: 20px;\n  gap: 2px;\n}\n\n.rm-root .rm-wave-bar {\n  max-width: 3px;\n  min-width: 2px;\n  background: linear-gradient(180deg, #60a5fa, #2563eb);\n  opacity: 0.86;\n}\n\n.rm-root .rm-wave.paused .rm-wave-bar {\n  background: #cbd5e1;\n}\n\n.rm-root .rm-detail-grid {\n  grid-template-columns: minmax(290px, 35%) minmax(0, 65%);\n  gap: 12px;\n  padding-top: 10px;\n}\n\n.rm-root .rm-pane {\n  border-color: #e5e7eb;\n  border-radius: 10px;\n  background: #fff;\n  box-shadow: none;\n}\n\n.rm-root .rm-transcript-pane {\n  background: #fafbfc;\n}\n\n.rm-root .rm-pane-head {\n  padding: 11px 13px 8px;\n}\n\n.rm-root .rm-pane-title {\n  gap: 6px;\n  font-family: var(--rm-sans);\n  font-size: 13.5px;\n  font-weight: 600;\n  letter-spacing: 0;\n}\n\n.rm-root .rm-pane-title small {\n  font-family: var(--rm-sans);\n  font-size: 10.5px;\n  font-weight: 400;\n  letter-spacing: 0;\n}\n\n.rm-root .rm-roster {\n  gap: 5px;\n  margin-top: 7px;\n}\n\n.rm-root .rm-roster-chip {\n  height: 23px;\n  padding: 0 7px;\n  border-color: #e5e7eb;\n  border-radius: 5px;\n  background: #fff;\n  font-size: 11px;\n}\n\n.rm-root .rm-roster-chip:hover {\n  border-color: #93b4ff;\n  background: var(--rm-accent-soft);\n}\n\n.rm-root .rm-roster-chip.add {\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-audio-bar {\n  container-type: inline-size;\n  padding: 0 12px 8px;\n}\n\n.rm-root .rm-transcript-pane .rm-pane-title { flex-wrap: wrap; }\n.rm-root .rm-transcript-pane .rm-pane-title small { font-size: 12px; color: var(--rm-muted); }\n@container (max-width: 380px) {\n  .rm-root .rm-audio-shell .rm-audio-label { display: none; }\n  .rm-root .rm-audio-shell .rm-audio-download { font-size: 0; gap: 0; }\n}\n\n.rm-root .rm-audio-shell {\n  gap: 8px;\n  padding: 4px 8px;\n  border-color: #e5e7eb;\n  border-radius: 7px;\n  background: #fff;\n}\n\n.rm-root .rm-transcript-scroll {\n  padding: 0 13px 8px;\n  border-top-color: #e5e7eb;\n  scrollbar-color: rgba(17, 24, 39, 0.16) transparent;\n}\n\n.rm-root .rm-caption {\n  grid-template-columns: 38px minmax(0, 1fr);\n  gap: 7px;\n  padding: 10px 0;\n  border-bottom-color: #eef0f3;\n}\n\n.rm-root .rm-caption-time {\n  font-size: 10px;\n}\n\n.rm-root .rm-saved-caption {\n  grid-template-columns: 69px minmax(0, 1fr);\n}\n\n.rm-root .rm-saved-caption .rm-caption-time {\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n  text-align: center;\n}\n\n.rm-root .rm-saved-caption.located { background: var(--rm-accent-soft); }\n\n.rm-root .rm-caption-seek,\n.rm-root .rm-play-located {\n  align-self: start;\n  border: 0;\n  border-radius: 5px;\n  color: var(--rm-accent-deep);\n  background: transparent;\n  min-height: 28px;\n  padding: 3px 4px;\n  cursor: pointer;\n}\n\n.rm-root .rm-caption-seek {\n  text-decoration: underline;\n  text-underline-offset: 3px;\n  margin-top: -4px;\n}\n\n.rm-root .rm-play-located {\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  font-size: 12px;\n  font-weight: 600;\n  background: var(--rm-card);\n}\n\n.rm-root .rm-play-located:disabled { color: var(--rm-muted); cursor: wait; }\n.rm-root .rm-caption-seek:hover,\n.rm-root .rm-caption-seek[aria-current],\n.rm-root .rm-play-located:hover:not(:disabled) {\n  color: var(--rm-card);\n  background: var(--rm-accent-deep);\n  text-decoration: none;\n}\n\n.rm-root .rm-caption-seek:focus-visible,\n.rm-root .rm-play-located:focus-visible {\n  outline: 2px solid var(--rm-accent);\n  outline-offset: 2px;\n}\n\n@media (pointer: coarse) {\n  .rm-root .rm-caption-seek, .rm-root .rm-play-located { min-height: 44px; }\n}\n\n.rm-root .rm-caption-speaker-row {\n  gap: 5px;\n  margin-bottom: 3px;\n}\n\n.rm-root .rm-speaker-btn {\n  padding: 1px 5px 1px 0;\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-source-tag {\n  height: 17px;\n  border-radius: 4px;\n  background: #eef0f3;\n  font-size: 10px;\n}\n\n.rm-root .rm-caption-text {\n  font-size: 13px;\n  line-height: 1.72;\n  color: #1f2937;\n}\n\n.rm-root .rm-pane-status {\n  min-height: 32px;\n  padding: 6px 13px;\n  border-top-color: #e5e7eb;\n  background: #fff;\n  font-size: 10.5px;\n}\n\n.rm-root .rm-diarize-bar {\n  padding: 7px 13px;\n  border-top-color: #dcebe2;\n  background: #f4faf6;\n  font-size: 11px;\n}\n\n.rm-root .rm-empty-orb {\n  width: 46px;\n  height: 46px;\n  margin-bottom: 12px;\n  background: #eff6ff;\n  color: var(--rm-accent);\n}\n\n.rm-root .rm-empty-pane h3 {\n  font-family: var(--rm-sans);\n  font-size: 14px;\n  font-weight: 600;\n}\n\n.rm-root .rm-empty-pane p {\n  font-size: 12px;\n}\n\n/* Tabs and summary */\n\n.rm-root .rm-work-tabs {\n  gap: 2px;\n  padding: 0 7px;\n  border-bottom-color: #e5e7eb;\n  background: #fff;\n}\n\n.rm-root .rm-tab {\n  height: 40px;\n  padding: 0 11px;\n  font-size: 12.5px;\n  font-weight: 550;\n}\n\n.rm-root .rm-tab.active {\n  color: var(--rm-accent-deep);\n  border-bottom-color: var(--rm-accent);\n}\n\n.rm-root .rm-summary-bar {\n  padding: 6px 10px;\n  border-bottom-color: #e5e7eb;\n  background: #fafbfc;\n  font-size: 11px;\n}\n\n.rm-root .rm-summary-frame-wrap {\n  padding: 0;\n  background: #f3f4f6;\n}\n\n.rm-root .rm-summary-iframe {\n  border: 0;\n  border-radius: 0;\n  background: #fff;\n}\n\n.rm-root .rm-gen-shell {\n  padding: 22px 22px 34px;\n  background: #f8fafc;\n}\n\n.rm-root .rm-gen-card {\n  max-width: 560px;\n  padding: 22px 24px 20px;\n  border: 1px solid #e5e7eb;\n  border-radius: 12px;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);\n}\n\n.rm-root .rm-gen-mark {\n  gap: 6px;\n  margin-bottom: 8px;\n  font-family: var(--rm-sans);\n  font-size: 11px;\n  font-weight: 500;\n  letter-spacing: 0;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-gen-title {\n  margin-bottom: 7px;\n  font-family: var(--rm-sans);\n  font-size: clamp(20px, 2.2vw, 24px);\n  font-weight: 650;\n  line-height: 1.4;\n  letter-spacing: -0.015em;\n}\n\n.rm-root .rm-gen-title em {\n  color: var(--rm-accent);\n}\n\n.rm-root .rm-gen-desc {\n  margin-bottom: 16px;\n  font-size: 12.5px;\n  line-height: 1.8;\n}\n\n.rm-root .rm-field {\n  margin-top: 11px;\n}\n\n.rm-root .rm-field label {\n  margin-bottom: 4px;\n  font-size: 11.5px;\n  font-weight: 550;\n  color: #374151;\n}\n\n.rm-root .rm-select,\n.rm-root .rm-textarea {\n  border-color: #e5e7eb;\n  border-radius: 7px;\n  background: #fff;\n  font-size: 12.5px;\n}\n\n.rm-root .rm-select {\n  height: 36px;\n}\n\n.rm-root .rm-textarea {\n  min-height: 70px;\n}\n\n.rm-root .rm-select:focus,\n.rm-root .rm-textarea:focus {\n  border-color: #93b4ff;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);\n}\n\n.rm-root .rm-gen-actions {\n  margin-top: 16px;\n}\n\n.rm-root .rm-gen-note {\n  font-size: 10.5px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-info-box {\n  border-color: #dbeafe;\n  border-radius: 8px;\n  background: #f7faff;\n  color: #36558f;\n  font-size: 11.5px;\n}\n\n.rm-root .rm-error-box {\n  border-color: #f5cfcb;\n  border-radius: 8px;\n  font-size: 12px;\n}\n\n.rm-root .rm-gen-shell.rm-job {\n  max-width: 640px;\n  margin: 22px auto;\n  padding: 22px 24px;\n  border: 1px solid #e5e7eb;\n  border-radius: 12px;\n  background: #fff;\n}\n\n.rm-root .rm-job-title {\n  font-family: var(--rm-sans);\n  font-size: 19px;\n  font-weight: 650;\n  letter-spacing: -0.01em;\n}\n\n.rm-root .rm-job-stage {\n  font-size: 12.5px;\n  line-height: 1.7;\n}\n\n.rm-root .rm-stage {\n  padding: 6px 0;\n  font-size: 12px;\n}\n\n.rm-root .rm-gen-status-pill {\n  height: 24px;\n  border-radius: 6px;\n  font-size: 10.5px;\n  font-weight: 500;\n}\n\n.rm-root .rm-modal {\n  border-color: #e5e7eb;\n  border-radius: 12px;\n  box-shadow: 0 24px 48px -24px rgba(16, 24, 40, 0.35);\n}\n\n.rm-root .rm-modal-kicker {\n  font-family: var(--rm-sans);\n  letter-spacing: 0.02em;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-modal-title {\n  font-family: var(--rm-sans);\n  font-weight: 650;\n}\n\n.rm-root .rm-modal-input {\n  border-radius: 7px;\n}\n\n/* Markdown editor and reader */\n\n.rm-root .rm-editor-wrap {\n  background: #fff;\n}\n\n.rm-root .rm-editor-toolbar {\n  flex-wrap: wrap;\n  gap: 6px 8px;\n  padding: 6px 9px;\n  border-bottom-color: #e5e7eb;\n  background: #fafbfc;\n  font-size: 11px;\n}\n\n.rm-root .rm-editor-tools {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  flex-wrap: wrap;\n  gap: 5px;\n}\n\n.rm-root .rm-editor-status {\n  font-size: 10.5px;\n}\n\n.rm-root .rm-segmented {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 2px;\n  border-radius: 6px;\n  background: #f0f2f5;\n}\n\n.rm-root .rm-segment {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 22px;\n  padding: 0 8px;\n  border: 0;\n  border-radius: 4px;\n  background: transparent;\n  color: var(--rm-muted);\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n.rm-root .rm-segment:hover {\n  color: var(--rm-ink);\n}\n\n.rm-root .rm-segment.active {\n  background: #fff;\n  color: var(--rm-ink);\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);\n}\n\n.rm-root .rm-editor {\n  padding: 15px 18px 24px;\n  color: #1f2937;\n  font-family: var(--rm-mono);\n  font-size: 12.5px;\n  line-height: 1.8;\n  scrollbar-color: rgba(17, 24, 39, 0.16) transparent;\n}\n\n.rm-root .rm-editor.notes {\n  padding: 15px 16px 24px;\n  font-family: var(--rm-sans);\n  font-size: 13.5px;\n  line-height: 1.85;\n}\n\n.rm-root .rm-editor::placeholder {\n  color: var(--rm-faint);\n}\n\n/* Local Markdown + Mermaid preview */\n\n.rm-root .rm-md-reader {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  overflow: hidden;\n  background: #fff;\n}\n\n.rm-root .rm-md-toc {\n  flex: 0 0 168px;\n  width: 168px;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 10px 6px;\n  border-right: 1px solid #e5e7eb;\n  background: #fafbfc;\n  scrollbar-width: thin;\n  scrollbar-color: rgba(17, 24, 39, 0.14) transparent;\n}\n\n.rm-root .rm-md-toc-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n  padding: 0 7px 7px;\n  font-size: 11px;\n  font-weight: 600;\n  color: #4b5563;\n}\n\n.rm-root .rm-md-toc-count {\n  display: inline-grid;\n  place-items: center;\n  min-width: 18px;\n  height: 16px;\n  padding: 0 5px;\n  border-radius: 999px;\n  background: #eef0f3;\n  color: var(--rm-faint);\n  font-size: 9.5px;\n  font-weight: 500;\n}\n\n.rm-root .rm-md-toc-list {\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n}\n\n.rm-root .rm-md-toc-item {\n  display: block;\n  width: 100%;\n  padding: 5px 8px;\n  border: 0;\n  border-left: 2px solid transparent;\n  border-radius: 4px;\n  background: transparent;\n  color: #4b5563;\n  font-size: 12px;\n  line-height: 1.5;\n  text-align: left;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  cursor: pointer;\n}\n\n.rm-root .rm-md-toc-item:hover {\n  background: #eef2f7;\n  color: var(--rm-ink);\n}\n\n.rm-root .rm-md-toc-item.active {\n  border-left-color: var(--rm-accent);\n  background: #eff6ff;\n  color: var(--rm-accent-deep);\n  font-weight: 600;\n}\n\n.rm-root .rm-md-toc-empty {\n  margin: 0;\n  padding: 5px 8px;\n  color: var(--rm-faint);\n  font-size: 11px;\n}\n\n.rm-root .rm-md-main {\n  position: relative;\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n\n.rm-root .rm-md-scroll {\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 20px 24px 40px;\n  scroll-behavior: smooth;\n  scrollbar-width: thin;\n  scrollbar-color: rgba(17, 24, 39, 0.16) transparent;\n}\n\n.rm-root .rm-md-scroll[hidden] {\n  display: none;\n}\n\n.rm-root .rm-md-content {\n  max-width: 800px;\n  color: #1f2937;\n  font-family: var(--rm-sans);\n  font-size: 13.5px;\n  line-height: 1.85;\n  overflow-wrap: anywhere;\n}\n\n.rm-root .rm-md-content > :first-child {\n  margin-top: 0;\n}\n\n.rm-root .rm-md-content h1,\n.rm-root .rm-md-content h2,\n.rm-root .rm-md-content h3,\n.rm-root .rm-md-content h4,\n.rm-root .rm-md-content h5,\n.rm-root .rm-md-content h6 {\n  margin: 24px 0 9px;\n  color: var(--rm-ink);\n  font-family: var(--rm-sans);\n  font-weight: 650;\n  line-height: 1.42;\n  letter-spacing: -0.01em;\n  scroll-margin-top: 16px;\n}\n\n.rm-root .rm-md-content h1 {\n  margin-top: 0;\n  padding-bottom: 9px;\n  border-bottom: 1px solid #e5e7eb;\n  font-size: 24px;\n}\n\n.rm-root .rm-md-content h2 {\n  font-size: 19px;\n}\n\n.rm-root .rm-md-content h3 {\n  margin-top: 19px;\n  font-size: 15.5px;\n}\n\n.rm-root .rm-md-content h4 {\n  margin-top: 16px;\n  font-size: 14px;\n}\n\n.rm-root .rm-md-content h5,\n.rm-root .rm-md-content h6 {\n  margin-top: 14px;\n  font-size: 12.5px;\n  color: #4b5563;\n}\n\n.rm-root .rm-md-content p {\n  margin: 0 0 10px;\n}\n\n.rm-root .rm-md-content a {\n  color: var(--rm-accent-deep);\n  text-decoration: underline;\n  text-underline-offset: 2px;\n}\n\n.rm-root .rm-md-content strong {\n  color: var(--rm-ink);\n  font-weight: 650;\n}\n\n.rm-root .rm-md-content ul,\n.rm-root .rm-md-content ol {\n  margin: 6px 0 12px;\n  padding-left: 22px;\n}\n\n.rm-root .rm-md-content li {\n  margin: 3px 0;\n}\n\n.rm-root .rm-md-content li > p {\n  margin: 4px 0;\n}\n\n.rm-root .rm-md-content blockquote {\n  margin: 12px 0;\n  padding: 6px 12px;\n  border-left: 3px solid #93b4ff;\n  border-radius: 0 6px 6px 0;\n  background: #f8fafc;\n  color: #475569;\n}\n\n.rm-root .rm-md-content blockquote p:last-child {\n  margin-bottom: 0;\n}\n\n.rm-root .rm-md-content hr {\n  margin: 20px 0;\n  border: 0;\n  border-top: 1px solid #e5e7eb;\n}\n\n.rm-root .rm-md-content img {\n  max-width: 100%;\n  height: auto;\n  border-radius: 6px;\n}\n\n.rm-root .rm-md-content code {\n  padding: 1px 4px;\n  border-radius: 4px;\n  background: #f3f4f6;\n  font-family: var(--rm-mono);\n  font-size: 0.9em;\n}\n\n.rm-root .rm-md-content pre {\n  margin: 10px 0;\n  padding: 11px 12px;\n  overflow-x: auto;\n  border: 1px solid #e5e7eb;\n  border-radius: 7px;\n  background: #f8fafc;\n  font-family: var(--rm-mono);\n  font-size: 12px;\n  line-height: 1.7;\n}\n\n.rm-root .rm-md-content pre code {\n  padding: 0;\n  border-radius: 0;\n  background: transparent;\n  font-size: inherit;\n}\n\n.rm-root .rm-md-table-wrap {\n  margin: 12px 0;\n  overflow-x: auto;\n  border: 1px solid #e5e7eb;\n  border-radius: 7px;\n}\n\n.rm-root .rm-md-content table {\n  width: 100%;\n  margin: 0;\n  border-collapse: collapse;\n  font-size: 12.5px;\n}\n\n.rm-root .rm-md-content th,\n.rm-root .rm-md-content td {\n  padding: 7px 10px;\n  border-bottom: 1px solid #eef0f3;\n  text-align: left;\n  vertical-align: top;\n}\n\n.rm-root .rm-md-content th {\n  background: #f8fafc;\n  font-weight: 600;\n  white-space: nowrap;\n}\n\n.rm-root .rm-md-content tr:last-child td {\n  border-bottom: 0;\n}\n\n.rm-root .rm-md-content input[type=\"checkbox\"] {\n  margin: 0 5px 0 0;\n  vertical-align: middle;\n  accent-color: var(--rm-accent);\n}\n\n.rm-root .rm-md-content .task-list-item {\n  list-style: none;\n}\n\n.rm-root .rm-md-content .contains-task-list {\n  padding-left: 4px;\n}\n\n.rm-root .rm-md-content .footnotes {\n  margin-top: 24px;\n  padding-top: 10px;\n  border-top: 1px solid #e5e7eb;\n  color: var(--rm-muted);\n  font-size: 12px;\n}\n\n.rm-root .rm-md-content .footnotes ol {\n  margin: 4px 0 0;\n}\n\n.rm-root .rm-md-mermaid-block {\n  margin: 14px 0;\n  overflow: hidden;\n  border: 1px solid #e5e7eb;\n  border-radius: 8px;\n  background: #fff;\n}\n\n.rm-root .rm-md-mermaid-diagram {\n  overflow-x: auto;\n  padding: 14px;\n  text-align: center;\n  font-family: var(--rm-sans);\n  line-height: 1.5;\n}\n\n.rm-root .rm-md-mermaid-diagram svg {\n  max-width: 100%;\n  height: auto;\n}\n\n.rm-root .rm-md-mermaid-diagram.error {\n  padding: 0;\n  background: #fef3f2;\n}\n\n.rm-root .rm-md-mermaid-error {\n  padding: 10px 12px;\n  color: var(--rm-red);\n  font-size: 12px;\n  line-height: 1.7;\n  text-align: left;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.rm-root .rm-md-mermaid-source {\n  border-top: 1px solid #eef0f3;\n}\n\n.rm-root .rm-md-mermaid-source summary {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  padding: 7px 12px;\n  color: var(--rm-muted);\n  font-size: 11px;\n  list-style: none;\n  cursor: pointer;\n  user-select: none;\n}\n\n.rm-root .rm-md-mermaid-source summary::-webkit-details-marker {\n  display: none;\n}\n\n.rm-root .rm-md-mermaid-source summary::before {\n  content: \"▸\";\n  font-size: 10px;\n}\n\n.rm-root .rm-md-mermaid-source[open] summary::before {\n  content: \"▾\";\n}\n\n.rm-root .rm-md-mermaid-source pre {\n  max-height: 260px;\n  margin: 0;\n  border: 0;\n  border-top: 1px solid #eef0f3;\n  border-radius: 0;\n  background: #fafbfc;\n  font-size: 11.5px;\n}\n\n.rm-root .rm-md-state,\n.rm-root .rm-md-empty {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  flex: 1;\n  min-height: 160px;\n  padding: 28px 20px;\n  color: var(--rm-muted);\n  font-size: 12px;\n  line-height: 1.7;\n}\n\n.rm-root .rm-md-state.error {\n  flex-direction: column;\n  color: var(--rm-red);\n}\n\n.rm-root .rm-md-empty {\n  flex-direction: column;\n  color: var(--rm-faint);\n}\n\n.rm-root .rm-md-empty p {\n  max-width: 360px;\n  margin: 0;\n  text-align: center;\n}\n\n/* Theme breakpoints (kept after component styles) */\n\n@media (max-width: 1060px) {\n  .rm-root .rm-hero {\n    grid-template-columns: minmax(0, 1fr) minmax(340px, 0.9fr);\n    gap: 22px;\n  }\n\n  .rm-root .rm-detail-grid {\n    grid-template-columns: minmax(255px, 38%) minmax(0, 62%);\n  }\n\n  .rm-root .rm-md-toc {\n    flex-basis: 142px;\n    width: 142px;\n  }\n}\n\n@media (max-width: 900px) {\n  .rm-root .rm-hero {\n    grid-template-columns: 1fr;\n    gap: 18px;\n    padding: 16px 0 24px;\n  }\n\n  .rm-root .rm-hero-copy {\n    padding-top: 6px;\n  }\n\n  .rm-root .rm-console-card {\n    max-width: none;\n  }\n\n  .rm-root .rm-detail-top {\n    background: rgba(255, 255, 255, 0.97);\n  }\n}\n\n@media (max-width: 700px) {\n  .rm-root .rm-home-inner {\n    width: calc(100% - 26px);\n    padding-top: 14px;\n  }\n\n  .rm-root .rm-hero-title {\n    font-size: 26px;\n  }\n\n  .rm-root .rm-md-toc {\n    flex: none;\n    width: auto;\n    max-height: 130px;\n    padding: 6px 8px;\n    border-right: 0;\n    border-bottom: 1px solid #e5e7eb;\n  }\n\n  .rm-root .rm-md-reader {\n    flex-direction: column;\n  }\n\n  .rm-root .rm-md-toc-list {\n    flex-direction: row;\n    gap: 4px;\n    overflow-x: auto;\n    padding-bottom: 2px;\n  }\n\n  .rm-root .rm-md-toc-item {\n    flex: none;\n    width: auto;\n    padding: 3px 8px;\n    border: 1px solid #e5e7eb;\n    border-radius: 999px;\n    font-size: 11px;\n  }\n\n  .rm-root .rm-md-toc-item.active {\n    border-color: #bfdbfe;\n    border-left-color: #bfdbfe;\n  }\n\n  .rm-root .rm-md-scroll {\n    padding: 15px 15px 30px;\n  }\n\n  .rm-root .rm-md-content h1 {\n    font-size: 21px;\n  }\n\n  .rm-root .rm-md-content h2 {\n    font-size: 17px;\n  }\n\n  .rm-root .rm-gen-shell {\n    padding: 13px;\n  }\n\n  .rm-root .rm-gen-card {\n    padding: 18px 16px 16px;\n  }\n}\n\n/* Live recording workspace: controls left, Markdown notes right */\n\n.rm-root .rm-live-view {\n  background: #fff;\n}\n\n.rm-root .rm-live-grid {\n  flex: 1;\n  min-height: 0;\n  display: grid;\n  grid-template-columns: minmax(350px, 42%) minmax(0, 58%);\n  gap: 12px;\n  padding-top: 10px;\n}\n\n.rm-root .rm-live-pane {\n  border-color: #e5e7eb;\n  border-radius: 10px;\n  background: #fafbfc;\n  box-shadow: none;\n}\n\n.rm-root .rm-live-console {\n  flex: none;\n  padding: 13px 13px 11px;\n  border-bottom: 1px solid #e5e7eb;\n}\n\n.rm-root .rm-live-console-top {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 10px;\n}\n\n.rm-root .rm-live-console-main {\n  min-width: 0;\n  flex: 1;\n}\n\n.rm-root .rm-live-state {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 11.5px;\n  font-weight: 600;\n  line-height: 1.4;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-live-state.paused {\n  color: var(--rm-amber);\n}\n\n.rm-root .rm-live-dot {\n  width: 7px;\n  height: 7px;\n  flex: none;\n  border-radius: 50%;\n  background: currentColor;\n}\n\n.rm-root .rm-live-state:not(.paused) .rm-live-dot,\n.rm-root .rm-live-pill.live .rm-live-dot {\n  animation: rm-live-pulse 1.6s ease-in-out infinite;\n}\n\n@keyframes rm-live-pulse {\n  0%, 100% { opacity: 1; transform: scale(1); }\n  50% { opacity: 0.35; transform: scale(0.78); }\n}\n\n.rm-root .rm-live-timer {\n  margin-top: 2px;\n  font-family: var(--rm-sans);\n  font-size: 31px;\n  font-weight: 620;\n  line-height: 1.15;\n  letter-spacing: -0.025em;\n  font-variant-numeric: tabular-nums;\n  color: var(--rm-ink);\n}\n\n.rm-root .rm-live-hint {\n  margin: 3px 0 0;\n  color: var(--rm-muted);\n  font-size: 11px;\n  line-height: 1.55;\n}\n\n.rm-root .rm-live-local {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 21px;\n  padding: 0 6px;\n  border: 1px solid #e5e7eb;\n  border-radius: 5px;\n  background: #fff;\n  color: var(--rm-muted);\n  font-size: 10px;\n  white-space: nowrap;\n}\n\n.rm-root .rm-live-wave-box {\n  height: 48px;\n  margin-top: 10px;\n  padding: 7px 10px;\n  border: 1px solid #e5e7eb;\n  border-radius: 7px;\n  background: #fff;\n  overflow: hidden;\n}\n\n.rm-root .rm-live-wave-box .rm-wave {\n  width: 100%;\n  height: 100%;\n  gap: 2px;\n}\n\n.rm-root .rm-live-wave-box .rm-wave-bar {\n  max-width: 4px;\n  min-width: 2px;\n  background: linear-gradient(180deg, #60a5fa, #2563eb);\n  opacity: 0.8;\n}\n\n.rm-root .rm-live-wave-box .rm-wave.active .rm-wave-bar:nth-child(3n) {\n  opacity: 0.5;\n}\n\n.rm-root .rm-live-wave-box .rm-wave.paused .rm-wave-bar {\n  background: #cbd5e1;\n  opacity: 0.7;\n}\n\n.rm-root .rm-live-controls {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-top: 10px;\n}\n\n.rm-root .rm-live-controls .rm-btn.rm-live-control {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n  height: 31px;\n  min-height: 31px;\n  padding: 0 11px;\n  border-radius: 7px;\n  font-size: 11.5px;\n  font-weight: 550;\n  line-height: 1;\n  white-space: nowrap;\n}\n\n.rm-root .rm-live-controls .rm-btn.rm-live-stop {\n  margin-left: auto;\n}\n\n.rm-root .rm-live-controls .rm-btn.rm-live-control:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n\n.rm-root .rm-live-sources {\n  margin-top: 11px;\n  padding-top: 9px;\n  border-top: 1px solid #eef0f3;\n}\n\n.rm-root .rm-live-sources-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.rm-root .rm-live-sources-title {\n  font-size: 11px;\n  font-weight: 600;\n  color: #374151;\n}\n\n.rm-root .rm-live-sources-note {\n  color: var(--rm-faint);\n  font-size: 10px;\n  line-height: 1.5;\n  text-align: right;\n}\n\n.rm-root .rm-live-source-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 6px;\n  margin-top: 7px;\n}\n\n.rm-root .rm-source-switch {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  min-height: 45px;\n  padding: 6px 8px;\n  border: 1px solid #e5e7eb;\n  border-radius: 7px;\n  background: #fff;\n  color: var(--rm-ink);\n  text-align: left;\n  cursor: pointer;\n  transition: border-color 140ms ease, background 140ms ease;\n}\n\n.rm-root .rm-source-switch:hover:not(:disabled) {\n  border-color: #cbd5e1;\n  background: #fcfdfe;\n}\n\n.rm-root .rm-source-switch.on {\n  border-color: #bfdbfe;\n  background: #f8fbff;\n}\n\n.rm-root .rm-source-switch:disabled {\n  cursor: not-allowed;\n  opacity: 0.58;\n}\n\n.rm-root .rm-source-switch:focus-visible {\n  outline: 2px solid #93c5fd;\n  outline-offset: 1px;\n}\n\n.rm-root .rm-source-switch-icon {\n  flex: none;\n  display: inline-grid;\n  place-items: center;\n  width: 25px;\n  height: 25px;\n  border-radius: 6px;\n  background: #f3f4f6;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-source-switch.on .rm-source-switch-icon {\n  background: #eff6ff;\n  color: var(--rm-accent);\n}\n\n.rm-root .rm-source-switch-copy {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n}\n\n.rm-root .rm-source-switch-label {\n  font-size: 11.5px;\n  font-weight: 550;\n  line-height: 1.35;\n  color: #1f2937;\n}\n\n.rm-root .rm-source-switch-desc {\n  color: var(--rm-muted);\n  font-size: 9.5px;\n  line-height: 1.4;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.rm-root .rm-switch {\n  flex: none;\n  position: relative;\n  display: inline-block;\n  width: 27px;\n  height: 16px;\n  border-radius: 999px;\n  background: #d1d5db;\n  transition: background 140ms ease;\n}\n\n.rm-root .rm-switch > span {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 12px;\n  height: 12px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.22);\n  transition: transform 140ms ease;\n}\n\n.rm-root .rm-switch.on {\n  background: var(--rm-accent);\n}\n\n.rm-root .rm-switch.on > span {\n  transform: translateX(11px);\n}\n\n.rm-root .rm-live-transcript-head {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 10px 13px 8px;\n  border-bottom: 1px solid #e5e7eb;\n}\n\n.rm-root .rm-live-transcript-head .rm-pane-title {\n  padding: 0;\n  font-size: 12.5px;\n}\n\n.rm-root .rm-live-transcript-head .rm-chip {\n  height: 21px;\n  font-size: 10px;\n}\n\n.rm-root .rm-live-transcript-scroll {\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 0 13px 8px;\n  border-top: 0;\n  scrollbar-color: rgba(17, 24, 39, 0.16) transparent;\n}\n\n.rm-root .rm-live-empty {\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 22px;\n}\n\n.rm-root .rm-live-transcript-head .rm-chip.accent {\n  background: #eff6ff;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-live-transcript-head .rm-chip.amber {\n  background: var(--rm-amber-soft);\n  color: var(--rm-amber);\n}\n\n.rm-root .rm-live-pane .rm-caption-speaker-label {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  font-weight: 600;\n}\n\n.rm-root .rm-live-notes {\n  background: #fff;\n}\n\n.rm-root .rm-live-notes-head {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 10px 13px 9px;\n  border-bottom: 1px solid #e5e7eb;\n}\n\n.rm-root .rm-live-notes-head .rm-pane-title {\n  gap: 6px;\n  padding: 0;\n  font-size: 12.5px;\n}\n\n.rm-root .rm-live-notes-sub {\n  color: var(--rm-faint);\n  font-size: 10px;\n  white-space: nowrap;\n}\n\n.rm-root .rm-live-notes-body {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n\n.rm-root .rm-live-notes .rm-editor-wrap {\n  flex: 1;\n  min-height: 0;\n}\n\n.rm-root .rm-live-notes .rm-editor-toolbar {\n  padding: 5px 10px;\n  background: #fafbfc;\n}\n\n.rm-root .rm-editor-wrap .rm-formatbar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 4px 5px;\n  padding: 6px 9px;\n  border-bottom: 1px solid #e5e7eb;\n  background: #fff;\n}\n\n.rm-root .rm-format-field {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  margin: 0;\n  color: var(--rm-muted);\n  font-size: 10px;\n  line-height: 1;\n  white-space: nowrap;\n}\n\n.rm-root .rm-format-caption {\n  color: var(--rm-faint);\n  font-size: 9.5px;\n}\n\n.rm-root .rm-format-select {\n  height: 25px;\n  padding: 0 4px;\n  border: 1px solid #e5e7eb;\n  border-radius: 5px;\n  background: #fff;\n  color: #374151;\n  font-family: var(--rm-sans);\n  font-size: 10.5px;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.rm-root .rm-format-select:hover {\n  border-color: #cbd5e1;\n}\n\n.rm-root .rm-format-select:focus-visible {\n  outline: 2px solid #93c5fd;\n  outline-offset: 1px;\n}\n\n.rm-root .rm-format-sep {\n  display: inline-block;\n  width: 1px;\n  height: 17px;\n  margin: 0 1px;\n  background: #e5e7eb;\n}\n\n.rm-root .rm-format-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-width: 25px;\n  height: 25px;\n  padding: 0 6px;\n  border: 1px solid transparent;\n  border-radius: 5px;\n  background: transparent;\n  color: #4b5563;\n  font-family: var(--rm-sans);\n  font-size: 10.5px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n}\n\n.rm-root .rm-format-btn:hover {\n  border-color: #e5e7eb;\n  background: #f8fafc;\n  color: var(--rm-ink);\n}\n\n.rm-root .rm-format-btn:active {\n  background: #eff6ff;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-format-btn:focus-visible {\n  outline: 2px solid #93c5fd;\n  outline-offset: 1px;\n}\n\n.rm-root .rm-format-btn strong {\n  font-size: 12px;\n  font-weight: 750;\n}\n\n.rm-root .rm-format-btn em {\n  font-size: 12px;\n}\n\n.rm-root .rm-format-glyph {\n  font-family: var(--rm-mono);\n  font-size: 9.5px;\n}\n\n.rm-root .rm-live-notes .rm-editor.notes {\n  flex: 1;\n  min-height: 0;\n  padding: 14px 15px 22px;\n  background: #fff;\n  color: #1f2937;\n  font-size: 13px;\n  line-height: 1.85;\n}\n\n.rm-root .rm-live-notes .rm-editor-toolbar .rm-editor-status {\n  font-size: 12px;\n}\n\n.rm-root .rm-editor-wrap .rm-editor[hidden],\n.rm-root .rm-formatbar input[hidden] {\n  display: none;\n}\n\n.rm-root .rm-editor-wrap .rm-editor:focus-visible {\n  outline: 2px solid var(--rm-accent);\n  outline-offset: -2px;\n  caret-color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-editor-wrap .rm-editor::placeholder,\n.rm-root .rm-editor-wrap .rm-editor-status:not(.error),\n.rm-root .rm-live-notes-sub {\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-note-keys,\n.rm-root .rm-note-error {\n  flex: none;\n  max-height: 32%;\n  overflow: auto;\n  overflow-wrap: anywhere;\n  padding: 8px 12px;\n  background: var(--rm-paper-deep);\n  color: var(--rm-ink);\n  font-size: 12px;\n  line-height: 1.75;\n}\n\n.rm-root .rm-note-error {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  background: var(--rm-red-soft);\n  color: var(--rm-red);\n}\n\n.rm-root .rm-format-btn:disabled {\n  color: var(--rm-muted);\n  cursor: not-allowed;\n}\n\n.rm-root .rm-live-savehint {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  align-self: flex-start;\n  padding-top: 5px;\n  color: var(--rm-muted);\n  font-size: 10.5px;\n  white-space: nowrap;\n}\n\n.rm-root .rm-audio-download {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 27px;\n  padding: 0 7px;\n  border: 1px solid #e5e7eb;\n  border-radius: 5px;\n  background: #fff;\n  color: #4b5563;\n  font-size: 10.5px;\n  font-weight: 500;\n  line-height: 1;\n  text-decoration: none;\n  white-space: nowrap;\n}\n\n.rm-root .rm-audio-download:hover {\n  border-color: #93b4ff;\n  color: var(--rm-accent-deep);\n  background: #f8fbff;\n}\n\n@media (max-width: 1100px) {\n  .rm-root .rm-live-grid {\n    grid-template-columns: minmax(300px, 42%) minmax(0, 58%);\n  }\n\n  .rm-root .rm-source-switch-desc {\n    white-space: normal;\n  }\n}\n\n@media (max-width: 900px) {\n  .rm-root .rm-live-grid {\n    display: flex;\n    flex-direction: column;\n    flex: none;\n    gap: 12px;\n  }\n\n  .rm-root .rm-live-pane {\n    flex: none;\n    max-height: 620px;\n  }\n\n  .rm-root .rm-live-notes {\n    min-height: 420px;\n  }\n\n  .rm-root .rm-live-savehint {\n    display: none;\n  }\n}\n\n@media (max-width: 520px) {\n  .rm-root .rm-live-source-grid {\n    grid-template-columns: 1fr;\n  }\n\n  .rm-root .rm-live-timer {\n    font-size: 27px;\n  }\n\n  .rm-root .rm-audio-download {\n    padding: 0 5px;\n    font-size: 0;\n  }\n\n  .rm-root .rm-audio-download svg {\n    margin: 0;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .rm-root .rm-live-state:not(.paused) .rm-live-dot,\n  .rm-root .rm-live-pill.live .rm-live-dot {\n    animation: none;\n  }\n\n  .rm-root .rm-switch,\n  .rm-root .rm-switch > span,\n  .rm-root .rm-source-switch {\n    transition: none;\n  }\n}\n\n/* ---------- Global settings ---------- */\n\n.rm-root .rm-top-settings {\n  font: inherit;\n  color: var(--rm-muted);\n  background: #fff;\n  cursor: pointer;\n  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;\n}\n\n.rm-root .rm-top-settings:hover {\n  border-color: #bfdbfe;\n  color: var(--rm-accent-deep);\n  background: var(--rm-accent-soft);\n}\n\n.rm-root .rm-settings-page {\n  height: 100%;\n  overflow-y: auto;\n  padding: 0 32px 56px;\n  background: #fff;\n  color: var(--rm-ink);\n  scrollbar-width: thin;\n  scrollbar-color: rgba(17, 24, 39, 0.16) transparent;\n}\n\n.rm-root .rm-settings-head {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 20px;\n  width: 100%;\n  max-width: 1120px;\n  margin: 0 auto;\n  padding: 30px 0 22px;\n}\n\n.rm-root .rm-settings-head-copy {\n  min-width: 0;\n}\n\n.rm-root .rm-settings-eyebrow {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-settings-head h1 {\n  margin: 8px 0 6px;\n  font-size: 26px;\n  font-weight: 650;\n  line-height: 1.25;\n  letter-spacing: -0.02em;\n}\n\n.rm-root .rm-settings-head p {\n  margin: 0;\n  color: var(--rm-muted);\n  font-size: 12.5px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-settings-head-actions {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding-top: 4px;\n}\n\n.rm-root .rm-settings-layout {\n  display: grid;\n  grid-template-columns: 238px minmax(0, 1fr);\n  gap: 20px;\n  align-items: start;\n  width: 100%;\n  max-width: 1120px;\n  margin: 0 auto;\n}\n\n.rm-root .rm-settings-nav {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  padding: 8px;\n  border: 1px solid #e5e7eb;\n  border-radius: 12px;\n  background: #fafafa;\n}\n\n.rm-root .rm-settings-nav-item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  padding: 8px 9px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: #374151;\n  text-align: left;\n  cursor: pointer;\n  transition: background 140ms ease, color 140ms ease;\n}\n\n.rm-root .rm-settings-nav-item:hover {\n  background: #f3f4f6;\n}\n\n.rm-root .rm-settings-nav-item.active {\n  background: #eff6ff;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-settings-nav-item > svg {\n  flex: none;\n  color: #9ca3af;\n}\n\n.rm-root .rm-settings-nav-item.active > svg {\n  color: var(--rm-accent);\n}\n\n.rm-root .rm-settings-nav-icon {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 30px;\n  height: 30px;\n  border-radius: 8px;\n  background: #fff;\n  border: 1px solid #e5e7eb;\n  color: #6b7280;\n}\n\n.rm-root .rm-settings-nav-item.active .rm-settings-nav-icon {\n  border-color: #bfdbfe;\n  background: #dbeafe;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-settings-nav-copy {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  min-width: 0;\n  line-height: 1.35;\n}\n\n.rm-root .rm-settings-nav-copy strong {\n  font-size: 12.5px;\n  font-weight: 600;\n}\n\n.rm-root .rm-settings-nav-copy small {\n  margin-top: 2px;\n  color: var(--rm-muted);\n  font-size: 10.5px;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.rm-root .rm-settings-nav-note {\n  display: flex;\n  align-items: flex-start;\n  gap: 6px;\n  margin: 12px 6px 4px;\n  padding-top: 12px;\n  border-top: 1px solid #e5e7eb;\n  color: var(--rm-faint);\n  font-size: 10.5px;\n  line-height: 1.55;\n}\n\n.rm-root .rm-settings-nav-note svg {\n  flex: none;\n  margin-top: 1px;\n}\n\n.rm-root .rm-settings-panel {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 500px;\n  border: 1px solid #e5e7eb;\n  border-radius: 12px;\n  background: #fff;\n  overflow: hidden;\n}\n\n.rm-root .rm-settings-panel-body {\n  flex: 1;\n  padding: 24px 26px 22px;\n  min-width: 0;\n}\n\n.rm-root .rm-settings-title-block {\n  margin-bottom: 18px;\n}\n\n.rm-root .rm-settings-title-block .rm-kicker {\n  margin: 0 0 6px;\n  color: var(--rm-accent-deep);\n  font-size: 10.5px;\n  letter-spacing: 0.07em;\n}\n\n.rm-root .rm-settings-title-block h2 {\n  margin: 0 0 5px;\n  font-size: 19px;\n  font-weight: 650;\n  line-height: 1.35;\n  letter-spacing: -0.015em;\n}\n\n.rm-root .rm-settings-title-block p {\n  margin: 0;\n  color: var(--rm-muted);\n  font-size: 12.5px;\n  line-height: 1.7;\n}\n\n.rm-root .rm-settings-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 15px 18px;\n}\n\n.rm-root .rm-settings-field {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  min-width: 0;\n}\n\n.rm-root .rm-settings-field.wide {\n  grid-column: 1 / -1;\n  margin-top: 15px;\n}\n\n.rm-root .rm-settings-label-row {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 10px;\n  min-width: 0;\n}\n\n.rm-root .rm-settings-label-row label {\n  flex: none;\n  color: #1f2937;\n  font-size: 12.5px;\n  font-weight: 600;\n}\n\n.rm-root .rm-settings-label-row span {\n  min-width: 0;\n  color: var(--rm-faint);\n  font-size: 10.5px;\n  line-height: 1.4;\n  text-align: right;\n}\n\n.rm-root .rm-settings-field .rm-select {\n  width: 100%;\n  height: 38px;\n  padding: 0 10px;\n  border: 1px solid #e5e7eb;\n  border-radius: 8px;\n  background-color: #fff;\n  color: #111827;\n  font-size: 12.5px;\n  box-shadow: none;\n}\n\n.rm-root .rm-settings-field .rm-select:focus,\n.rm-root .rm-settings-field .rm-textarea:focus,\n.rm-root .rm-settings-check input:focus-visible {\n  outline: 2px solid rgba(37, 99, 235, 0.28);\n  outline-offset: 1px;\n  border-color: #93b4ff;\n}\n\n.rm-root .rm-settings-field .rm-textarea {\n  width: 100%;\n  min-height: 140px;\n  padding: 10px 12px;\n  border: 1px solid #e5e7eb;\n  border-radius: 8px;\n  background: #fff;\n  color: #111827;\n  font-size: 12.5px;\n  line-height: 1.75;\n  resize: vertical;\n  box-shadow: none;\n}\n\n.rm-root .rm-settings-counter {\n  align-self: flex-end;\n  margin-top: -1px;\n  color: var(--rm-faint);\n  font-family: var(--rm-mono);\n  font-size: 10px;\n}\n\n.rm-root .rm-settings-range {\n  width: 100%;\n  height: 32px;\n  accent-color: var(--rm-accent);\n  cursor: pointer;\n}\n\n.rm-root .rm-settings-divider {\n  height: 1px;\n  margin: 20px 0;\n  background: #eef0f3;\n}\n\n.rm-root .rm-settings-note {\n  margin: 15px 0 0;\n  color: var(--rm-muted);\n  font-size: 11.5px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-settings-tip {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  margin-top: 17px;\n  padding: 10px 12px;\n  border: 1px solid #e5e7eb;\n  border-radius: 8px;\n  background: #f8fafc;\n  color: var(--rm-muted);\n  font-size: 11.5px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-settings-tip svg {\n  flex: none;\n  margin-top: 2px;\n  color: var(--rm-accent);\n}\n\n.rm-root .rm-settings-check {\n  display: flex;\n  align-items: flex-start;\n  gap: 11px;\n  padding: 12px 13px;\n  border: 1px solid #e5e7eb;\n  border-radius: 9px;\n  background: #fff;\n  cursor: pointer;\n}\n\n.rm-root .rm-settings-check.disabled {\n  opacity: 0.58;\n  cursor: not-allowed;\n}\n\n.rm-root .rm-settings-check input {\n  position: relative;\n  flex: none;\n  appearance: none;\n  -webkit-appearance: none;\n  width: 34px;\n  height: 20px;\n  margin: 2px 0 0;\n  border: 0;\n  border-radius: 999px;\n  background: #d1d5db;\n  cursor: pointer;\n  transition: background 140ms ease;\n}\n\n.rm-root .rm-settings-check input::after {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.25);\n  content: '';\n  transition: transform 140ms ease;\n}\n\n.rm-root .rm-settings-check input:checked {\n  background: var(--rm-accent);\n}\n\n.rm-root .rm-settings-check input:checked::after {\n  transform: translateX(14px);\n}\n\n.rm-root .rm-settings-check input:disabled {\n  cursor: not-allowed;\n}\n\n.rm-root .rm-settings-check-copy {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  gap: 3px;\n}\n\n.rm-root .rm-settings-check-copy strong {\n  color: #1f2937;\n  font-size: 12.5px;\n  font-weight: 600;\n  line-height: 1.5;\n}\n\n.rm-root .rm-settings-check-copy small {\n  color: var(--rm-muted);\n  font-size: 11.5px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-settings-model-list {\n  display: flex;\n  flex-direction: column;\n  gap: 9px;\n}\n\n.rm-root .rm-settings-model {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  padding: 13px 14px;\n  border: 1px solid #e5e7eb;\n  border-radius: 9px;\n  background: #fff;\n}\n\n.rm-root .rm-settings-model.ready {\n  background: #fafcff;\n}\n\n.rm-root .rm-settings-model-copy {\n  min-width: 0;\n}\n\n.rm-root .rm-settings-model-title {\n  color: #1f2937;\n  font-size: 12.5px;\n  font-weight: 600;\n  line-height: 1.5;\n}\n\n.rm-root .rm-settings-model-copy p {\n  margin: 3px 0 0;\n  color: var(--rm-muted);\n  font-size: 11.5px;\n  line-height: 1.6;\n}\n\n.rm-root .rm-settings-model-action {\n  display: flex;\n  align-items: center;\n  flex: none;\n  gap: 9px;\n}\n\n.rm-root .rm-settings-state {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  color: var(--rm-muted);\n  font-size: 11px;\n  white-space: nowrap;\n}\n\n.rm-root .rm-settings-state-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: #9ca3af;\n}\n\n.rm-root .rm-settings-state.ok {\n  color: var(--rm-green);\n}\n\n.rm-root .rm-settings-state.ok .rm-settings-state-dot {\n  background: #16a34a;\n}\n\n.rm-root .rm-settings-state.warn {\n  color: var(--rm-amber);\n}\n\n.rm-root .rm-settings-state.warn .rm-settings-state-dot {\n  background: #f59e0b;\n}\n\n.rm-root .rm-settings-download {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  margin-bottom: 12px;\n  padding: 10px 12px;\n  border: 1px solid #dbeafe;\n  border-radius: 8px;\n  background: #f8fbff;\n  font-size: 11.5px;\n}\n\n.rm-root .rm-settings-download-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n}\n\n.rm-root .rm-settings-download-head strong {\n  font-family: var(--rm-mono);\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-settings-download small {\n  color: var(--rm-muted);\n  font-size: 10.5px;\n}\n\n.rm-root .rm-settings-download-error {\n  color: var(--rm-red) !important;\n}\n\n.rm-root .rm-settings-download .rm-progress {\n  height: 5px;\n  margin: 0;\n  border-radius: 999px;\n  background: #dbeafe;\n  overflow: hidden;\n}\n\n.rm-root .rm-settings-download .rm-progress-bar {\n  height: 100%;\n  border-radius: inherit;\n  background: var(--rm-accent);\n}\n\n.rm-root .rm-settings-loading {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n  min-height: 420px;\n  color: var(--rm-muted);\n  font-size: 12.5px;\n}\n\n.rm-root .rm-settings-loading.error {\n  color: var(--rm-red);\n}\n\n.rm-root .rm-settings-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 12px 22px;\n  border-top: 1px solid #e5e7eb;\n  background: #fafafa;\n}\n\n.rm-root .rm-settings-save-state {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--rm-faint);\n  font-size: 11.5px;\n  white-space: nowrap;\n}\n\n.rm-root .rm-settings-save-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: #c4c9d2;\n}\n\n.rm-root .rm-settings-save-state.dirty {\n  color: var(--rm-amber);\n}\n\n.rm-root .rm-settings-save-state.dirty .rm-settings-save-dot {\n  background: #f59e0b;\n}\n\n.rm-root .rm-settings-foot-actions {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n\n/* Live view: speaker editing + subtitle overlay switch */\n\n.rm-root .rm-live-savehint {\n  align-items: center;\n  align-self: center;\n  gap: 6px;\n  padding-top: 0;\n  white-space: nowrap;\n}\n\n.rm-root .rm-live-save-note {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  margin-right: 2px;\n}\n\n.rm-root .rm-live-savehint .rm-btn {\n  height: 26px;\n  padding: 0 8px;\n  border-radius: 6px;\n  font-size: 11px;\n}\n\n.rm-root .rm-live-savehint .rm-btn.is-on {\n  border-color: #bfdbfe;\n  background: var(--rm-accent-soft);\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-live-roster {\n  flex: none;\n  margin: 0;\n  padding: 8px 13px 2px;\n  border-bottom: 1px solid #eef0f3;\n}\n\n.rm-root .rm-live-roster .rm-roster-chip {\n  height: 25px;\n  border-color: #e5e7eb;\n  border-radius: 7px;\n  background: #fff;\n  font-size: 11px;\n}\n\n.rm-root .rm-live-roster .rm-roster-chip:hover {\n  border-color: #bfdbfe;\n  background: var(--rm-accent-soft);\n}\n\n.rm-root .rm-live-pane .rm-live-speaker-btn {\n  border: 0;\n  background: transparent;\n  font-weight: 600;\n}\n\n.rm-root .rm-live-pane .rm-live-speaker-btn:hover:not(:disabled) {\n  background: var(--rm-accent-soft);\n}\n\n@media (max-width: 1100px) {\n  .rm-root .rm-settings-page {\n    padding-left: 22px;\n    padding-right: 22px;\n  }\n\n  .rm-root .rm-settings-layout {\n    grid-template-columns: 210px minmax(0, 1fr);\n    gap: 14px;\n  }\n\n  .rm-root .rm-live-save-note {\n    display: none;\n  }\n}\n\n@media (max-width: 860px) {\n  .rm-root .rm-settings-layout {\n    grid-template-columns: 1fr;\n  }\n\n  .rm-root .rm-settings-nav {\n    flex-direction: row;\n    overflow-x: auto;\n    padding: 6px;\n  }\n\n  .rm-root .rm-settings-nav-item {\n    flex: none;\n    width: auto;\n    padding: 7px 9px;\n  }\n\n  .rm-root .rm-settings-nav-copy small,\n  .rm-root .rm-settings-nav-item > svg:last-child,\n  .rm-root .rm-settings-nav-note {\n    display: none;\n  }\n}\n\n@media (max-width: 600px) {\n  .rm-root .rm-settings-page {\n    padding: 0 14px 40px;\n  }\n\n  .rm-root .rm-settings-head {\n    flex-direction: column;\n    gap: 12px;\n    padding-top: 20px;\n  }\n\n  .rm-root .rm-settings-head h1 {\n    font-size: 22px;\n  }\n\n  .rm-root .rm-settings-panel-body {\n    padding: 18px 15px 18px;\n  }\n\n  .rm-root .rm-settings-grid {\n    grid-template-columns: 1fr;\n  }\n\n  .rm-root .rm-settings-model {\n    flex-direction: column;\n    align-items: flex-start;\n    gap: 9px;\n  }\n\n  .rm-root .rm-settings-foot {\n    flex-wrap: wrap;\n    padding: 11px 14px;\n  }\n\n  .rm-root .rm-live-savehint {\n    display: none;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .rm-root .rm-settings-nav-item,\n  .rm-root .rm-settings-check input,\n  .rm-root .rm-settings-check input::after,\n  .rm-root .rm-top-settings {\n    transition: none;\n  }\n}\n\n/* Live transcript: streaming typewriter, local autosave cursor and AI revision badge. */\n.rm-root .rm-live-head-chips {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  flex: none;\n}\n\n.rm-root .rm-live-transcript-head .rm-chip.rm-ai-chip {\n  background: #eff6ff;\n  color: #1d4ed8;\n}\n\n.rm-root .rm-caption.partial .rm-caption-text {\n  color: #1f2937;\n}\n\n.rm-typed-text {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.rm-typing-caret {\n  display: inline-block;\n  width: 2px;\n  height: 1.05em;\n  margin-left: 2px;\n  border-radius: 1px;\n  vertical-align: -0.14em;\n  background: var(--rm-accent, #2563eb);\n  animation: rm-typing-blink 900ms steps(1, end) infinite;\n}\n\n@keyframes rm-typing-blink {\n  0%,\n  55% {\n    opacity: 1;\n  }\n  56%,\n  100% {\n    opacity: 0;\n  }\n}\n\n.rm-root .rm-ai-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  height: 17px;\n  padding: 0 5px;\n  border-radius: 4px;\n  background: #eff6ff;\n  color: #1d4ed8;\n  font-size: 10px;\n  font-weight: 500;\n  white-space: nowrap;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .rm-typing-caret {\n    animation: none;\n    opacity: 0.6;\n  }\n}\n\n/* Settings: a quieter, DSH-native workspace pass. */\n\n.rm-root .rm-settings-page {\n  padding: 0 34px 56px;\n  background: linear-gradient(180deg, #f8fbff 0, #ffffff 190px);\n}\n\n.rm-root .rm-settings-head {\n  align-items: flex-end;\n  max-width: 1120px;\n  margin: 0 auto 20px;\n  padding: 28px 0 21px;\n  border-bottom: 1px solid #e9edf3;\n}\n\n.rm-root .rm-settings-head-copy {\n  max-width: 680px;\n}\n\n.rm-root .rm-settings-eyebrow {\n  gap: 7px;\n  color: #64748b;\n  font-size: 11.5px;\n  font-weight: 500;\n  letter-spacing: 0.01em;\n}\n\n.rm-root .rm-settings-brandmark {\n  display: inline-grid;\n  place-items: center;\n  width: 22px;\n  height: 22px;\n  border-radius: 6px;\n  background: #2563eb;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);\n  color: #fff;\n  font-size: 11px;\n  font-weight: 700;\n  line-height: 1;\n}\n\n.rm-root .rm-settings-brandmark-name {\n  color: #334155;\n  font-weight: 600;\n}\n\n.rm-root .rm-settings-title-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin: 9px 0 7px;\n}\n\n.rm-root .rm-settings-head .rm-settings-title-row h1 {\n  margin: 0;\n  color: #0f172a;\n  font-size: 30px;\n  font-weight: 650;\n  line-height: 1.2;\n  letter-spacing: -0.03em;\n}\n\n.rm-root .rm-settings-local-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 22px;\n  padding: 0 8px;\n  border: 1px solid #e2e8f0;\n  border-radius: 999px;\n  background: #fff;\n  color: #64748b;\n  font-size: 10.5px;\n  font-weight: 500;\n  white-space: nowrap;\n}\n\n.rm-root .rm-settings-local-badge svg {\n  color: #16a34a;\n}\n\n.rm-root .rm-settings-head p {\n  max-width: 620px;\n  color: #64748b;\n  font-size: 12.5px;\n  line-height: 1.7;\n}\n\n.rm-root .rm-settings-head-actions {\n  gap: 10px;\n  padding-top: 0;\n}\n\n.rm-root .rm-settings-dirty-hint {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  color: #b45309;\n  font-size: 11px;\n  white-space: nowrap;\n}\n\n.rm-root .rm-settings-head-actions .rm-btn {\n  height: 32px;\n  padding: 0 11px;\n  border-color: #dfe5ed;\n  border-radius: 8px;\n  color: #334155;\n  font-size: 12px;\n}\n\n.rm-root .rm-settings-head-actions .rm-btn:hover:not(:disabled) {\n  border-color: #c6d2e3;\n  background: #f8fafc;\n}\n\n.rm-root .rm-settings-layout {\n  grid-template-columns: 244px minmax(0, 1fr);\n  gap: 22px;\n  align-items: stretch;\n}\n\n.rm-root .rm-settings-nav {\n  gap: 2px;\n  min-height: 432px;\n  padding: 12px 10px 10px;\n  border-color: #e4e9f0;\n  border-radius: 14px;\n  background: #f8fafc;\n}\n\n.rm-root .rm-settings-nav::before {\n  display: block;\n  padding: 1px 9px 9px;\n  color: #94a3b8;\n  content: '设置目录';\n  font-size: 10px;\n  font-weight: 500;\n  letter-spacing: 0.08em;\n}\n\n.rm-root .rm-settings-nav-item {\n  display: grid;\n  grid-template-columns: 22px minmax(0, 1fr) 16px;\n  gap: 8px;\n  width: 100%;\n  padding: 9px 9px;\n  border: 1px solid transparent;\n  border-radius: 9px;\n  color: #475569;\n  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;\n}\n\n.rm-root .rm-settings-nav-item:hover {\n  border-color: #e5ebf2;\n  background: #fff;\n  color: #1e293b;\n}\n\n.rm-root .rm-settings-nav-item.active {\n  border-color: #dbe6f7;\n  background: #fff;\n  box-shadow: inset 3px 0 0 #2563eb, 0 1px 2px rgba(15, 23, 42, 0.04);\n  color: #1d4ed8;\n}\n\n.rm-root .rm-settings-nav-index {\n  align-self: center;\n  color: #94a3b8;\n  font-family: var(--rm-mono);\n  font-size: 10px;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0;\n  text-align: center;\n}\n\n.rm-root .rm-settings-nav-item.active .rm-settings-nav-index {\n  color: #2563eb;\n  font-weight: 600;\n}\n\n.rm-root .rm-settings-nav-copy {\n  gap: 2px;\n  line-height: 1.35;\n}\n\n.rm-root .rm-settings-nav-copy strong {\n  color: inherit;\n  font-size: 12.5px;\n  font-weight: 600;\n}\n\n.rm-root .rm-settings-nav-copy small {\n  margin-top: 0;\n  color: #8a96a8;\n  font-size: 10.5px;\n}\n\n.rm-root .rm-settings-nav-chev {\n  display: grid;\n  place-items: center;\n  color: #c0cad8;\n}\n\n.rm-root .rm-settings-nav-item.active .rm-settings-nav-chev {\n  color: #60a5fa;\n}\n\n.rm-root .rm-settings-nav-status {\n  display: grid;\n  grid-template-columns: 28px minmax(0, 1fr) 8px;\n  align-items: center;\n  gap: 9px;\n  margin-top: auto;\n  padding: 14px 7px 3px;\n  border-top: 1px solid #e6ebf2;\n}\n\n.rm-root .rm-settings-nav-status-icon {\n  display: grid;\n  place-items: center;\n  width: 28px;\n  height: 28px;\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  background: #fff;\n  color: #64748b;\n}\n\n.rm-root .rm-settings-nav-status-copy {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  min-width: 0;\n}\n\n.rm-root .rm-settings-nav-status-copy strong {\n  overflow: hidden;\n  color: #334155;\n  font-size: 11px;\n  font-weight: 600;\n  line-height: 1.45;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.rm-root .rm-settings-nav-status-copy small {\n  overflow: hidden;\n  color: #8a96a8;\n  font-size: 10px;\n  line-height: 1.45;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.rm-root .rm-settings-nav-status-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: #cbd5e1;\n}\n\n.rm-root .rm-settings-nav-status-dot.is-ready {\n  background: #10b981;\n  box-shadow: 0 0 0 3px #d7f6ea;\n}\n\n.rm-root .rm-settings-nav-status-dot.is-busy {\n  background: #3b82f6;\n  box-shadow: 0 0 0 3px #dbeafe;\n}\n\n.rm-root .rm-settings-panel {\n  min-height: 432px;\n  border-color: #e4e9f0;\n  border-radius: 14px;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);\n}\n\n.rm-root .rm-settings-panel-meta {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 10px 26px;\n  border-bottom: 1px solid #eef1f6;\n  background: #fbfcfe;\n  color: #94a3b8;\n  font-size: 10.5px;\n  line-height: 1.5;\n}\n\n.rm-root .rm-settings-panel-meta-current {\n  color: #64748b;\n  font-family: var(--rm-mono);\n  font-size: 10px;\n  letter-spacing: 0.01em;\n}\n\n.rm-root .rm-settings-panel-body {\n  padding: 24px 28px 26px;\n}\n\n.rm-root .rm-settings-title-block {\n  margin-bottom: 21px;\n}\n\n.rm-root .rm-settings-title-block .rm-kicker {\n  margin-bottom: 7px;\n  color: #2563eb;\n  font-size: 10.5px;\n  font-weight: 600;\n  letter-spacing: 0.09em;\n}\n\n.rm-root .rm-settings-title-block h2 {\n  margin-bottom: 6px;\n  color: #0f172a;\n  font-size: 22px;\n  font-weight: 650;\n  letter-spacing: -0.02em;\n}\n\n.rm-root .rm-settings-title-block p {\n  max-width: 640px;\n  color: #64748b;\n  font-size: 12.5px;\n  line-height: 1.75;\n}\n\n.rm-root .rm-settings-grid {\n  gap: 17px 20px;\n}\n\n.rm-root .rm-settings-field {\n  gap: 6px;\n}\n\n.rm-root .rm-settings-label-row label {\n  color: #334155;\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.rm-root .rm-settings-label-row span {\n  color: #94a3b8;\n  font-size: 10.5px;\n}\n\n.rm-root .rm-settings-field .rm-select {\n  height: 40px;\n  padding: 0 12px;\n  border-color: #dfe5ee;\n  border-radius: 9px;\n  background-color: #fff;\n  color: #0f172a;\n  font-size: 12.5px;\n}\n\n.rm-root .rm-settings-field .rm-select:hover {\n  border-color: #c6d2e3;\n}\n\n.rm-root .rm-settings-field .rm-textarea {\n  min-height: 132px;\n  padding: 11px 13px;\n  border-color: #dfe5ee;\n  border-radius: 10px;\n  background: #fff;\n  color: #0f172a;\n  font-size: 12.5px;\n  line-height: 1.8;\n}\n\n.rm-root .rm-settings-field .rm-textarea::placeholder {\n  color: #9aa7b8;\n}\n\n.rm-root .rm-settings-divider {\n  margin: 18px 0;\n  background: #eef1f6;\n}\n\n.rm-root .rm-settings-check {\n  padding: 12px 14px;\n  border-color: #e4e9f0;\n  border-radius: 10px;\n  background: #fff;\n  transition: border-color 140ms ease, background 140ms ease;\n}\n\n.rm-root .rm-settings-check:hover {\n  border-color: #cbd8ea;\n  background: #fcfdff;\n}\n\n.rm-root .rm-settings-check:has(input:checked) {\n  border-color: #d5e3fa;\n  background: #f8fbff;\n}\n\n.rm-root .rm-settings-check-copy {\n  gap: 2px;\n}\n\n.rm-root .rm-settings-check-copy strong {\n  color: #1e293b;\n  font-size: 12.5px;\n  font-weight: 600;\n}\n\n.rm-root .rm-settings-check-copy small {\n  color: #64748b;\n  font-size: 11.5px;\n  line-height: 1.7;\n}\n\n.rm-root .rm-settings-model-list {\n  gap: 8px;\n}\n\n.rm-root .rm-settings-model {\n  padding: 12px 14px;\n  border-color: #e4e9f0;\n  border-radius: 10px;\n}\n\n.rm-root .rm-settings-model.ready {\n  background: #fcfdff;\n}\n\n.rm-root .rm-settings-model-title {\n  color: #1e293b;\n  font-size: 12.5px;\n}\n\n.rm-root .rm-settings-model-copy p {\n  color: #64748b;\n  font-size: 11.5px;\n}\n\n.rm-root .rm-settings-tip {\n  margin-top: 18px;\n  padding: 10px 12px;\n  border-color: #e5eaf2;\n  border-radius: 9px;\n  background: #f8fafc;\n  color: #64748b;\n  font-size: 11.5px;\n}\n\n.rm-root .rm-settings-foot {\n  padding: 12px 24px;\n  border-top-color: #e9edf3;\n  background: #fbfcfe;\n}\n\n.rm-root .rm-settings-foot-actions .rm-btn {\n  height: 32px;\n  border-radius: 8px;\n  font-size: 12px;\n}\n\n.rm-root .rm-settings-foot-actions .rm-btn.accent {\n  min-width: 96px;\n  justify-content: center;\n}\n\n@media (max-width: 1100px) {\n  .rm-root .rm-settings-layout {\n    grid-template-columns: 228px minmax(0, 1fr);\n    gap: 16px;\n  }\n\n  .rm-root .rm-settings-panel-body {\n    padding-left: 22px;\n    padding-right: 22px;\n  }\n}\n\n@media (max-width: 860px) {\n  .rm-root .rm-settings-layout {\n    grid-template-columns: 1fr;\n    align-items: start;\n  }\n\n  .rm-root .rm-settings-nav {\n    flex-direction: row;\n    align-items: center;\n    gap: 4px;\n    min-height: 0;\n    padding: 6px;\n    overflow-x: auto;\n  }\n\n  .rm-root .rm-settings-nav::before {\n    display: none;\n  }\n\n  .rm-root .rm-settings-nav-item {\n    flex: none;\n    grid-template-columns: auto auto;\n    width: auto;\n    gap: 6px;\n    padding: 8px 10px;\n  }\n\n  .rm-root .rm-settings-nav-copy small,\n  .rm-root .rm-settings-nav-chev,\n  .rm-root .rm-settings-nav-status {\n    display: none;\n  }\n\n  .rm-root .rm-settings-nav-item.active {\n    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);\n  }\n}\n\n@media (max-width: 600px) {\n  .rm-root .rm-settings-page {\n    padding: 0 14px 40px;\n  }\n\n  .rm-root .rm-settings-head {\n    align-items: flex-start;\n    padding-top: 20px;\n  }\n\n  .rm-root .rm-settings-head-actions {\n    flex-wrap: wrap;\n  }\n\n  .rm-root .rm-settings-dirty-hint {\n    display: none;\n  }\n\n  .rm-root .rm-settings-head .rm-settings-title-row h1 {\n    font-size: 26px;\n  }\n\n  .rm-root .rm-settings-panel-body {\n    padding: 18px 15px 20px;\n  }\n\n  .rm-root .rm-settings-panel-meta {\n    padding: 9px 16px;\n  }\n\n  .rm-root .rm-settings-title-block h2 {\n    font-size: 20px;\n  }\n\n  .rm-root .rm-settings-foot {\n    padding: 11px 14px;\n  }\n}\n\n.rm-root .rm-settings-grid + .rm-settings-check {\n  margin-top: 16px;\n}\n\n/* Global interface refresh: reload the DSH page after a plugin rebuild */\n.rm-root .rm-top-refresh {\n  cursor: pointer;\n  background: #fff;\n  color: #374151;\n}\n\n.rm-root .rm-top-refresh:hover {\n  border-color: #bfdbfe;\n  background: #eff6ff;\n  color: #1d4ed8;\n}\n\n.rm-root .rm-header-refresh {\n  flex-shrink: 0;\n}\n\n/* Meeting history: delete action and irreversible-action confirmation */\n.rm-root .rm-meeting-item {\n  position: relative;\n}\n\n.rm-root .rm-meeting-row {\n  padding-right: 64px;\n}\n\n.rm-root .rm-meeting-delete {\n  position: absolute;\n  top: 50%;\n  right: 10px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-width: 42px;\n  height: 28px;\n  padding: 0 9px;\n  border: 1px solid transparent;\n  border-radius: 7px;\n  background: transparent;\n  color: #b42318;\n  font-family: var(--rm-sans);\n  font-size: 11px;\n  font-weight: 500;\n  line-height: 1;\n  letter-spacing: 0;\n  cursor: pointer;\n  transform: translateY(-50%);\n  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;\n}\n\n.rm-root .rm-meeting-delete:hover:not(:disabled) {\n  color: #991b1b;\n  background: #fef2f2;\n  border-color: #fecaca;\n}\n\n.rm-root .rm-meeting-delete:active:not(:disabled) {\n  background: #fee2e2;\n  border-color: #fca5a5;\n}\n\n.rm-root .rm-meeting-delete:focus-visible {\n  outline: 2px solid #fda29b;\n  outline-offset: 2px;\n  color: #b42318;\n  background: #fef2f2;\n  border-color: #fecaca;\n}\n\n.rm-root .rm-meeting-delete:disabled {\n  cursor: not-allowed;\n  color: #94a3b8;\n  opacity: 0.55;\n}\n\n.rm-root .rm-delete-dialog {\n  width: min(420px, 100%);\n}\n\n.rm-root .rm-delete-dialog .rm-modal-desc {\n  margin-bottom: 4px;\n}\n\n.rm-root .rm-delete-dialog .rm-modal-actions {\n  margin-top: 20px;\n}\n\n.rm-root .rm-delete-dialog .rm-btn.danger {\n  min-width: 84px;\n  justify-content: center;\n}\n\n@media (max-width: 600px) {\n  .rm-root .rm-meeting-row {\n    padding-right: 50px;\n  }\n\n  .rm-root .rm-meeting-delete {\n    right: 6px;\n    min-width: 36px;\n    padding: 0 6px;\n    font-size: 10.5px;\n  }\n\n  .rm-root .rm-history-tools {\n    justify-content: flex-start;\n  }\n\n  .rm-root .rm-history-formats {\n    white-space: normal;\n  }\n}\n\n/* Speaker dialog: assign a caption, rename a speaker, remember their voice */\n.rm-root .rm-speaker-dialog {\n  width: min(440px, 100%);\n}\n\n.rm-root .rm-speaker-dialog .rm-modal-desc {\n  margin-bottom: 14px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-speaker-dialog .rm-modal-field {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  margin: 0 0 12px;\n}\n\n.rm-root .rm-speaker-dialog .rm-modal-field > span {\n  font-size: 11.5px;\n  font-weight: 500;\n  line-height: 1.4;\n  color: #6b7280;\n}\n\n.rm-root .rm-speaker-dialog .rm-modal-select,\n.rm-root .rm-speaker-dialog .rm-modal-input {\n  width: 100%;\n  height: 40px;\n  padding: 0 11px;\n  border: 1px solid #d1d5db;\n  border-radius: 7px;\n  outline: none;\n  background: #fff;\n  box-shadow: none;\n  color: #111827;\n  font-family: var(--rm-sans);\n  font-size: 13px;\n  line-height: 1.4;\n}\n\n.rm-root .rm-speaker-dialog .rm-modal-select {\n  padding-right: 30px;\n  cursor: pointer;\n}\n\n.rm-root .rm-speaker-dialog .rm-modal-select:focus-visible,\n.rm-root .rm-speaker-dialog .rm-modal-input:focus {\n  border-color: #3b82f6;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);\n}\n\n.rm-root .rm-speaker-dialog .rm-modal-select:disabled,\n.rm-root .rm-speaker-dialog .rm-modal-input:disabled {\n  cursor: not-allowed;\n  background: #f8fafc;\n  color: #94a3b8;\n}\n\n.rm-root .rm-speaker-remember {\n  display: flex;\n  align-items: flex-start;\n  gap: 9px;\n  margin-top: 12px;\n  padding: 10px 12px;\n  border: 1px solid #e5e7eb;\n  border-radius: 8px;\n  background: #fafbfc;\n  cursor: pointer;\n  transition: border-color 140ms ease, background-color 140ms ease;\n}\n\n.rm-root .rm-speaker-remember:hover {\n  border-color: #bfdbfe;\n  background: #f8fbff;\n}\n\n.rm-root .rm-speaker-remember.muted {\n  cursor: default;\n  opacity: 0.62;\n}\n\n.rm-root .rm-speaker-remember input[type=\"checkbox\"] {\n  flex: none;\n  width: 15px;\n  height: 15px;\n  margin: 1px 0 0;\n  padding: 0;\n  accent-color: #2563eb;\n  cursor: pointer;\n}\n\n.rm-root .rm-speaker-remember input[type=\"checkbox\"]:disabled {\n  cursor: not-allowed;\n}\n\n.rm-root .rm-speaker-remember > span {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  min-width: 0;\n}\n\n.rm-root .rm-speaker-remember strong {\n  color: #1f2937;\n  font-size: 12px;\n  font-weight: 600;\n  line-height: 1.4;\n}\n\n.rm-root .rm-speaker-remember small {\n  color: #6b7280;\n  font-size: 10.5px;\n  line-height: 1.55;\n}\n\n.rm-root .rm-speaker-btn.unassigned {\n  color: #475569;\n  font-weight: 500;\n}\n\n.rm-root .rm-speaker-btn.unassigned:hover:not(:disabled) {\n  color: var(--rm-accent-deep);\n  background: var(--rm-accent-soft);\n}\n\n.rm-root .rm-speaker-btn:disabled {\n  color: #94a3b8;\n}\n\n.rm-root .rm-speaker-btn.unassigned:disabled {\n  color: #94a3b8;\n}\n\n/* ASR model chooser: live drafts are optional; the final SenseVoice pass is fixed. */\n.rm-root .rm-asr-head {\n  margin-top: 18px;\n}\n\n.rm-root .rm-asr-title {\n  margin-bottom: 0;\n}\n\n.rm-root .rm-asr-title h3 {\n  margin: 0;\n  color: #1f2937;\n  font-size: 15px;\n  font-weight: 650;\n}\n\n.rm-root .rm-asr-title p {\n  margin: 4px 0 0;\n  color: var(--rm-muted);\n  font-size: 11.5px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-asr-final {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 10px 12px;\n  margin: 11px 0 8px;\n  padding: 10px 12px;\n  border: 1px solid #dbeafe;\n  border-radius: 9px;\n  background: #f8fbff;\n}\n\n.rm-root .rm-asr-final.off {\n  border-color: #e5e7eb;\n  background: #fafafa;\n}\n\n.rm-root .rm-asr-final-label {\n  flex: none;\n  padding: 2px 7px;\n  border-radius: 5px;\n  background: #dbeafe;\n  color: var(--rm-accent-deep);\n  font-size: 10.5px;\n  font-weight: 600;\n}\n\n.rm-root .rm-asr-final strong {\n  display: block;\n  color: #1f2937;\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.rm-root .rm-asr-final small {\n  display: block;\n  margin-top: 2px;\n  color: var(--rm-muted);\n  font-size: 11px;\n  line-height: 1.55;\n}\n\n.rm-root .rm-asr-final-state {\n  flex: none;\n  margin-left: auto;\n  color: var(--rm-faint);\n  font-size: 10.5px;\n  white-space: nowrap;\n}\n\n.rm-root .rm-asr-intro {\n  display: flex;\n  align-items: baseline;\n  flex-wrap: wrap;\n  gap: 5px;\n  margin: 7px 0;\n  color: var(--rm-muted);\n  font-size: 11.5px;\n}\n\n.rm-root .rm-asr-intro strong {\n  color: #1f2937;\n  font-weight: 600;\n}\n\n.rm-root .rm-asr-intro-warn {\n  color: var(--rm-amber);\n}\n\n.rm-root .rm-asr-cards {\n  display: flex;\n  flex-direction: column;\n  gap: 9px;\n}\n\n.rm-root .rm-asr-card {\n  padding: 13px 14px;\n  border: 1px solid #e5e7eb;\n  border-radius: 10px;\n  background: #fff;\n}\n\n.rm-root .rm-asr-card.selected {\n  border-color: #93c5fd;\n  background: #f8fbff;\n  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.07);\n}\n\n.rm-root .rm-asr-card-head {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 12px;\n}\n\n.rm-root .rm-asr-card-title-wrap {\n  min-width: 0;\n}\n\n.rm-root .rm-asr-card-title {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 5px;\n  color: #1f2937;\n  font-size: 12.5px;\n  font-weight: 600;\n  line-height: 1.5;\n}\n\n.rm-root .rm-asr-badge {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 6px;\n  border-radius: 999px;\n  background: #eef2f7;\n  color: #4b5563;\n  font-size: 9.5px;\n  font-weight: 500;\n  line-height: 1.6;\n  white-space: nowrap;\n}\n\n.rm-root .rm-asr-badge.accent {\n  background: #dbeafe;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-asr-card-desc {\n  margin: 4px 0 0;\n  color: var(--rm-muted);\n  font-size: 11.5px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-asr-status {\n  display: inline-flex;\n  align-items: center;\n  flex: none;\n  gap: 5px;\n  padding-top: 1px;\n  color: var(--rm-muted);\n  font-size: 10.5px;\n  white-space: nowrap;\n}\n\n.rm-root .rm-asr-status-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: #f59e0b;\n}\n\n.rm-root .rm-asr-status.ok {\n  color: var(--rm-green);\n}\n\n.rm-root .rm-asr-status.ok .rm-asr-status-dot {\n  background: #16a34a;\n}\n\n.rm-root .rm-asr-status.warn {\n  color: var(--rm-amber);\n}\n\n.rm-root .rm-asr-facts {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n  margin-top: 8px;\n}\n\n.rm-root .rm-asr-fact {\n  display: inline-flex;\n  align-items: center;\n  padding: 2px 7px;\n  border-radius: 999px;\n  background: #f3f4f6;\n  color: #4b5563;\n  font-size: 10.5px;\n  line-height: 1.55;\n}\n\n.rm-root .rm-asr-detail {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 10px;\n  margin-top: 10px;\n}\n\n.rm-root .rm-asr-points strong {\n  color: #6b7280;\n  font-size: 10.5px;\n  font-weight: 600;\n}\n\n.rm-root .rm-asr-points ul {\n  margin: 3px 0 0;\n  padding: 0;\n  list-style: none;\n}\n\n.rm-root .rm-asr-points li {\n  position: relative;\n  margin: 2px 0;\n  padding-left: 10px;\n  color: #4b5563;\n  font-size: 11px;\n  line-height: 1.6;\n}\n\n.rm-root .rm-asr-points li::before {\n  position: absolute;\n  top: 0.68em;\n  left: 1px;\n  width: 3px;\n  height: 3px;\n  border-radius: 50%;\n  background: #9ca3af;\n  content: '';\n}\n\n.rm-root .rm-asr-bestfor {\n  margin: 9px 0 0;\n  padding: 6px 8px;\n  border-left: 2px solid #cbd5e1;\n  border-radius: 0 6px 6px 0;\n  background: #fafafa;\n  color: #4b5563;\n  font-size: 11px;\n  line-height: 1.6;\n}\n\n.rm-root .rm-asr-bestfor strong {\n  color: #374151;\n  font-weight: 600;\n}\n\n.rm-root .rm-asr-speed-detail {\n  display: block;\n  margin-top: 2px;\n  color: var(--rm-faint);\n  font-size: 10.5px;\n}\n\n.rm-root .rm-asr-card-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin-top: 10px;\n  padding-top: 9px;\n  border-top: 1px dashed #edf0f4;\n}\n\n.rm-root .rm-asr-card-actions {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 7px;\n}\n\n.rm-root .rm-asr-select {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n\n.rm-root .rm-asr-radio {\n  position: relative;\n  display: inline-block;\n  width: 12px;\n  height: 12px;\n  border: 1.5px solid #9ca3af;\n  border-radius: 50%;\n  background: transparent;\n}\n\n.rm-root .rm-asr-select.accent .rm-asr-radio {\n  border-color: var(--rm-accent);\n}\n\n.rm-root .rm-asr-select.accent .rm-asr-radio::after {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 5px;\n  height: 5px;\n  border-radius: 50%;\n  background: var(--rm-accent);\n  content: '';\n}\n\n.rm-root .rm-asr-warning {\n  margin: 8px 0 0;\n  padding: 6px 8px;\n  border-radius: 6px;\n  background: #fffbeb;\n  color: var(--rm-amber);\n  font-size: 10.5px;\n  line-height: 1.6;\n}\n\n.rm-root .rm-asr-bench {\n  margin-top: 13px;\n  padding: 11px 12px;\n  border: 1px solid #edf0f4;\n  border-radius: 9px;\n  background: #fbfcfe;\n}\n\n.rm-root .rm-asr-bench-head {\n  display: flex;\n  align-items: baseline;\n  flex-wrap: wrap;\n  gap: 4px 8px;\n}\n\n.rm-root .rm-asr-bench-head strong {\n  color: #374151;\n  font-size: 11.5px;\n  font-weight: 600;\n}\n\n.rm-root .rm-asr-bench-head small {\n  color: var(--rm-faint);\n  font-size: 10px;\n  line-height: 1.55;\n}\n\n.rm-root .rm-asr-table-wrap {\n  margin-top: 7px;\n  overflow-x: auto;\n}\n\n.rm-root .rm-asr-table {\n  width: 100%;\n  min-width: 480px;\n  border-collapse: collapse;\n  font-size: 10.5px;\n}\n\n.rm-root .rm-asr-table th,\n.rm-root .rm-asr-table td {\n  padding: 5px 7px;\n  border-bottom: 1px solid #edf0f4;\n  text-align: right;\n  white-space: nowrap;\n}\n\n.rm-root .rm-asr-table thead th {\n  color: #6b7280;\n  font-weight: 500;\n}\n\n.rm-root .rm-asr-table th:first-child {\n  text-align: left;\n}\n\n.rm-root .rm-asr-table tbody th {\n  color: #374151;\n  font-weight: 500;\n}\n\n.rm-root .rm-asr-table tbody tr.selected {\n  background: #eff6ff;\n}\n\n.rm-root .rm-asr-table td {\n  color: #4b5563;\n  font-variant-numeric: tabular-nums;\n}\n\n.rm-root .rm-asr-table td.best {\n  color: #15803d;\n  font-weight: 600;\n}\n\n.rm-root .rm-asr-table tbody tr:last-child th,\n.rm-root .rm-asr-table tbody tr:last-child td {\n  border-bottom: 0;\n}\n\n.rm-root .rm-asr-bench-note {\n  margin: 5px 0 0;\n  color: var(--rm-faint);\n  font-size: 10px;\n  line-height: 1.6;\n}\n\n.rm-root .rm-asr-bench-note a {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  margin-left: 5px;\n  color: var(--rm-accent-deep);\n  text-decoration: none;\n}\n\n.rm-root .rm-asr-bench-note a:hover {\n  text-decoration: underline;\n}\n\n@media (max-width: 720px) {\n  .rm-root .rm-asr-detail {\n    grid-template-columns: 1fr;\n  }\n\n  .rm-root .rm-asr-final-state {\n    width: 100%;\n    margin-left: 0;\n  }\n}\n\n/* Home audio import: hidden file input and shared progress display. */\n.rm-root .rm-import-input {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip: rect(0 0 0 0);\n  white-space: nowrap;\n}\n\n\n.rm-root .rm-import-progress {\n  position: relative;\n  width: 100%;\n  height: 4px;\n  overflow: hidden;\n  border-radius: 99px;\n  background: #e5edf9;\n}\n\n.rm-root .rm-import-progress-bar {\n  height: 100%;\n  border-radius: inherit;\n  background: var(--rm-accent);\n  transition: width 0.18s ease;\n}\n\n.rm-root .rm-import-progress-bar.indeterminate {\n  width: 34%;\n  animation: rm-import-slide 1.25s ease-in-out infinite;\n}\n\n@keyframes rm-import-slide {\n  0% {\n    transform: translateX(-110%);\n  }\n  100% {\n    transform: translateX(310%);\n  }\n}\n\n\n.rm-root .rm-import-detail-box {\n  margin: 10px 0 0;\n  padding: 11px 13px;\n  border: 1px solid #bfdbfe;\n  border-radius: 10px;\n  background: #f8fbff;\n}\n\n.rm-root .rm-import-detail-box.error {\n  border-color: #fde68a;\n  background: #fffbeb;\n}\n\n.rm-root .rm-import-detail-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  color: var(--rm-accent-deep);\n}\n\n.rm-root .rm-import-detail-box.error .rm-import-detail-row {\n  align-items: flex-start;\n  color: #b45309;\n}\n\n.rm-root .rm-import-detail-row > svg {\n  flex: none;\n}\n\n.rm-root .rm-import-detail-text {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  min-width: 0;\n  font-size: 12px;\n  font-weight: 600;\n  line-height: 1.5;\n}\n\n.rm-root .rm-import-detail-text small {\n  color: var(--rm-muted);\n  font-size: 10.5px;\n  font-weight: 400;\n  line-height: 1.6;\n}\n\n.rm-root .rm-import-detail-pct {\n  flex: none;\n  color: var(--rm-accent-deep);\n  font-size: 10.5px;\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n}\n\n.rm-root .rm-import-detail-box .rm-import-progress {\n  margin-top: 8px;\n  background: #dbeafe;\n}\n\n.rm-root .rm-import-detail-note {\n  margin: 6px 0 0;\n  color: var(--rm-muted);\n  font-size: 10.5px;\n  line-height: 1.65;\n}\n\n\n.rm-root .rm-asr-reset {\n  padding: 2px 7px;\n  font-size: 10px;\n  line-height: 1.6;\n}\n\n.rm-root .rm-asr-confirm {\n  margin-top: 12px;\n  padding: 12px 13px;\n  border: 1px solid #bfdbfe;\n  border-radius: 10px;\n  background: #eff6ff;\n}\n\n.rm-root .rm-asr-confirm-head {\n  display: flex;\n  align-items: baseline;\n  flex-wrap: wrap;\n  gap: 4px 8px;\n}\n\n.rm-root .rm-asr-confirm-head strong {\n  color: #1e3a8a;\n  font-size: 12.5px;\n  font-weight: 650;\n}\n\n.rm-root .rm-asr-confirm-head span {\n  color: #64748b;\n  font-size: 10.5px;\n}\n\n.rm-root .rm-asr-confirm-flow {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 7px;\n  margin-top: 9px;\n  color: #1e3a8a;\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.rm-root .rm-asr-confirm-flow b {\n  color: #60a5fa;\n  font-weight: 400;\n}\n\n.rm-root .rm-asr-confirm-list {\n  display: grid;\n  grid-template-columns: 38px 1fr;\n  gap: 4px 8px;\n  margin: 9px 0 0;\n  padding: 8px 0 0;\n  border-top: 1px solid #dbeafe;\n  font-size: 11px;\n  line-height: 1.65;\n}\n\n.rm-root .rm-asr-confirm-list dt {\n  color: #64748b;\n  font-weight: 500;\n}\n\n.rm-root .rm-asr-confirm-list dd {\n  margin: 0;\n  color: #334155;\n}\n\n.rm-root .rm-asr-confirm-actions {\n  display: flex;\n  justify-content: flex-end;\n  flex-wrap: wrap;\n  gap: 7px;\n  margin-top: 10px;\n}\n\n/* Inline correction of a finalized transcript segment */\n.rm-root .rm-caption-text.rm-caption-editable {\n  margin: -1px -4px;\n  padding: 1px 4px;\n  border-radius: 5px;\n  cursor: text;\n  transition: background-color 140ms ease;\n}\n\n.rm-root .rm-caption-text.rm-caption-editable:hover {\n  background: rgba(37, 99, 235, 0.055);\n}\n\n@media (hover: none) {\n  .rm-root .rm-caption-text.rm-caption-editable {\n    cursor: default;\n  }\n}\n\n.rm-root .rm-caption-editor {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  min-width: 0;\n}\n\n.rm-root .rm-caption-editor-input {\n  display: block;\n  width: 100%;\n  min-height: 32px;\n  margin: 0;\n  padding: 6px 9px;\n  border: 1px solid #93b9fa;\n  border-radius: 8px;\n  outline: none;\n  background: #ffffff;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.09);\n  color: #1f2937;\n  font: inherit;\n  font-size: 13.5px;\n  line-height: 1.7;\n  resize: none;\n  overflow-y: auto;\n}\n\n.rm-root .rm-caption-editor-input:read-only {\n  opacity: 0.78;\n}\n\n.rm-root .rm-caption-editor-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  min-height: 25px;\n}\n\n.rm-root .rm-caption-editor-note {\n  min-width: 0;\n  color: #8b93a1;\n  font-size: 10.5px;\n  line-height: 1.5;\n}\n\n.rm-root .rm-caption-editor-note.error {\n  color: #b42318;\n}\n\n.rm-root .rm-caption-editor-actions {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  gap: 4px;\n}\n\n.rm-root .rm-caption-editor-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 25px;\n  height: 25px;\n  padding: 0;\n  border: 1px solid transparent;\n  border-radius: 6px;\n  cursor: pointer;\n  line-height: 1;\n  transition: background-color 120ms ease, color 120ms ease, opacity 120ms ease;\n}\n\n.rm-root .rm-caption-editor-btn.cancel {\n  background: #f3f4f6;\n  color: #5b6473;\n}\n\n.rm-root .rm-caption-editor-btn.cancel:hover:not(:disabled) {\n  background: #e5e7eb;\n  color: #111827;\n}\n\n.rm-root .rm-caption-editor-btn.save {\n  background: #2563eb;\n  color: #ffffff;\n}\n\n.rm-root .rm-caption-editor-btn.save:hover:not(:disabled) {\n  background: #1d4ed8;\n}\n\n.rm-root .rm-caption-editor-btn:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n\n.rm-root .rm-caption-editor-btn:focus-visible {\n  outline: 2px solid #2563eb;\n  outline-offset: 2px;\n}\n\n/* DSH frame-wide floating recording control (shell.overlay slot) */\n.rm-capture-alert {\n  position: fixed;\n  top: 54px;\n  right: 16px;\n  width: min(440px, calc(100vw - 32px));\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 14px;\n  border-radius: 12px;\n  background: var(--dsw-alias-bg-overlay, Canvas);\n  color: var(--dsw-alias-label-primary, CanvasText);\n  border: 1px solid var(--dsw-alias-state-warn-primary, currentColor);\n  font: 14px/1.5 -apple-system, BlinkMacSystemFont, \"PingFang SC\", sans-serif;\n  box-shadow: 0 6px 20px var(--dsw-alias-border-l1);\n  pointer-events: auto;\n  z-index: 41;\n}\n.rm-capture-alert svg, .rm-capture-alert button { flex-shrink: 0; }\n.rm-capture-alert button {\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  border: 1px solid currentColor;\n  border-radius: 8px;\n  padding: 6px 10px;\n  cursor: pointer;\n  margin-left: auto;\n}\n.rm-capture-alert button:hover { background: var(--dsw-alias-bg-layer-2); }\n.rm-capture-alert button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }\n.rm-float-control,\n.rm-float-control * {\n  box-sizing: border-box;\n}\n\n.rm-float-control {\n  position: fixed;\n  right: 26px;\n  bottom: 24px;\n  z-index: 30;\n  display: flex;\n  flex-direction: column;\n  width: 396px;\n  max-width: calc(100vw - 32px);\n  padding: 16px 18px 14px;\n  border: 1px solid rgba(15, 23, 42, 0.12);\n  border-radius: 22px;\n  background: rgba(255, 255, 255, 0.985);\n  box-shadow: 0 30px 60px -24px rgba(15, 23, 42, 0.34), 0 8px 22px -14px rgba(15, 23, 42, 0.16);\n  color: #111827;\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif;\n  font-size: 13px;\n  line-height: 1.5;\n  text-align: left;\n  pointer-events: auto;\n  cursor: pointer;\n  -webkit-user-select: none;\n  user-select: none;\n  animation: rmFloatControlIn 180ms ease-out;\n}\n\n.rm-float-control button {\n  font: inherit;\n  -webkit-tap-highlight-color: transparent;\n}\n\n.rm-float-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  min-width: 0;\n}\n\n.rm-float-heading {\n  display: flex;\n  flex: 1 1 auto;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n\n.rm-float-dot {\n  flex: none;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: #2563eb;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);\n  animation: rmFloatPulse 1.6s ease-in-out infinite;\n}\n\n.rm-float-control.is-paused .rm-float-dot {\n  background: #d97706;\n  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);\n  animation: none;\n}\n\n.rm-float-status {\n  display: flex;\n  align-items: baseline;\n  gap: 8px;\n  min-width: 0;\n  font-size: 11.5px;\n}\n\n.rm-float-status strong {\n  flex: none;\n  color: #1d4ed8;\n  font-size: 11.5px;\n  font-weight: 650;\n  letter-spacing: 0.01em;\n}\n\n.rm-float-control.is-paused .rm-float-status strong {\n  color: #b45309;\n}\n\n.rm-float-title {\n  overflow: hidden;\n  max-width: 142px;\n  color: #98a2b3;\n  font-size: 11px;\n  font-weight: 400;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.rm-float-head-actions {\n  display: flex;\n  flex: none;\n  align-items: center;\n  gap: 5px;\n}\n\n.rm-float-hide-wrap {\n  position: relative;\n  display: flex;\n  flex: none;\n}\n\n.rm-float-hide {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 26px;\n  height: 26px;\n  padding: 0;\n  border: 1px solid transparent;\n  border-radius: 999px;\n  background: transparent;\n  color: #7b8aa0;\n  line-height: 1;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;\n}\n\n.rm-float-hide:hover:not(:disabled),\n.rm-float-hide.is-open {\n  border-color: #dbe5f5;\n  background: #edf4ff;\n  color: #2453b8;\n}\n\n.rm-float-hide:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n\n.rm-float-hide:focus-visible {\n  outline: 2px solid #2563eb;\n  outline-offset: 2px;\n}\n\n.rm-float-hide-menu {\n  position: absolute;\n  right: 0;\n  bottom: calc(100% + 8px);\n  z-index: 6;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  width: 238px;\n  padding: 6px;\n  border: 1px solid rgba(15, 23, 42, 0.11);\n  border-radius: 12px;\n  background: #fff;\n  box-shadow: 0 16px 36px -14px rgba(15, 23, 42, 0.26), 0 2px 6px rgba(15, 23, 42, 0.05);\n  cursor: default;\n  animation: rmFloatMenuIn 120ms ease-out;\n}\n\n.rm-float-hide-option {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 3px;\n  width: 100%;\n  padding: 8px 10px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: #111827;\n  text-align: left;\n  cursor: pointer;\n}\n\n.rm-float-hide-option:hover:not(:disabled) {\n  background: #f2f6fc;\n}\n\n.rm-float-hide-option:focus-visible {\n  outline: 2px solid #2563eb;\n  outline-offset: -2px;\n}\n\n.rm-float-hide-option:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n\n.rm-float-hide-option strong {\n  font-size: 12.5px;\n  font-weight: 650;\n  line-height: 1.4;\n}\n\n.rm-float-hide-option small {\n  color: #6b7a90;\n  font-size: 10.5px;\n  font-weight: 400;\n  line-height: 1.45;\n}\n\n.rm-float-hide-divider {\n  display: block;\n  height: 1px;\n  margin: 3px 4px;\n  background: #edf1f6;\n}\n\n@keyframes rmFloatMenuIn {\n  from {\n    opacity: 0;\n    transform: translateY(4px) scale(0.98);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n.rm-float-return {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  gap: 2px;\n  height: 26px;\n  padding: 0 7px 0 10px;\n  border: 1px solid #dbe5f5;\n  border-radius: 999px;\n  background: #f6f9ff;\n  color: #2453b8;\n  font-size: 11px;\n  font-weight: 600;\n  line-height: 1;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n\n.rm-float-return:hover {\n  border-color: #bfd3f7;\n  background: #edf4ff;\n}\n\n.rm-float-return:focus-visible,\n.rm-float-action:focus-visible {\n  outline: 2px solid #2563eb;\n  outline-offset: 2px;\n}\n\n.rm-float-text {\n  display: -webkit-box;\n  overflow: hidden;\n  min-height: 66px;\n  max-height: 99px;\n  margin: 8px 0 9px;\n  color: #111827;\n  font-size: 22px;\n  font-weight: 600;\n  line-height: 1.5;\n  letter-spacing: -0.02em;\n  overflow-wrap: anywhere;\n  word-break: break-word;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 3;\n  line-clamp: 3;\n}\n\n.rm-float-control.is-paused .rm-float-text {\n  color: #64748b;\n  font-weight: 500;\n}\n\n.rm-float-wave {\n  display: flex;\n  align-items: center;\n  gap: 3px;\n  height: 42px;\n  margin: 0 0 12px;\n  padding: 0 1px 12px;\n  border-bottom: 1px solid rgba(15, 23, 42, 0.07);\n  overflow: hidden;\n}\n\n.rm-float-wave span {\n  flex: 1 1 2px;\n  min-width: 2px;\n  max-width: 4px;\n  border-radius: 4px;\n  background: linear-gradient(180deg, #c7dcfd 0%, #6d9ef0 100%);\n  opacity: 0.85;\n  transform-origin: center;\n  animation: rmFloatWave 1.05s ease-in-out infinite alternate;\n}\n\n.rm-float-control.is-paused .rm-float-wave span {\n  background: #cbd5e1;\n  opacity: 0.5;\n  animation: none;\n  transform: scaleY(0.55);\n}\n\n.rm-float-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n}\n\n.rm-float-time {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  gap: 6px;\n  color: #5b6473;\n  font-size: 13px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0.01em;\n}\n\n.rm-float-actions {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n}\n\n.rm-float-action {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 13px;\n  border: 1px solid transparent;\n  border-radius: 12px;\n  font-size: 12.5px;\n  font-weight: 600;\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, opacity 120ms ease;\n}\n\n.rm-float-action.primary {\n  border-color: #dbe7ff;\n  background: #eef4ff;\n  color: #1d4ed8;\n}\n\n.rm-float-action.primary:hover:not(:disabled) {\n  border-color: #bfd4ff;\n  background: #e3eeff;\n}\n\n.rm-float-action.stop {\n  border-color: #e5e7eb;\n  background: #f3f4f6;\n  color: #273244;\n}\n\n.rm-float-action.stop:hover:not(:disabled) {\n  border-color: #fecaca;\n  background: #fef2f2;\n  color: #b42318;\n}\n\n.rm-float-action:disabled {\n  opacity: 0.52;\n  cursor: default;\n}\n\n.rm-float-error {\n  margin-top: 9px;\n  padding: 6px 8px;\n  border-radius: 8px;\n  background: #fef2f2;\n  color: #b42318;\n  font-size: 11.5px;\n  line-height: 1.5;\n}\n\n@keyframes rmFloatControlIn {\n  from {\n    opacity: 0;\n    transform: translateY(10px) scale(0.985);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0) scale(1);\n  }\n}\n\n@keyframes rmFloatWave {\n  from {\n    opacity: 0.5;\n    transform: scaleY(0.42);\n  }\n  to {\n    opacity: 0.95;\n    transform: scaleY(1);\n  }\n}\n\n@keyframes rmFloatPulse {\n  0%, 100% { opacity: 1; }\n  50% { opacity: 0.4; }\n}\n\n@media (max-width: 640px) {\n  .rm-float-control {\n    right: 12px;\n    bottom: 12px;\n    left: 12px;\n    width: auto;\n    max-width: none;\n    padding: 14px 14px 12px;\n    border-radius: 18px;\n  }\n\n  .rm-float-text {\n    min-height: 56px;\n    margin-top: 7px;\n    font-size: 19px;\n  }\n\n  .rm-float-title {\n    max-width: 100px;\n  }\n\n  .rm-float-action {\n    height: 34px;\n    padding: 0 10px;\n    font-size: 12px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .rm-float-control,\n  .rm-float-dot,\n  .rm-float-wave span {\n    animation: none;\n  }\n}\n\n/* The top layer keeps the downloads clear of the scrollable detail panes. */\n.rm-export-wrap {\n  position: relative;\n  display: inline-flex;\n}\n\n.rm-export-toggle {\n  white-space: nowrap;\n}\n\n.rm-root .rm-export-pop {\n  position: fixed;\n  margin: 0;\n  inset: auto;\n  z-index: 80;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  width: min(290px, calc(100vw - 16px));\n  max-height: calc(100dvh - 16px);\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 6px;\n  border: 1px solid var(--rm-line-strong);\n  border-radius: 10px;\n  color: var(--rm-ink);\n  background: var(--rm-card);\n  box-shadow: var(--rm-shadow);\n}\n\n.rm-root .rm-export-option {\n  display: flex;\n  flex: none;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 3px;\n  width: 100%;\n  padding: 9px 10px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--rm-ink);\n  text-align: left;\n  cursor: pointer;\n}\n\n.rm-root .rm-export-option:hover:not(:disabled),\n.rm-root .rm-export-transcript button:hover {\n  background: var(--rm-paper-deep);\n}\n\n.rm-root .rm-export-option:disabled {\n  color: var(--rm-muted);\n  cursor: not-allowed;\n}\n\n.rm-root .rm-export-pop button:focus-visible,\n.rm-root .rm-export-toggle:focus-visible {\n  outline: 2px solid var(--rm-accent);\n  outline-offset: -2px;\n}\n\n.rm-export-option strong {\n  font-size: 12.5px;\n  font-weight: 650;\n}\n\n.rm-export-option small {\n  font-size: 12px;\n  line-height: 1.45;\n  color: var(--rm-muted);\n}\n\n.rm-root .rm-export-transcript {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 4px;\n  border-top: 1px solid var(--rm-line);\n  padding: 6px 4px 0 10px;\n  font-size: 12px;\n}\n\n.rm-export-transcript span { margin-right: auto; }\n.rm-root .rm-export-transcript button {\n  cursor: pointer;\n  border: 0;\n  border-radius: 6px;\n  padding: 8px;\n  background: transparent;\n  color: var(--rm-accent-deep);\n}\n\n/* First-run setup dialog */\n\n.rm-top-setup {\n  cursor: pointer;\n  font-family: inherit;\n}\n\n.rm-top-setup:hover {\n  border-color: var(--rm-line-strong);\n  background: var(--rm-card);\n}\n\n.rm-setup-backdrop {\n  z-index: 40;\n  background: rgba(15, 23, 42, 0.36);\n}\n\n.rm-setup-dialog {\n  width: min(730px, 100%);\n  max-height: 100%;\n  padding: 0;\n  overflow-y: auto;\n  border-radius: 18px;\n  background: #fff;\n  box-shadow: 0 28px 90px -22px rgba(15, 23, 42, 0.55);\n  animation: rm-setup-in 180ms ease-out;\n}\n\n@keyframes rm-setup-in {\n  from {\n    opacity: 0;\n    transform: translateY(6px) scale(0.992);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n.rm-setup-net {\n  padding: 15px 24px 13px;\n  border-bottom: 1px solid rgba(37, 99, 235, 0.11);\n  background: linear-gradient(120deg, #f8fbff 0%, #eef5ff 62%, #f7faff 100%);\n}\n\n.rm-setup-net-line {\n  display: flex;\n  align-items: flex-start;\n  gap: 10px;\n}\n\n.rm-setup-net-dot {\n  flex: none;\n  width: 8px;\n  height: 8px;\n  margin-top: 5px;\n  border-radius: 50%;\n  background: #c1c9d4;\n  box-shadow: 0 0 0 3px rgba(193, 201, 212, 0.18);\n}\n\n.rm-setup-net.ok .rm-setup-net-dot {\n  background: #1e9e6a;\n  box-shadow: 0 0 0 3px rgba(30, 158, 106, 0.14);\n}\n\n.rm-setup-net.pending .rm-setup-net-dot {\n  background: #d99a1f;\n  box-shadow: 0 0 0 3px rgba(217, 154, 31, 0.15);\n}\n\n.rm-setup-net.fail .rm-setup-net-dot {\n  background: var(--rm-red);\n  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.14);\n}\n\n.rm-setup-net-copy {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  color: #5f6f86;\n  font-size: 11.5px;\n  line-height: 1.55;\n}\n\n.rm-setup-net-copy strong {\n  color: #1f314d;\n  font-size: 13px;\n  font-weight: 650;\n}\n\n.rm-setup-probe {\n  flex: none;\n  height: 28px;\n  padding: 0 10px;\n  color: #1e4f9e;\n  background: rgba(255, 255, 255, 0.65);\n  border-color: rgba(37, 99, 235, 0.18);\n}\n\n.rm-setup-source-line {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px 10px;\n  margin-top: 10px;\n  padding-top: 10px;\n  border-top: 1px dashed rgba(37, 99, 235, 0.15);\n}\n\n.rm-setup-source-label {\n  flex: none;\n  color: #374a64;\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.rm-setup-source-select {\n  flex: 0 1 390px;\n  min-width: 0;\n  height: 33px;\n  padding: 0 29px 0 10px;\n  border: 1px solid rgba(37, 99, 235, 0.22);\n  border-radius: 8px;\n  outline: none;\n  background-color: rgba(255, 255, 255, 0.9);\n  color: #1e314b;\n  font-size: 12px;\n  text-overflow: ellipsis;\n}\n\n.rm-setup-source-select:focus-visible {\n  border-color: var(--rm-accent);\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);\n}\n\n.rm-setup-source-select:disabled {\n  opacity: 0.6;\n}\n\n.rm-setup-source-hint {\n  flex: 1 1 150px;\n  color: #75849b;\n  font-size: 11px;\n  line-height: 1.45;\n}\n\n.rm-setup-effective {\n  margin-top: 8px;\n  color: #516982;\n  font-size: 11px;\n  line-height: 1.5;\n  font-variant-numeric: tabular-nums;\n}\n\n.rm-setup-body {\n  padding: 20px 26px 22px;\n}\n\n.rm-setup-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  min-height: 28px;\n}\n\n.rm-setup-kicker {\n  color: var(--rm-accent);\n  font-size: 11px;\n  font-weight: 650;\n  letter-spacing: 0.04em;\n}\n\n.rm-setup-close {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 29px;\n  height: 29px;\n  margin-top: -7px;\n  margin-right: -7px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: #8a96a8;\n  cursor: pointer;\n}\n\n.rm-setup-close:hover {\n  background: #f1f4f9;\n  color: #344054;\n}\n\n.rm-setup-title {\n  margin: 3px 0 7px;\n  color: var(--rm-ink);\n  font-size: 23px;\n  font-weight: 650;\n  letter-spacing: -0.025em;\n  line-height: 1.35;\n}\n\n.rm-setup-lead {\n  max-width: 620px;\n  margin: 0 0 15px;\n  color: var(--rm-muted);\n  font-size: 12.5px;\n  line-height: 1.75;\n}\n\n.rm-setup-alert {\n  margin: 0 0 11px;\n  font-size: 12px;\n}\n\n.rm-setup-progress {\n  margin: 0 0 12px;\n  padding: 11px 14px 10px;\n  border: 1px solid rgba(37, 99, 235, 0.13);\n  border-radius: 12px;\n  background: #f8faff;\n}\n\n.rm-setup-progress-head {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 12px;\n  color: #2f4160;\n  font-size: 12px;\n  font-weight: 550;\n}\n\n.rm-setup-progress-head strong {\n  flex: none;\n  color: var(--rm-accent);\n  font-size: 12px;\n  font-weight: 650;\n  font-variant-numeric: tabular-nums;\n}\n\n.rm-setup-bar {\n  height: 6px;\n  margin: 8px 0 7px;\n  overflow: hidden;\n  border-radius: 999px;\n  background: rgba(37, 99, 235, 0.12);\n}\n\n.rm-setup-bar > span {\n  display: block;\n  height: 100%;\n  border-radius: inherit;\n  background: linear-gradient(90deg, #60a5fa, #2563eb);\n  transition: width 240ms ease;\n}\n\n.rm-setup-bar.indeterminate > span {\n  width: 36%;\n  animation: rm-setup-indeterminate 1.2s ease-in-out infinite;\n}\n\n@keyframes rm-setup-indeterminate {\n  from {\n    transform: translateX(-110%);\n  }\n  to {\n    transform: translateX(310%);\n  }\n}\n\n.rm-setup-progress-note {\n  display: block;\n  color: var(--rm-faint);\n  font-size: 11px;\n  line-height: 1.5;\n}\n\n.rm-setup-list {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n  overflow: hidden;\n  border: 1px solid var(--rm-line);\n  border-radius: 13px;\n  background: #fff;\n}\n\n.rm-setup-row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 12px 15px;\n}\n\n.rm-setup-row + .rm-setup-row {\n  border-top: 1px solid #eef1f5;\n}\n\n.rm-setup-row-icon {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 35px;\n  height: 35px;\n  border-radius: 10px;\n  background: var(--rm-accent-soft);\n  color: var(--rm-accent);\n}\n\n.rm-setup-row.ok .rm-setup-row-icon {\n  background: #f2f5f9;\n  color: #6a7b92;\n}\n\n.rm-setup-row-copy {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.rm-setup-row-title {\n  color: var(--rm-ink);\n  font-size: 13px;\n  font-weight: 600;\n  line-height: 1.45;\n}\n\n.rm-setup-row-desc {\n  color: var(--rm-muted);\n  font-size: 11.5px;\n  line-height: 1.55;\n  overflow-wrap: anywhere;\n}\n\n.rm-setup-status {\n  flex: none;\n  padding: 3px 8px;\n  border: 1px solid rgba(180, 83, 9, 0.15);\n  border-radius: 999px;\n  background: #fff7e6;\n  color: var(--rm-amber);\n  font-size: 10.5px;\n  font-weight: 600;\n  line-height: 1.5;\n  white-space: nowrap;\n}\n\n.rm-setup-status.ok {\n  border-color: rgba(29, 122, 70, 0.14);\n  background: var(--rm-green-soft);\n  color: var(--rm-green);\n}\n\n.rm-setup-status.warn {\n  border-color: rgba(180, 35, 24, 0.14);\n  background: var(--rm-red-soft);\n  color: var(--rm-red);\n}\n\n.rm-setup-footnote {\n  display: flex;\n  align-items: flex-start;\n  gap: 6px;\n  margin: 12px 0 0;\n  color: var(--rm-faint);\n  font-size: 11px;\n  line-height: 1.6;\n}\n\n.rm-setup-footnote svg {\n  flex: none;\n  margin-top: 2px;\n}\n\n.rm-setup-actions {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin-top: 17px;\n}\n\n.rm-setup-actions .rm-btn.accent {\n  height: 38px;\n  padding: 0 17px;\n  border-radius: 10px;\n  box-shadow: 0 8px 18px -12px rgba(37, 99, 235, 0.7);\n}\n\n.rm-setup-actions .rm-btn.ghost {\n  color: #526174;\n}\n\n.rm-setup-done-note {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  margin-right: auto;\n  color: var(--rm-green);\n  font-size: 12px;\n  font-weight: 600;\n}\n\n@media (max-width: 760px) {\n  .rm-setup-backdrop {\n    padding: 10px;\n  }\n  .rm-setup-net {\n    padding: 13px 16px 11px;\n  }\n  .rm-setup-body {\n    padding: 16px 16px 18px;\n  }\n  .rm-setup-title {\n    font-size: 20px;\n  }\n  .rm-setup-source-select {\n    flex-basis: 100%;\n  }\n  .rm-setup-probe {\n    align-self: center;\n  }\n}\n";
   var __RM_ASR_CATALOG__ = {"models":[{"id":"sensevoice","name":"SenseVoice int8","shortName":"SenseVoice","roles":["final","legacy-live"],"engine":"sensevoice","engineVersion":"2024-07-17","builtin":true,"recommended":true,"chunkMs":null,"languages":"中文、英语、粤语、日语、韩语","license":"SenseVoice 上游许可（随内置模型包）","source":"https://github.com/FunAudioLLM/SenseVoice","downloadBytes":0,"installedBytes":239549735,"archive":null,"files":null,"description":"已内置的 SenseVoiceSmall int8：VAD 句末重新识别整段作为终稿，也是没有 X-ASR 时的旧预览回退。","advantages":["不额外占用下载空间，作为终稿和兜底始终可用","支持中文、英语、粤语、日语、韩语，带标点","非自回归离线识别，整句终稿通常很快"],"limits":["旧预览是“反复离线重解整句”，不是增量流式","通过 VAD 停顿切句，句末才有可靠终稿"],"bestFor":"终稿默认、无 X-ASR 时的兼容回退","speedLabel":"离线终稿 · 句末出字","speedDetail":"旧预览每个可见更新约 1.2 秒节流；SenseVoice 官方称 10 秒音频约 70ms（非本机实测）","benchmarkId":"sensevoice"},{"id":"x-asr-zh-en-480ms-int8","name":"X-ASR 中英流式 480ms（推荐）","shortName":"X-ASR 480ms","roles":["live"],"engine":"x-asr","engineVersion":"2026-06-05","builtin":false,"recommended":true,"chunkMs":480,"languages":"中文、英语","license":"Apache-2.0（模型与上游 X-ASR 项目）","source":"https://github.com/Gilgamesh-J/X-ASR","downloadBytes":133895136,"installedBytes":169347218,"archive":{"url":"https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-x-asr-480ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05.tar.bz2","bytes":133895136,"sha256":"fa5f63d618e5a01526e275a358bb7772e403f84808a4769fba52cffd8160bf74"},"files":[{"path":"encoder.int8.onnx","bytes":155278641,"sha256":"908596dcc137a73b95be908ca55e88caa1b3dbbe8027c171615f4b0609c5eb1e"},{"path":"decoder.onnx","bytes":11309084,"sha256":"a1cbc9eac2d5e3fb6617a218c67ad6daaa7f4e0fd225f08b2c22ab0413c8c257"},{"path":"joiner.int8.onnx","bytes":2581422,"sha256":"aedb7fa697b2ab43f20499826fff7c997eea7d67db77be97769aeeeb726e63b3"},{"path":"tokens.txt","bytes":58806,"sha256":"b818a60878b9aae978cbb8ad594acbd403d76d1af2e31ef4197c84e2dbdba27c"},{"path":"bpe.model","bytes":119265,"sha256":"f87a38025a5fdd1e4e9591f6a44bb81295097ce0b80df6f4ab9f44e52c64ca5f"}],"description":"0.16B 中英双语的真正在线流式识别，480ms 分块；边说边出草稿，VAD 句末再由 SenseVoice 刷新终稿。","advantages":["真流式：首字快，说话过程中持续更新，不用等 VAD 停顿","中英混说、标点与英文大小写；下载安装约 169 MB","相比 960ms 档延迟更低，适合实时字幕"],"limits":["只支持中文和英语，不支持日语、粤语等其它语种","流式草稿准确率低于离线终稿；终稿仍会由 SenseVoice 覆盖"],"bestFor":"默认推荐：会议/课堂里优先追求“跟手”的实时字幕","speedLabel":"真流式 · 480ms 分块","speedDetail":"每约 480ms 音频推进一次草稿；公开基准为厂商自报，不代表本机延迟","benchmarkId":"x-asr-480"},{"id":"x-asr-zh-en-960ms-int8","name":"X-ASR 中英流式 960ms","shortName":"X-ASR 960ms","roles":["live"],"engine":"x-asr","engineVersion":"2026-06-05","builtin":false,"recommended":false,"chunkMs":960,"languages":"中文、英语","license":"Apache-2.0（模型与上游 X-ASR 项目）","source":"https://github.com/Gilgamesh-J/X-ASR","downloadBytes":133895831,"installedBytes":169345153,"archive":{"url":"https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-x-asr-960ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05.tar.bz2","bytes":133895831,"sha256":"0a92b798bd6801c333c7ce8aebf5ba769bfe7f3f3511699a67837b2288428603"},"files":[{"path":"encoder.int8.onnx","bytes":155276576,"sha256":"017e3cf23097302dbc57ebd72cf4a209cf55c367920669e2d9ce9c0381a96ddd"},{"path":"decoder.onnx","bytes":11309084,"sha256":"a1cbc9eac2d5e3fb6617a218c67ad6daaa7f4e0fd225f08b2c22ab0413c8c257"},{"path":"joiner.int8.onnx","bytes":2581422,"sha256":"aedb7fa697b2ab43f20499826fff7c997eea7d67db77be97769aeeeb726e63b3"},{"path":"tokens.txt","bytes":58806,"sha256":"b818a60878b9aae978cbb8ad594acbd403d76d1af2e31ef4197c84e2dbdba27c"},{"path":"bpe.model","bytes":119265,"sha256":"f87a38025a5fdd1e4e9591f6a44bb81295097ce0b80df6f4ab9f44e52c64ca5f"}],"description":"同一 X-ASR 中英流式模型的 960ms 分块档：用略高的首字延迟换更稳的草稿。","advantages":["真流式、中英混说、标点与英文大小写；与 480ms 共用同一接口","模型卡自报五项公开基准平均低于 480ms 档，适合更看重草稿稳定的人"],"limits":["只支持中文和英语","分块更长，首字延迟和更新间隔通常高于 480ms 档"],"bestFor":"准确率优先的实时草稿；能接受比 480ms 档稍晚一点","speedLabel":"真流式 · 960ms 分块","speedDetail":"每约 960ms 音频推进一次草稿；公开基准为厂商自报，不代表本机延迟","benchmarkId":"x-asr-960"}],"benchmarks":{"source":"X-ASR 官方模型卡（厂商自报，非本机实测）","sourceUrl":"https://github.com/Gilgamesh-J/X-ASR","note":"不同测试集、不同训练数据，不能直接当作同一排名；LibriSpeech 与 GigaSpeech 为英文 WER，WenetSpeech 为中文 CER，单位均为 %（越低越好）。","columns":[{"key":"lsClean","label":"LS clean","title":"LibriSpeech clean（英文 WER %）","unit":"WER %"},{"key":"lsOther","label":"LS other","title":"LibriSpeech other（英文 WER %）","unit":"WER %"},{"key":"gigaSpeech","label":"GigaSpeech","title":"GigaSpeech（英文 WER %）","unit":"WER %"},{"key":"wenetNet","label":"Wenet net","title":"WenetSpeech net（中文 CER %）","unit":"CER %"},{"key":"wenetMeeting","label":"Wenet meeting","title":"WenetSpeech meeting（中文 CER %）","unit":"CER %"}],"results":{"x-asr-480":{"lsClean":3.14,"lsOther":7.57,"gigaSpeech":9.77,"wenetNet":7.38,"wenetMeeting":9.31},"x-asr-960":{"lsClean":3.12,"lsOther":7.22,"gigaSpeech":9.62,"wenetNet":6.96,"wenetMeeting":8.84},"x-asr-offline":{"lsClean":2.56,"lsOther":5.56,"gigaSpeech":9.17,"wenetNet":5.83,"wenetMeeting":7.06},"sensevoice":{"lsClean":3.16,"lsOther":7.21,"gigaSpeech":11.24,"wenetNet":5.73,"wenetMeeting":6.47}}},"defaults":{"live":"x-asr-zh-en-480ms-int8","final":"sensevoice","legacy":"sensevoice"}};
+function createAudioPump(now = () => performance.now()) {
+  const rate = 16000
+  const frame = 1600
+  function channel() {
+    const chunks = []
+    let size = 0
+    return {
+      get length() { return size },
+      clear() { chunks.length = size = 0 },
+      push(samples) {
+        if (!samples.length) return
+        chunks.push(samples)
+        size += samples.length
+      },
+      take(count) {
+        const output = new Int16Array(count)
+        for (let offset = 0; offset < count && size;) {
+          const chunk = chunks[0]
+          const n = Math.min(count - offset, chunk.length)
+          output.set(chunk.subarray(0, n), offset)
+          if (chunk.length === n) chunks.shift()
+          else chunks[0] = chunk.subarray(n)
+          offset += n
+          size -= n
+        }
+        return output
+      },
+    }
+  }
+  const mic = channel(), remote = channel()
+  let sent = 0, paddedMic = 0, paddedRemote = 0, waitingSince = null
+  const queued = () => Math.max(mic.length, remote.length)
+  function drain(socket, stereo, useMic, useRemote, flush = false) {
+    if (!socket || socket.readyState !== 1) return
+    if (flush || !useMic || !useRemote) waitingSince = null
+    while (queued() >= frame || (flush && queued())) {
+      if (!flush && socket.bufferedAmount > 256 * 1024) return
+      // Worklet and WS callbacks can be dispatched in separate bursts after
+      // background throttling. A large queue alone is not a missing channel.
+      if (!flush && useMic && useRemote && Math.min(mic.length, remote.length) < frame) {
+        waitingSince ??= now()
+        if (now() - waitingSince < 200 || queued() < 3 * frame) return
+      } else waitingSince = null
+      const count = Math.min(frame, queued())
+      if (useMic) paddedMic += Math.max(0, count - mic.length)
+      if (useRemote) paddedRemote += Math.max(0, count - remote.length)
+      const left = mic.take(count)
+      if (stereo) {
+        const right = remote.take(count)
+        const data = new Int16Array(count * 2)
+        for (let i = 0; i < count; i++) {
+          data[2 * i] = left[i]
+          data[2 * i + 1] = right[i]
+        }
+        socket.send(data.buffer)
+      } else socket.send(left.buffer)
+      sent += count
+    }
+  }
+  function stats() {
+    return { sent: sent / rate, queued: queued() / rate, paddedMic, paddedRemote }
+  }
+  function clear() {
+    mic.clear()
+    remote.clear()
+    waitingSince = null
+  }
+  return { mic, remote, drain, stats, queued, clear }
+}
+function createNoteTools() {
+  const imagePath = /^note-images\/[a-f0-9]{24}\.png$/
+  const shortcuts = {
+    b: 'bold', i: 'italic', k: 'link', e: 'code', s: 'save', enter: 'check',
+    'shift+x': 'strike', 'shift+7': 'ordered', 'shift+8': 'bullet', 'shift+9': 'task',
+    '[': 'outdent', ']': 'indent',
+  }
+
+  function shortcut(event) {
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.altKey) return null
+    const key = String(event.key).toLowerCase()
+    if (!event.ctrlKey && !event.metaKey) {
+      if (key === 'tab') return event.shiftKey ? 'outdent' : 'indent'
+      return !event.shiftKey && (key === 'enter' || key === 'backspace') ? key : null
+    }
+    const digit = /^Digit([789])$/.exec(event.code)
+    return shortcuts[(event.shiftKey ? 'shift+' : '') + (digit ? digit[1] : key)] || null
+  }
+
+  function range(value, start, end) {
+    const from = start === 0 ? 0 : value.lastIndexOf('\n', start - 1) + 1
+    // A selection ending just after a line break doesn't include the next line.
+    const last = end > start && value[end - 1] === '\n' ? end - 1 : end
+    const stop = value.indexOf('\n', last)
+    const to = stop < 0 ? value.length : stop
+    return { lineStart: from, lineEnd: to, block: value.slice(from, to) }
+  }
+
+  function marker(line) {
+    const m = /^([ \t]*)(?:(\d{1,9})([.)．、）])|([-*+>]))([ \t]*)(\[[ xX]\](?:[ \t]+|$))?/.exec(line)
+    if (!m) return null
+    // Chinese quick notes often omit the space in “1.讨论” or “-议题”.
+    // Keep decimals, horizontal rules and emphasis out of this shortcut.
+    if (!m[5] && !/[．、）>]/.test(m[3] || m[4]) && !/^[\u3400-\u9fff]/.test(line.slice(m[0].length))) return null
+    const [, indent, number, punctuation, symbol, gap, box] = m
+    const kind = symbol === '>' ? 'quote' : box ? 'task' : number ? 'ordered' : 'bullet'
+    return { kind, indent, number, punctuation, symbol, gap, box, prefix: m[0], body: line.slice(m[0].length) }
+  }
+
+  function replace(value, from, to, insert, start = from + insert.length, end = start) {
+    return { value: value.slice(0, from) + insert + value.slice(to), start, end }
+  }
+
+  function list(value, start, end, kind) {
+    const { lineStart, lineEnd, block } = range(value, start, end)
+    const lines = block.split('\n')
+    const used = lines.filter(line => line.trim())
+    const remove = used.length > 0 && used.every(line => marker(line)?.kind === kind)
+    let n = 0
+    const text = lines.map(line => {
+      if (lines.length > 1 && !line.trim()) return line
+      const item = marker(line)
+      const indent = item ? item.indent : /^[ \t]*/.exec(line)[0]
+      const bare = item ? item.body : line.slice(indent.length)
+      const prefix = { bullet: '- ', ordered: `${++n}. `, task: '- [ ] ', quote: '> ' }[kind]
+      return indent + (remove ? '' : prefix) + bare
+    }).join('\n')
+    // A toolbar click on one line keeps the caret, not the entire line selected.
+    const pos = start === end ? Math.max(lineStart, start + text.length - block.length) : lineStart
+    return replace(value, lineStart, lineEnd, text, pos, start === end ? pos : lineStart + text.length)
+  }
+
+  function indentLines(value, start, end, outdent, tab) {
+    const { lineStart, lineEnd, block } = range(value, start, end)
+    const lines = block.split('\n')
+    if (tab && !lines.some(line => marker(line))) return null
+    const text = lines.map(line => outdent ? line.replace(/^(?:\t| {1,4})/, '') : `    ${line}`).join('\n')
+    const delta = text.length - block.length
+    const first = Math.max(lineStart, start + text.split('\n', 1)[0].length - lines[0].length)
+    return replace(value, lineStart, lineEnd, text, first, Math.max(first, end + delta))
+  }
+
+  function inFence(value, lineStart) {
+    let fence = ''
+    for (const match of value.slice(0, lineStart).matchAll(/^ {0,3}(`{3,}|~{3,})(.*)$/gm)) {
+      if (!fence) fence = match[1]
+      else if (match[1].startsWith(fence) && !match[2].trim()) fence = ''
+    }
+    return Boolean(fence)
+  }
+
+  function edit(value, start, end, action, tab = false) {
+    if (action === 'indent' || action === 'outdent') return indentLines(value, start, end, action === 'outdent', tab)
+    const { lineStart, lineEnd, block } = range(value, start, end)
+    const item = marker(block)
+    if (action === 'check') {
+      if (!item?.box || block.includes('\n')) return list(value, start, end, 'task')
+      const at = lineStart + item.prefix.indexOf('[') + 1
+      return replace(value, at, at + 1, value[at] === ' ' ? 'x' : ' ', start, end)
+    }
+    if (!item || start !== end || inFence(value, lineStart)) return null
+    const afterMarker = lineStart + item.prefix.length
+    if (action === 'backspace') {
+      if (start !== afterMarker) return null
+      return replace(value, lineStart, afterMarker, item.indent)
+    }
+    if (action !== 'enter' || start < afterMarker) return null
+    if (!item.body.trim()) {
+      if (item.indent) return indentLines(value, start, end, true, false)
+      return replace(value, lineStart, lineEnd, '')
+    }
+    let number = Number(item.number) + 1
+    const symbol = item.number ? `${number}${item.punctuation}` : item.symbol
+    const gap = item.gap || (/[．、）>]/.test(symbol) ? '' : ' ')
+    const insert = `\n${item.indent}${symbol}${gap}${item.box ? '[ ] ' : ''}`
+    if (!item.number) return replace(value, start, end, insert)
+    // Inserting between numbered siblings must not leave two identical numbers.
+    let to = lineEnd
+    let text = insert + value.slice(start, lineEnd)
+    while (to < value.length) {
+      const nextEnd = value.indexOf('\n', to + 1)
+      const stop = nextEnd < 0 ? value.length : nextEnd
+      const line = value.slice(to + 1, stop)
+      const next = marker(line)
+      if (next?.indent === item.indent && next.punctuation === item.punctuation && Number(next.number) === number) {
+        text += `\n${item.indent}${++number}${line.slice(item.indent.length + next.number.length)}`
+      } else if (line.trim() && line.startsWith(item.indent) && /^[ \t]/.test(line.slice(item.indent.length))) {
+        text += `\n${line}`
+      } else break
+      to = stop
+    }
+    return replace(value, start, to, text, start + insert.length)
+  }
+
+  // Restrict note previews to local attachments. Raw HTML is disabled so an
+  // imported note cannot fetch images via srcset, CSS, SVG or embedded media.
+  function noteRenderer(markdownit, tasks, base) {
+    const md = markdownit({ html: false, breaks: true, linkify: true })
+    if (typeof tasks === 'function') md.use(tasks, { enabled: false })
+    md.renderer.rules.image = (tokens, index, options, env, renderer) => {
+      const token = tokens[index]
+      const src = token.attrGet('src') || ''
+      const alt = md.utils.escapeHtml(renderer.renderInlineAsText(token.children || [], options, env) || '会议截图')
+      if (!imagePath.test(src) || !/^\d{8}-\d{6}$/.test(env.meetingId)) return `[${alt}：仅显示本次会议的本地图片]`
+      return `<img loading="lazy" src="${base}/${env.meetingId}/${src}" alt="${alt}">`
+    }
+    // The existing font-size tool is the only inline HTML emitted by the editor.
+    md.inline.ruler.before('autolink', 'note-font-size', (state, silent) => {
+      const match = /^<span style="font-size: (12|14|16|18|20|24|28)px">([^<>\n]*)<\/span>/.exec(state.src.slice(state.pos))
+      if (!match) return false
+      if (!silent) state.push('html_inline', '', 0).content = `<span style="font-size: ${match[1]}px">${md.utils.escapeHtml(match[2])}</span>`
+      state.pos += match[0].length
+      return true
+    })
+    return md
+  }
+
+  return { edit, list, range, shortcut, noteRenderer, imagePath }
+}
+function createMeetingTools() {
+  // Edits may still be saving after switching tabs or blurring a caption.
+  // Do not download an old snapshot if a relevant write failed.
+  function pendingEdits() {
+    const writes = new Map()
+    const errors = new Map()
+    function track(key, request) {
+      errors.delete(key)
+      const done = request.then(() => {}, error => {
+        if (writes.get(key) === done) errors.set(key, error)
+      }).finally(() => {
+        if (writes.get(key) === done) writes.delete(key)
+      })
+      writes.set(key, done)
+      return request
+    }
+    async function wait(format) {
+      const needed = key => format === 'zip' || (format === 'minutes' ? key === 'minutes.md' :
+        format !== 'summary' && key.startsWith('caption:'))
+      while (true) {
+        const pending = [...writes].filter(([key]) => needed(key))
+        if (!pending.length) break
+        await Promise.all(pending.map(([, task]) => task))
+      }
+      for (const [key, error] of errors) {
+        if (needed(key)) throw new Error(`更改未保存，请保存后再导出。${error?.message || ''}`)
+      }
+    }
+    return { track, wait, markInvalid: (key, error) => errors.set(key, error), clearError: key => errors.delete(key) }
+  }
+
+  function startTime(caption) {
+    const raw = caption.t0 ?? caption.start
+    if (typeof raw !== 'number' && (typeof raw !== 'string' || !raw.trim())) return null
+    const time = Number(raw)
+    return Number.isFinite(time) && time >= 0 ? time : null
+  }
+
+  // Every selection pauses first, including when playback is already running.
+  // Only an explicit second user action can start playback.
+  function locate(seconds, player) {
+    if (!Number.isFinite(seconds) || seconds < 0 || !player || player.error) return 'unavailable'
+    player.pause()
+    if (player.readyState < 1) return 'pending'
+    if (Number.isFinite(player.duration) && seconds >= player.duration) return 'outside'
+    try {
+      player.currentTime = seconds
+      return 'ready'
+    } catch {
+      return 'unavailable'
+    }
+  }
+
+  async function toggleLocated(target, player) {
+    if (!player || target.status === 'pending') return
+    if (!player.paused) return player.pause()
+    if (target.status !== 'paused' || player.ended) player.currentTime = target.seconds
+    await player.play()
+  }
+
+  return { pendingEdits, startTime, locate, toggleLocated }
+}
 function createRecordingClient(React, h) {
 const NS = 'recording-minutes'
 // The host registers its prefix handler directly under the DSH web origin.
@@ -65,51 +345,12 @@ function captionWasCorrected(caption) {
   return caption.ai.changed === true || shown.trim() !== String(caption.text || '').trim()
 }
 
-/**
- * Streaming display for a live caption. New words are uncovered one at a time,
- * while a revised interim transcript rewinds to the common prefix and replaces
- * only what actually changed. A finished caption is rendered as static text.
- */
+// Never make readers wait for an animation to catch up with the recognizer.
 function TypewriterCaption({ caption }) {
   const text = captionEffectiveText(caption)
-  const streaming = captionIsPartial(caption)
-  const [visibleCount, setVisibleCount] = React.useState(() => (streaming ? 0 : text.length))
-  const previousTextRef = React.useRef(text)
-  const shownRef = React.useRef(streaming ? 0 : text.length)
-
-  React.useEffect(() => {
-    const previous = previousTextRef.current
-    previousTextRef.current = text
-    if (!streaming) {
-      shownRef.current = text.length
-      setVisibleCount(text.length)
-      return undefined
-    }
-    let common = 0
-    const limit = Math.min(previous.length, text.length)
-    while (common < limit && previous[common] === text[common]) common += 1
-    // Never rewind already shown characters unless the recognizer revised them.
-    const start = Math.min(shownRef.current, common, text.length)
-    shownRef.current = start
-    setVisibleCount(start)
-    if (start >= text.length) return undefined
-    const step = text.length - start > 28 ? 22 : 30
-    const timer = setInterval(() => {
-      if (shownRef.current >= text.length) {
-        clearInterval(timer)
-        return
-      }
-      const next = Math.min(text.length, shownRef.current + 1)
-      shownRef.current = next
-      setVisibleCount(next)
-    }, step)
-    return () => clearInterval(timer)
-  }, [text, streaming])
-
-  if (!streaming) return text
-  const shown = Math.max(0, Math.min(visibleCount, text.length))
+  if (!captionIsPartial(caption)) return text
   return [
-    text.slice(0, shown),
+    text,
     h('span', { key: 'typing-caret', className: 'rm-typing-caret', 'aria-hidden': 'true' }),
   ]
 }
@@ -119,7 +360,7 @@ function TypewriterCaption({ caption }) {
  * small textarea; ✓ (or leaving the editor) saves, while ✕/Escape discards the
  * draft. Recognition frames are disabled until the segment is final.
  */
-function EditableCaptionText({ caption, disabled = false, disabledReason = '', onSave }) {
+function EditableCaptionText({ caption, disabled = false, disabledReason = '', onSave, edits }) {
   const original = captionEffectiveText(caption)
   const partial = captionIsPartial(caption)
   const canEdit = !disabled && !partial && typeof onSave === 'function'
@@ -184,10 +425,12 @@ function EditableCaptionText({ caption, disabled = false, disabledReason = '', o
     if (saving) return
     const text = draft.replace(/\r\n?/g, '\n').trim()
     if (!text) {
+      edits?.markInvalid(`caption:${caption.id}`, new Error('逐字稿内容不能为空'))
       setError('逐字稿内容不能为空')
       return
     }
     if (text === original.trim()) {
+      edits?.clearError(`caption:${caption.id}`)
       setEditing(false)
       setError('')
       return
@@ -206,6 +449,7 @@ function EditableCaptionText({ caption, disabled = false, disabledReason = '', o
 
   function cancel() {
     if (saving) return
+    edits?.clearError(`caption:${caption.id}`)
     setEditing(false)
     setError('')
     setDraft('')
@@ -657,45 +901,6 @@ function Waveform({ levelRef, active, paused, bars = 32, className = '' }) {
 
 /* ---------- Browser PCM capture: mic + optional system-audio sidecar ---------- */
 
-function createPcmQueue() {
-  let chunks = []
-  let length = 0
-  return {
-    push(array) {
-      if (!array || array.length === 0) return
-      chunks.push(array)
-      length += array.length
-    },
-    get length() {
-      return length
-    },
-    clear() {
-      chunks = []
-      length = 0
-    },
-    take(count) {
-      const output = new Int16Array(count)
-      let offset = 0
-      while (offset < count && chunks.length > 0) {
-        const chunk = chunks[0]
-        const need = count - offset
-        if (chunk.length <= need) {
-          output.set(chunk, offset)
-          offset += chunk.length
-          length -= chunk.length
-          chunks.shift()
-        } else {
-          output.set(chunk.subarray(0, need), offset)
-          chunks[0] = chunk.subarray(need)
-          offset += need
-          length -= need
-        }
-      }
-      return output
-    },
-  }
-}
-
 function createResampler(inputRate, outputRate = 16000) {
   const ratio = inputRate / outputRate
   let tail = new Float32Array(0)
@@ -707,6 +912,14 @@ function createResampler(inputRate, outputRate = 16000) {
     },
     process(input) {
       if (!input || input.length === 0) return new Int16Array(0)
+      if (ratio === 1) {
+        const out = new Int16Array(input.length)
+        for (let i = 0; i < input.length; i++) {
+          const value = Math.max(-1, Math.min(1, input[i]))
+          out[i] = Math.round(value * (value < 0 ? 32768 : 32767))
+        }
+        return out
+      }
       const data = new Float32Array(tail.length + input.length)
       data.set(tail)
       data.set(input, tail.length)
@@ -806,9 +1019,12 @@ function openSocket(url, label) {
   })
 }
 
-function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettings } = {}) {
+function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettings, onCaption, onEnded } = {}) {
   const state = { active: false, paused: false, stopping: false }
-  const queue = { mic: createPcmQueue(), remote: createPcmQueue() }
+  const queue = createAudioPump()
+  let epoch = 0, barrier = 0, pendingDrain = null
+  let lastMic = 0, lastRemote = 0, lastStats = 0
+  const warnings = new Set()
   let stream = null
   let audioCtx = null
   let sourceNode = null
@@ -841,12 +1057,14 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
   }
 
   function resetBuffers() {
-    queue.mic.clear()
-    queue.remote.clear()
+    queue.clear()
     if (resampler) resampler.reset()
     micLevel = 0
     remoteLevel = 0
     level = 0
+    lastMic = lastRemote = Date.now()
+    warnings.clear()
+    syncWorklet()
   }
 
   function clearPump() {
@@ -884,6 +1102,10 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
   function releaseAudio() {
     clearPump()
     if (processorNode) {
+      if (processorNode.port) {
+        processorNode.port.onmessage = null
+        processorNode.port.close()
+      }
       try {
         processorNode.onaudioprocess = null
       } catch {}
@@ -892,6 +1114,8 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
       } catch {}
       processorNode = null
     }
+    micFilterNode?.disconnect()
+    micFilterNode = null
     if (sourceNode) {
       try {
         sourceNode.disconnect()
@@ -924,30 +1148,81 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     resetBuffers()
   }
 
-  function sendFrame() {
-    if (!state.active || state.paused) return
-    if (!ingestSocket || ingestSocket.readyState !== 1) return
-    const mic = queue.mic.take(1600)
+  function sendControl(message) {
+    if (ingestSocket?.readyState !== 1) return false
     try {
-      if (!layoutRemote) {
-        ingestSocket.send(mic.buffer)
-      } else {
-        const remote = queue.remote.take(1600)
-        const interleaved = new Int16Array(3200)
-        for (let i = 0; i < 1600; i++) {
-          interleaved[2 * i] = mic[i]
-          interleaved[2 * i + 1] = remote[i]
-        }
-        ingestSocket.send(interleaved.buffer)
+      ingestSocket.send(JSON.stringify(message))
+      return true
+    } catch { return false }
+  }
+
+  function warn(reason) {
+    if (warnings.has(reason)) return
+    warnings.add(reason)
+    sendControl({ type: 'issue', reason })
+    showRecordingAlert({ at: Date.now(), reason })
+  }
+
+  function fail(reason) {
+    if (!state.active || state.stopping) return
+    state.active = false
+    state.failure = reason
+    clearPump()
+    showRecordingAlert({ at: Date.now(), reason, ended: true })
+    onFatal?.(recordingMessage(reason))
+  }
+
+  function sendFrame() {
+    if (!state.active || state.paused || state.stopping) return
+    try {
+      queue.drain(ingestSocket, layoutRemote, micEnabled, remoteEnabled)
+      if (queue.queued() > 16000 * 2) warn('backpressure')
+      else warnings.delete('backpressure')
+      if (queue.queued() > 16000 * 30) fail('backpressure')
+    } catch { fail('disconnected') }
+  }
+
+  function sendStats() {
+    lastStats = Date.now()
+    sendControl({ type: 'stats', ...queue.stats(), dropped: 0, reconnects: 0,
+      state: audioCtx?.state || 'system', hidden: document.hidden, focused: document.hasFocus(),
+      rate: audioCtx?.sampleRate, peak: micLevel, remotePeak: remoteLevel, mic: micEnabled })
+  }
+
+  function flushAudio() {
+    if (ingestSocket?.readyState !== 1) return Promise.resolve(false)
+    try { queue.drain(ingestSocket, layoutRemote, micEnabled, remoteEnabled, true) }
+    catch { return Promise.resolve(false) }
+    sendStats()
+    pendingDrain?.done(false)
+    return new Promise(resolve => {
+      const id = ++barrier
+      const done = ok => {
+        clearTimeout(timer)
+        if (pendingDrain?.id === id) pendingDrain = null
+        resolve(ok)
       }
-    } catch {
-      /* the close handler turns a broken channel into a clean stop */
+      const timer = setTimeout(() => done(false), 1800)
+      pendingDrain = { id, done }
+      if (!sendControl({ type: 'drain', id })) done(false)
+    })
+  }
+
+  function checkInputs() {
+    if (!state.active || state.paused || state.stopping) return
+    sendFrame()
+    const now = Date.now()
+    if (micEnabled && now - lastMic >= 6000) {
+      warn('mic-stalled')
+      if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {})
     }
+    if (remoteEnabled && now - lastRemote >= 10000) warn('remote-stalled')
+    if (now - lastStats >= 30000) sendStats()
   }
 
   function startPump() {
     clearPump()
-    pumpTimer = setInterval(sendFrame, 100)
+    pumpTimer = setInterval(checkInputs, 1000)
   }
 
   async function waitForRemote(initialState) {
@@ -962,7 +1237,7 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
         continue
       }
       const incoming = snapshot.state || {}
-      if (incoming.status !== 'recording') throw new Error('录音未能启动，请重试')
+      if (incoming.status !== 'recording' || incoming.startedAt !== state.startedAt) throw new Error('录音已切换或停止，请重试')
       const remote = incoming.remoteAudio || {}
       if (remote.status === 'ready' && incoming.remoteAudioPort && incoming.remoteAudioToken) return incoming
       if (remote.status === 'failed' || remote.status === 'error') {
@@ -973,13 +1248,36 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     throw new Error('系统声音没有就绪。请检查系统录音权限，或关闭“系统声音”后重试')
   }
 
-  function ensureAudioContext() {
-    if (audioCtx) return
+  function syncWorklet() {
+    epoch++
+    processorNode?.port?.postMessage(state.active && micEnabled && !state.paused ? epoch : 0)
+  }
+
+  async function ensureAudioContext() {
+    if (audioCtx && processorNode) return
     const Ctor = window.AudioContext || window.webkitAudioContext
     if (!Ctor) throw new Error('当前环境不支持音频采集')
-    audioCtx = new Ctor()
+    // Prefer the browser's band-limited device-rate conversion to 16 kHz.
+    try { audioCtx = new Ctor({ sampleRate: 16000 }) } catch { audioCtx = new Ctor() }
+    const ctx = audioCtx
     resampler = createResampler(audioCtx.sampleRate, 16000)
-    processorNode = audioCtx.createScriptProcessor(4096, 1, 1)
+    if (ctx.audioWorklet && window.AudioWorkletNode) {
+      try {
+        await ctx.audioWorklet.addModule(`${API}/capture-worklet.js`)
+        if (ctx !== audioCtx) return
+        processorNode = new window.AudioWorkletNode(ctx, 'rm-meeting-input', { channelCount: 1, channelCountMode: 'explicit' })
+        processorNode.port.onmessage = ({ data }) => {
+          if (data.epoch === epoch) receiveMic(data.samples)
+        }
+        processorNode.onprocessorerror = () => { if (ctx === audioCtx) micLost() }
+        syncWorklet()
+      } catch { /* Older webviews may not allow loading audio modules. */ }
+    }
+    if (ctx !== audioCtx) return
+    if (!processorNode) {
+      processorNode = audioCtx.createScriptProcessor(1024, 1, 1)
+      processorNode.onaudioprocess = event => receiveMic(event.inputBuffer.getChannelData(0))
+    }
     if (audioCtx.createBiquadFilter) {
       // A gentle low cut removes desk rumble and air-conditioning hum that the
       // detector would otherwise treat as voice energy at far-field thresholds.
@@ -991,12 +1289,12 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     }
     sinkNode = audioCtx.createGain()
     sinkNode.gain.value = 0
-    processorNode.onaudioprocess = event => {
-      if (!state.active || state.paused || !micEnabled) return
-      const raw = event.inputBuffer.getChannelData(0)
+    function receiveMic(raw) {
+      if (!state.active || state.paused || state.stopping || !micEnabled || stream?.getAudioTracks()[0]?.muted) return
       if (!raw || raw.length === 0) return
-      const copy = new Float32Array(raw.length)
-      copy.set(raw)
+      lastMic = Date.now()
+      warnings.delete('mic-stalled')
+      const copy = useFarField && !processorNode.port ? raw.slice() : raw
       if (useFarField) {
         // Browser AGC stops at its own floor. An additional slow RMS leveller
         // lifts quiet, distant speech into the recognizer's useful range while
@@ -1011,8 +1309,8 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
           // Rise gently over quiet speech, but drop immediately when a near
           // voice or the first loud syllable arrives. A slow release here would
           // over-amplify the onset into hard clipping.
-          farFieldBoost =
-            want < farFieldBoost ? want : farFieldBoost + (want - farFieldBoost) * 0.14
+          const rise = 1 - 0.86 ** (copy.length / ctx.sampleRate / 0.085)
+          farFieldBoost = want < farFieldBoost ? want : farFieldBoost + (want - farFieldBoost) * rise
           for (let i = 0; i < copy.length; i++) {
             const v = copy[i] * farFieldBoost
             const a = Math.abs(v)
@@ -1023,14 +1321,26 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
       micLevel = rmsLevelFloat(copy)
       updateLevel()
       queue.mic.push(resampler.process(copy))
+      sendFrame()
     }
     processorNode.connect(sinkNode)
     sinkNode.connect(audioCtx.destination)
   }
 
+  function micLost() {
+    if (!state.active || !micEnabled || state.stopping) return
+    if (!remoteEnabled) return fail('input-ended')
+    warn('mic-ended')
+    void setMic(false).catch(() => fail('disconnected'))
+  }
+
   async function attachMic() {
     if (!stream) throw new Error('麦克风尚未开启')
-    ensureAudioContext()
+    await ensureAudioContext()
+    if (!audioCtx || !stream || !state.active) throw new Error('录音已结束')
+    const track = stream.getAudioTracks()[0]
+    if (!track || track.readyState === 'ended') throw new Error('麦克风连接已断开')
+    track.onended = () => { if (stream?.getAudioTracks()[0] === track) micLost() }
     if (audioCtx.state === 'suspended') {
       try {
         await audioCtx.resume()
@@ -1044,6 +1354,8 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     }
     sourceNode = audioCtx.createMediaStreamSource(stream)
     sourceNode.connect(micFilterNode || processorNode)
+    lastMic = Date.now()
+    warnings.delete('mic-ended')
   }
 
   async function openMicrophone() {
@@ -1079,32 +1391,35 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
       throw new Error('系统声音通道尚未就绪')
     const url = `ws://127.0.0.1:${snapshot.remoteAudioPort}/audio?token=${encodeURIComponent(snapshot.remoteAudioToken)}`
     const socket = await openSocket(url, '系统声音流')
+    if (state.stopping || !startedServer) { closeSocket(socket); throw new Error('录音已结束') }
+    lastRemote = Date.now()
+    warnings.delete('remote-ended')
     socket.binaryType = 'arraybuffer'
     socket.onmessage = event => {
-      if (!state.active || state.paused || !remoteEnabled) return
+      if (!state.active || state.paused || state.stopping || !remoteEnabled) return
       if (!(event.data instanceof ArrayBuffer)) return
       if (event.data.byteLength % 2 !== 0) return
       const pcm = new Int16Array(event.data)
+      if (!pcm.length) return
+      lastRemote = Date.now()
+      warnings.delete('remote-stalled')
       remoteLevel = rmsLevelInt16(pcm)
       updateLevel()
       queue.remote.push(pcm)
+      sendFrame()
     }
     socket.onclose = () => {
       if (remoteSocket !== socket) return
       remoteSocket = null
       if (!state.active || state.stopping) return
       remoteEnabled = false
-      queue.remote.clear()
       remoteLevel = 0
       updateLevel()
       publishSources()
       if (micEnabled) {
-        if (onNotice) onNotice('系统声音流已中断，已自动切换回麦克风记录')
+        warn('remote-ended')
       } else {
-        state.active = false
-        clearPump()
-        level = 0
-        if (onFatal) onFatal('系统声音流意外中断，已结束本次录音并保存')
+        fail('input-ended')
       }
     }
     remoteSocket = socket
@@ -1151,29 +1466,40 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
       })
       startedServer = true
       let snapshot = started.state || {}
+      state.startedAt = snapshot.startedAt
+      state.dir = snapshot.dir
       if (systemAudio) {
         snapshot = await waitForRemote(snapshot)
         await attachRemote(snapshot)
       }
       const engineInfo = await apiRequest('/token')
       const tracks = layoutRemote ? 'mic,remote' : 'mic'
-      const wsUrl = `ws://127.0.0.1:${engineInfo.port}/ingest?tracks=${tracks}&token=${encodeURIComponent(engineInfo.token)}`
+      const wsUrl = `ws://127.0.0.1:${engineInfo.port}/ingest?tracks=${tracks}&startedAt=${state.startedAt}&token=${encodeURIComponent(engineInfo.token)}`
       ingestSocket = await openSocket(wsUrl, '实时转写服务')
       ingestSocket.binaryType = 'arraybuffer'
-      ingestSocket.onclose = () => {
-        if (!state.active || state.stopping) return
-        state.active = false
-        clearPump()
-        level = 0
-        micEnabled = false
-        remoteEnabled = false
-        publishSources()
-        if (onFatal) onFatal('实时转写连接意外中断，已结束本次录音并保存')
+      ingestSocket.onclose = () => fail('disconnected')
+      ingestSocket.onmessage = event => {
+        if (typeof event.data !== 'string') return
+        let message
+        try { message = JSON.parse(event.data) } catch { return }
+        if (message.type === 'drained' && pendingDrain && pendingDrain.id === message.id) {
+          pendingDrain.done(message.samples === Math.round(queue.stats().sent * 16000))
+        } else if (message.type === 'caption') {
+          onCaption?.(message.caption, state.dir)
+        } else if (message.type === 'recording-event') {
+          showRecordingAlert(message.event)
+        } else if (message.type === 'status' && message.dir === state.dir) {
+          if (message.status === 'idle') endedByEngine()
+          else if (message.paused === true) pause()
+          else if (message.paused === false) resume()
+        }
       }
+      if (systemAudio && remoteSocket?.readyState !== 1) throw new Error('系统声音在启动期间断开，请重试')
       state.active = true
       state.paused = false
       resetBuffers()
       if (mic) await attachMic()
+      if (!state.active || ingestSocket?.readyState !== 1) throw new Error('录音在启动期间已中断')
       startPump()
       publishSources()
       return { state: snapshot }
@@ -1188,7 +1514,7 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
       publishSources()
       if (startedServer) {
         try {
-          await apiRequest('/api/stop', { method: 'POST' })
+          await apiRequest('/api/stop', { method: 'POST', body: { startedAt: state.startedAt, reason: 'setup-failed' } })
         } catch {}
         startedServer = false
       }
@@ -1201,7 +1527,9 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     if (enabled === micEnabled) return
     if (!enabled) {
       if (!remoteEnabled) throw new Error('请至少保留“系统声音”或“麦克风”中的一项')
+      if (!state.paused) queue.drain(ingestSocket, layoutRemote, micEnabled, remoteEnabled, true)
       micEnabled = false
+      syncWorklet()
       if (stream) {
         for (const track of stream.getTracks()) {
           try {
@@ -1224,7 +1552,8 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     }
     // Create/resume the audio graph while the click still counts as user
     // activation. This matters when the meeting started with system audio only.
-    ensureAudioContext()
+    await ensureAudioContext()
+    if (!audioCtx || !state.active) throw new Error('录音已结束')
     if (audioCtx.state === 'suspended') {
       try {
         await audioCtx.resume()
@@ -1242,8 +1571,13 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     stream = opened
     if (resampler) resampler.reset()
     queue.mic.clear()
-    await attachMic()
+    try { await attachMic() } catch (error) {
+      for (const track of opened.getTracks()) track.stop()
+      if (stream === opened) stream = null
+      throw error
+    }
     micEnabled = true
+    syncWorklet()
     publishSources()
   }
 
@@ -1253,6 +1587,7 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     if (enabled === remoteEnabled) return
     if (!enabled) {
       if (!micEnabled) throw new Error('请至少保留“系统声音”或“麦克风”中的一项')
+      if (!state.paused) queue.drain(ingestSocket, layoutRemote, micEnabled, remoteEnabled, true)
       remoteEnabled = false
       closeRemoteSocket()
       queue.remote.clear()
@@ -1286,17 +1621,43 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
   }
 
   function pause() {
-    if (!state.active) return
+    if (!state.active || state.paused) return
     state.paused = true
     clearPump()
     resetBuffers()
   }
 
+  async function requestPause() {
+    if (!state.active || state.paused || state.stopping) return
+    state.paused = true
+    syncWorklet()
+    clearPump()
+    try {
+      if (!await flushAudio()) warn('backpressure')
+      resetBuffers()
+      return await apiRequest('/api/pause', { method: 'POST' })
+    } catch (error) {
+      resume()
+      throw error
+    }
+  }
+
   function resume() {
-    if (!state.active) return
+    if (!state.active || !state.paused) return
     state.paused = false
     resetBuffers()
     startPump()
+  }
+
+  function endedByEngine() {
+    if (!state.active || state.stopping) return
+    startedServer = false
+    state.active = false
+    micEnabled = remoteEnabled = false
+    closeSockets()
+    releaseAudio()
+    publishSources()
+    onEnded?.()
   }
 
   async function stop() {
@@ -1305,18 +1666,23 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     state.stopping = true
     state.paused = false
     level = 0
-    micEnabled = false
-    remoteEnabled = false
-    publishSources()
     clearPump()
-    closeSockets()
+    const draining = startedServer && ingestSocket ? flushAudio() : null
+    micEnabled = remoteEnabled = false
+    publishSources()
+    closeRemoteSocket()
     releaseAudio()
     stoppingPromise = (async () => {
       let result = null
       let caught = null
+      if (draining && !await draining && !state.failure) state.failure = 'backpressure'
+      closeSockets()
       if (startedServer) {
         try {
-          result = await apiRequest('/api/stop', { method: 'POST' })
+          result = await apiRequest('/api/stop', { method: 'POST', body: { startedAt: state.startedAt, reason: state.failure } })
+          const event = result?.state?.recordingEvent
+          if (event?.ended) state.failure = event.reason
+          if (state.failure) showRecordingAlert(event?.ended ? event : { reason: state.failure, ended: true, at: Date.now() })
           startedServer = false
         } catch (error) {
           caught = error
@@ -1344,10 +1710,16 @@ function createCaptureController({ onFatal, onNotice, onSourcesChange, getSettin
     get sources() {
       return { mic: micEnabled, systemAudio: remoteEnabled }
     },
+    get issue() {
+      if (state.paused || !state.active) return null
+      return ['backpressure', 'mic-stalled', 'remote-stalled'].find(reason => warnings.has(reason)) || null
+    },
     start,
     setMic,
     setSystemAudio,
     pause,
+    requestPause,
+    endedByEngine,
     resume,
     stop,
     dispose,
@@ -1663,7 +2035,9 @@ const RM_MD_VENDOR = {
   purify: API + '/vendor/purify.min.js',
   mermaid: API + '/vendor/mermaid.min.js',
 }
-const rmMdAssets = { core: null, engine: null, mermaid: null }
+const noteTools = createNoteTools()
+const meetingTools = createMeetingTools()
+const rmMdAssets = { core: null, engine: null, notes: null, mermaid: null }
 
 function loadVendorScript(src) {
   return new Promise((resolve, reject) => {
@@ -1757,7 +2131,7 @@ function ensureMermaid() {
   return rmMdAssets.mermaid
 }
 
-function MarkdownReader({ source, tocOpen, placeholder }) {
+function MarkdownReader({ source, tocOpen, placeholder, noteId }) {
   const rootRef = React.useRef(null)
   const scrollRef = React.useRef(null)
   const sequenceRef = React.useRef(0)
@@ -1785,7 +2159,10 @@ function MarkdownReader({ source, tocOpen, placeholder }) {
           setPhase('ready')
           return
         }
-        const raw = engine.render(text)
+        if (noteId && !rmMdAssets.notes) {
+          rmMdAssets.notes = noteTools.noteRenderer(window.markdownit, window.markdownitTaskLists, `${API}/api/meetings`)
+        }
+        const raw = noteId ? rmMdAssets.notes.render(text, { meetingId: noteId }) : engine.render(text)
         const clean = window.DOMPurify.sanitize(raw, {
           USE_PROFILES: { html: true },
           ADD_ATTR: ['target', 'rel', 'style'],
@@ -1831,7 +2208,7 @@ function MarkdownReader({ source, tocOpen, placeholder }) {
         })
 
         const mermaidNodes = []
-        Array.from(host.querySelectorAll('pre > code.language-mermaid, pre > code.lang-mermaid')).forEach((code, index) => {
+        if (!noteId) Array.from(host.querySelectorAll('pre > code.language-mermaid, pre > code.lang-mermaid')).forEach((code, index) => {
           const diagramSource = (code.textContent || '').trim()
           if (!diagramSource) return
           const pre = code.parentElement
@@ -1908,7 +2285,7 @@ function MarkdownReader({ source, tocOpen, placeholder }) {
     return () => {
       cancelled = true
     }
-  }, [text, hasSource])
+  }, [text, hasSource, noteId])
 
   function jumpToHeading(id) {
     const el = document.getElementById(id)
@@ -2007,14 +2384,7 @@ function MarkdownReader({ source, tocOpen, placeholder }) {
 
 const NOTE_FONT_SIZES = [12, 14, 16, 18, 20, 24, 28]
 
-function markdownBlockRange(value, start, end) {
-  const from = Math.max(0, Math.min(start || 0, value.length))
-  const to = Math.max(from, Math.min(end || from, value.length))
-  const lineStart = value.lastIndexOf('\n', Math.max(0, from - 1)) + 1
-  let lineEnd = value.indexOf('\n', to)
-  if (lineEnd < 0) lineEnd = value.length
-  return { lineStart, lineEnd, block: value.slice(lineStart, lineEnd) }
-}
+const markdownBlockRange = noteTools.range
 
 function markdownHeadingAt(value, position) {
   const { block } = markdownBlockRange(value, position, position)
@@ -2025,10 +2395,11 @@ function markdownHeadingAt(value, position) {
 function markdownApplyLines(value, start, end, transform) {
   const { lineStart, lineEnd, block } = markdownBlockRange(value, start, end)
   const nextBlock = block.split('\n').map(transform).join('\n')
+  const pos = start === end ? Math.max(lineStart, start + nextBlock.length - block.length) : lineStart
   return {
     value: value.slice(0, lineStart) + nextBlock + value.slice(lineEnd),
-    start: lineStart,
-    end: lineStart + nextBlock.length,
+    start: pos,
+    end: start === end ? pos : lineStart + nextBlock.length,
   }
 }
 
@@ -2062,31 +2433,7 @@ function markdownToggleWrap(value, start, end, prefix, suffix, placeholder) {
   return { value: next, start: from + prefix.length, end: from + prefix.length + selected.length }
 }
 
-function markdownApplyList(value, start, end, kind) {
-  const { block } = markdownBlockRange(value, start, end)
-  const lines = block.split('\n')
-  const markers = {
-    bullet: /^\s*[-*+]\s+(?:\[[ xX]\]\s+)?/,
-    ordered: /^\s*\d+[.)]\s+/,
-    task: /^\s*[-*+]\s+\[[ xX]\]\s+/,
-    quote: /^\s*>\s?/,
-  }
-  const pattern = markers[kind]
-  const nonBlank = lines.filter(line => line.trim().length > 0)
-  const allMarked = nonBlank.length > 0 && nonBlank.every(line => pattern.test(line))
-  let index = 0
-  return markdownApplyLines(value, start, end, line => {
-    const indentMatch = line.match(/^\s*/)
-    const indent = indentMatch ? indentMatch[0] : ''
-    const bare = line.replace(/^\s*(?:[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+|>\s?)/, '')
-    if (allMarked || line.trim().length === 0) return bare
-    index += 1
-    if (kind === 'bullet') return `${indent}- ${bare}`
-    if (kind === 'ordered') return `${indent}${index}. ${bare}`
-    if (kind === 'task') return `${indent}- [ ] ${bare}`
-    return `${indent}> ${bare}`
-  })
-}
+const markdownApplyList = noteTools.list
 
 function markdownFormatLink(value, start, end) {
   const from = Math.max(0, Math.min(start, value.length))
@@ -2115,14 +2462,48 @@ function markdownApplyFontSize(value, start, end, size) {
   return markdownToggleWrap(value, from, to, prefix, '</span>', '文字')
 }
 
-function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPlaceholder }) {
+async function uploadNoteImage(noteId, file, signal) {
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('请选择 PNG、JPEG 或 WebP 图片')
+  const limit = 12 * 1024 * 1024
+  if (file.size > limit) throw new Error('单张图片不能超过 12 MB，请裁剪后重试')
+  // Rasterize before upload, discarding filenames, EXIF data and active content.
+  const bitmap = await createImageBitmap(file).catch(() => { throw new Error('无法读取图片，请重新截图或选择其他图片') })
+  let png
+  try {
+    if (bitmap.width * bitmap.height > 24000000 || Math.max(bitmap.width, bitmap.height) > 16384) {
+      throw new Error('图片尺寸过大，请裁剪后重试')
+    }
+    const canvas = document.createElement('canvas')
+    canvas.width = bitmap.width
+    canvas.height = bitmap.height
+    canvas.getContext('2d').drawImage(bitmap, 0, 0)
+    png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
+  } finally {
+    bitmap.close()
+  }
+  if (!png || png.size > limit) throw new Error('图片转为 PNG 后过大，请裁剪到 12 MB 以内')
+  const response = await fetch(`${API}/api/meetings/${encodeURIComponent(noteId)}/note-images`, {
+    method: 'POST', body: png, credentials: 'same-origin', signal,
+  })
+  const data = await response.json().catch(() => null)
+  if (!response.ok || !noteTools.imagePath.test(data?.path)) throw new Error(data?.error || '图片保存失败，请重试')
+  return `![会议截图](${data.path})`
+}
+
+function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPlaceholder, noteId, exportRef, edits }) {
   const [value, setValue] = React.useState(initialContent || '')
   const [status, setStatus] = React.useState('saved')
   const [error, setError] = React.useState('')
   const isRich = variant !== 'notes'
   const [mode, setMode] = React.useState(isRich ? 'preview' : 'edit')
   const [tocOpen, setTocOpen] = React.useState(true)
-  const showingPreview = isRich && mode === 'preview'
+  const showingPreview = mode === 'preview'
+  const [showKeys, setShowKeys] = React.useState(false)
+  const [imageError, setImageError] = React.useState('')
+  const [uploading, setUploading] = React.useState(false)
+  const imageInputRef = React.useRef(null)
+  const uploadRef = React.useRef(null)
+  const releaseTabRef = React.useRef(false)
   const textareaRef = React.useRef(null)
   const selectionRef = React.useRef({
     start: (initialContent || '').length,
@@ -2141,7 +2522,7 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
 
   React.useEffect(() => {
     const incoming = initialContent || ''
-    if (!dirtyRef.current && incoming !== savedRef.current) {
+    if (!dirtyRef.current && !savingRef.current && incoming !== savedRef.current) {
       savedRef.current = incoming
       valueRef.current = incoming
       setValue(incoming)
@@ -2149,14 +2530,14 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
     }
   }, [initialContent])
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (showingPreview) return
     const el = textareaRef.current
     const pending = pendingSelectionRef.current
     if (!el || !pending) return
     pendingSelectionRef.current = null
     try {
-      el.focus({ preventScroll: true })
+      if (pending.focus !== false) el.focus({ preventScroll: true })
       el.setSelectionRange(pending.start, pending.end)
     } catch {}
   }, [selectionTick, showingPreview])
@@ -2167,6 +2548,7 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
       return
     }
     if (next === savedRef.current) {
+      edits?.clearError(`${variant}.md`)
       dirtyRef.current = false
       setStatus('saved')
       return
@@ -2191,16 +2573,18 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
       savingRef.current = false
       const queued = queuedRef.current
       queuedRef.current = null
-      if (queued !== null) persist(queued)
+      if (queued !== null) persist(valueRef.current)
     }
   }
 
   React.useEffect(() => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
-      if (dirtyRef.current && !savingRef.current && valueRef.current !== savedRef.current) {
-        Promise.resolve(onSaveRef.current(valueRef.current)).catch(() => {})
+      if (uploadRef.current) {
+        uploadRef.current.abort()
+        captureBridge.warnUpload?.()
       }
+      if (dirtyRef.current) persist(valueRef.current)
     }
   }, [])
 
@@ -2232,7 +2616,7 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
     schedulePersist()
   }
 
-  function applyEdit(result) {
+  function applyEdit(result, focus = true) {
     if (!result) return
     if (result.value === valueRef.current) {
       selectionRef.current = { start: result.start, end: result.end }
@@ -2240,13 +2624,30 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
       setSelectionTick(tick => tick + 1)
       return
     }
+    // Chromium keeps native undo/redo when only the changed range is inserted
+    // through the editing command. Controlled state remains the fallback.
+    const el = textareaRef.current
+    if (el && !showingPreview && (focus || document.activeElement === el) && document.execCommand) {
+      const old = el.value
+      let from = 0
+      let tail = 0
+      while (from < old.length && old[from] === result.value[from]) from++
+      while (tail < old.length - from && tail < result.value.length - from &&
+        old[old.length - tail - 1] === result.value[result.value.length - tail - 1]) tail++
+      try {
+        el.focus({ preventScroll: true })
+        el.setSelectionRange(from, old.length - tail)
+        const insert = result.value.slice(from, result.value.length - tail)
+        document.execCommand(insert ? 'insertText' : 'delete', false, insert)
+      } catch {}
+    }
     setValue(result.value)
     valueRef.current = result.value
     dirtyRef.current = true
     setStatus('unsaved')
     setError('')
     selectionRef.current = { start: result.start, end: result.end }
-    pendingSelectionRef.current = selectionRef.current
+    pendingSelectionRef.current = { ...selectionRef.current, focus }
     setSelectionTick(tick => tick + 1)
     schedulePersist()
   }
@@ -2288,14 +2689,8 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
         start: start + prefix.length,
         end: start + prefix.length + raw.length,
       }
-    } else if (kind === 'bullet') {
-      result = markdownApplyList(source, start, end, 'bullet')
-    } else if (kind === 'ordered') {
-      result = markdownApplyList(source, start, end, 'ordered')
-    } else if (kind === 'task') {
-      result = markdownApplyList(source, start, end, 'task')
-    } else if (kind === 'quote') {
-      result = markdownApplyList(source, start, end, 'quote')
+    } else if (['bullet', 'ordered', 'task', 'quote'].includes(kind)) {
+      result = markdownApplyList(source, start, end, kind)
     } else if (kind === 'link') {
       result = markdownFormatLink(source, start, end)
     }
@@ -2306,6 +2701,82 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
     if (timerRef.current) clearTimeout(timerRef.current)
     timerRef.current = null
     persist(valueRef.current)
+  }
+
+  React.useImperativeHandle(exportRef, () => ({
+    hasText: () => Boolean(valueRef.current.trim()),
+    flush() {
+      if (uploadRef.current) throw new Error('图片正在保存，请稍后再导出')
+      if (dirtyRef.current) handleSaveClick()
+    },
+  }))
+
+  function handleKey(event) {
+    if (event.key === 'Escape') {
+      releaseTabRef.current = true
+      setShowKeys(false)
+      return
+    }
+    const tab = event.key === 'Tab'
+    const allowTab = releaseTabRef.current
+    releaseTabRef.current = false
+    if (tab && allowTab) return
+    const action = noteTools.shortcut(event)
+    if (!action) return
+    if (['enter', 'backspace', 'indent', 'outdent', 'check'].includes(action)) {
+      const { start, end } = selectionNow()
+      const result = noteTools.edit(valueRef.current, start, end, action, tab)
+      if (!result) return
+      event.preventDefault()
+      event.stopPropagation()
+      applyEdit(result)
+    } else {
+      event.preventDefault()
+      event.stopPropagation()
+      if (action === 'save') handleSaveClick()
+      else runFormat(action)
+    }
+  }
+
+  async function addImages(files) {
+    if (!noteId || !files.length) return
+    if (uploadRef.current) return setImageError('正在保存上一张图片，请稍后再粘贴')
+    if (files.length > 8) return setImageError('一次最多粘贴 8 张图片')
+    const controller = new AbortController()
+    uploadRef.current = controller
+    const original = valueRef.current
+    const target = selectionNow()
+    const links = []
+    setImageError('')
+    setUploading(true)
+    try {
+      for (const file of files) links.push(await uploadNoteImage(noteId, file, controller.signal))
+    } catch (err) {
+      if (!controller.signal.aborted) setImageError(err.message || '图片保存失败，请重试')
+    } finally {
+      uploadRef.current = null
+      setUploading(false)
+    }
+    if (controller.signal.aborted || !links.length) return
+    // Never overwrite text typed during the upload. If the original selection
+    // changed, insert at the current caret without replacing the new selection.
+    const current = valueRef.current
+    const { start, end } = current === original ? target : selectionNow()
+    const insert = links.join('\n')
+    const pos = start + insert.length
+    applyEdit({ value: current.slice(0, start) + insert + current.slice(current === original ? end : start), start: pos, end: pos }, false)
+    handleSaveClick()
+  }
+
+  function pasteImages(event) {
+    const files = Array.from(event.clipboardData.items || [])
+      .filter(item => item.kind === 'file' && item.type.startsWith('image/'))
+      .map(item => item.getAsFile()).filter(Boolean)
+    if (!files.length) files.push(...Array.from(event.clipboardData.files || []).filter(file => file.type.startsWith('image/')))
+    if (!files.length) return
+    event.preventDefault()
+    event.stopPropagation()
+    void addImages(files)
   }
 
   const label =
@@ -2372,15 +2843,29 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
         h('span', { className: 'rm-format-sep', 'aria-hidden': true }),
         formatButton('bold', '加粗', '加粗（Ctrl/⌘+B）', h('strong', null, 'B')),
         formatButton('italic', '斜体', '斜体（Ctrl/⌘+I）', h('em', null, 'I')),
-        formatButton('strike', '删除线', '删除线', h('s', null, 'S')),
-        formatButton('code', '行内代码', '行内代码', h('code', null, '</>')),
+        formatButton('strike', '删除线', '删除线（Ctrl/⌘+Shift+X）', h('s', null, 'S')),
+        formatButton('code', '行内代码', '行内代码（Ctrl/⌘+E）', h('code', null, '</>')),
         formatButton('codeBlock', '代码块', '代码块', h('span', { className: 'rm-format-glyph' }, '{ }')),
         h('span', { className: 'rm-format-sep', 'aria-hidden': true }),
-        formatButton('bullet', '无序列表', '无序列表', '• 列表'),
-        formatButton('ordered', '有序列表', '有序列表', '1. 列表'),
-        formatButton('task', '待办事项', '待办事项', '☑ 待办'),
+        formatButton('bullet', '无序列表', '无序列表（Ctrl/⌘+Shift+8）', '• 列表'),
+        formatButton('ordered', '有序列表', '有序列表（Ctrl/⌘+Shift+7）', '1. 列表'),
+        formatButton('task', '待办事项', '待办事项（Ctrl/⌘+Shift+9）', '☑ 待办'),
         formatButton('quote', '引用', '引用', '❝'),
-        formatButton('link', '链接', '插入链接', '链接'),
+        formatButton('link', '链接', '插入链接（Ctrl/⌘+K）', '链接'),
+        noteId ? h('button', {
+          type: 'button', className: 'rm-format-btn', disabled: uploading,
+          title: '插入本地图片，也可以直接粘贴截图（Ctrl/⌘+V）',
+          onMouseDown: event => event.preventDefault(), onClick: () => imageInputRef.current?.click(),
+        }, '图片') : null,
+        noteId ? h('input', {
+          type: 'file', hidden: true, ref: imageInputRef, accept: 'image/png,image/jpeg,image/webp', multiple: true,
+          onChange: event => {
+            const files = Array.from(event.target.files || [])
+            event.target.value = ''
+            textareaRef.current?.focus({ preventScroll: true })
+            void addImages(files)
+          },
+        }) : null,
       )
   return h(
     'div',
@@ -2390,7 +2875,7 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
       { className: 'rm-editor-toolbar' },
       h(
         'span',
-        { className: cx('rm-editor-status', status === 'error' && 'error') },
+        { className: cx('rm-editor-status', status === 'error' && 'error'), role: status === 'error' ? 'alert' : 'status' },
         h(
           'span',
           {
@@ -2403,39 +2888,45 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
             },
           },
         ),
-        label,
+        uploading ? '正在保存图片，请暂勿切页…' : label,
       ),
       h(
         'div',
         { className: 'rm-editor-tools' },
-        isRich
-          ? h(
-              'div',
-              { className: 'rm-segmented', role: 'group', 'aria-label': '录音纪要视图' },
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: cx('rm-segment', showingPreview && 'active'),
-                  'aria-pressed': showingPreview,
-                  onClick: () => setMode('preview'),
-                },
-                h(Icon, { name: 'file', size: 12 }),
-                '预览',
-              ),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: cx('rm-segment', !showingPreview && 'active'),
-                  'aria-pressed': !showingPreview,
-                  onClick: () => setMode('edit'),
-                },
-                h(Icon, { name: 'edit', size: 12 }),
-                '编辑',
-              ),
-            )
-          : null,
+        !showingPreview ? h('button', {
+          type: 'button', className: 'rm-btn ghost small', 'aria-expanded': showKeys,
+          onClick: () => setShowKeys(open => !open),
+        }, '快捷键') : null,
+        h(
+          'div',
+          { className: 'rm-segmented', role: 'group', 'aria-label': isRich ? '录音纪要视图' : '会议笔记视图' },
+          h(
+            'button',
+            {
+              type: 'button',
+              className: cx('rm-segment', showingPreview && 'active'),
+              'aria-pressed': showingPreview,
+              onClick: () => setMode('preview'),
+            },
+            h(Icon, { name: 'file', size: 12 }),
+            '预览',
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: cx('rm-segment', !showingPreview && 'active'),
+              'aria-pressed': !showingPreview,
+              onClick: () => {
+                if (!showingPreview) return textareaRef.current?.focus()
+                pendingSelectionRef.current = selectionRef.current
+                setMode('edit')
+              },
+            },
+            h(Icon, { name: 'edit', size: 12 }),
+            '编辑',
+          ),
+        ),
         isRich && showingPreview
           ? h(
               'button',
@@ -2457,6 +2948,7 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
             type: 'button',
             className: 'rm-btn ghost small',
             onClick: handleSaveClick,
+            title: '立即保存（Ctrl/⌘+S）',
             disabled: status === 'saving',
           },
           h(Icon, { name: 'check', size: 14 }),
@@ -2465,9 +2957,20 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
       ),
     ),
     formatBar,
+    showKeys && !showingPreview ? h('div', { className: 'rm-note-keys', tabIndex: 0 },
+      h('div', null, 'Enter 继续列表，空项再按退出。Shift+Enter 换行，行首退格去掉标记。'),
+      h('div', null, '列表中 Tab / Shift+Tab 调整缩进，按 Esc 再按 Tab 离开编辑区。'),
+      h('div', null, '按住 ⌘ 或 Ctrl：B 加粗，I 斜体，K 链接，E 行内代码，Shift+X 删除线，S 保存。'),
+      h('div', null, '⌘/Ctrl+Shift+7 / 8 / 9：有序列表、无序列表、待办。⌘/Ctrl+Enter 勾选或取消待办。'),
+      noteId ? h('div', null, '⌘/Ctrl+V 粘贴截图，点“预览”查看。图片保存在本次会议目录，单张不超过 12 MB。') : null,
+    ) : null,
+    imageError ? h('div', { className: 'rm-note-error', role: 'alert' }, imageError,
+      h('button', { type: 'button', className: 'rm-btn ghost small', onClick: () => setImageError('') }, '关闭')) : null,
     showingPreview
-      ? h(MarkdownReader, { source: value, tocOpen, placeholder: emptyPlaceholder || placeholder })
-      : h('textarea', {
+      ? h(MarkdownReader, { source: value, noteId, tocOpen: isRich && tocOpen, placeholder: emptyPlaceholder || placeholder })
+      : null,
+    h('textarea', {
+          hidden: showingPreview,
           className: cx('rm-editor', variant === 'notes' && 'notes'),
           ref: textareaRef,
           value,
@@ -2475,18 +2978,11 @@ function MarkdownEditor({ initialContent, onSave, placeholder, variant, emptyPla
           onSelect: syncSelection,
           onClick: syncSelection,
           onKeyUp: syncSelection,
-          onKeyDown: event => {
-            if ((event.metaKey || event.ctrlKey) && !event.altKey) {
-              const key = String(event.key || '').toLowerCase()
-              if (key === 'b' || key === 'i') {
-                event.preventDefault()
-                runFormat(key === 'b' ? 'bold' : 'italic')
-              }
-            }
-          },
+          onKeyDown: handleKey,
+          onPaste: noteId ? pasteImages : undefined,
           onBlur: () => {
             syncSelection()
-            if (dirtyRef.current && valueRef.current !== savedRef.current) {
+            if (dirtyRef.current) {
               if (timerRef.current) clearTimeout(timerRef.current)
               timerRef.current = null
               persist(valueRef.current)
@@ -3878,6 +4374,12 @@ function DetailView({
   const diarizing = engine.diarizing === true
   const diarizingAny = engine.diarizingAny === true
   const [tab, setTab] = React.useState('summary')
+  const editorRef = React.useRef(null)
+  const [edits] = React.useState(meetingTools.pendingEdits)
+  const audioRef = React.useRef(null)
+  const pendingSeek = React.useRef(null)
+  const [located, setLocated] = React.useState(null)
+  const [audioFailed, setAudioFailed] = React.useState(false)
   const [speakerDialog, setSpeakerDialog] = React.useState(null)
   const [speakerSaving, setSpeakerSaving] = React.useState(false)
   const [speakerError, setSpeakerError] = React.useState('')
@@ -4006,17 +4508,17 @@ function DetailView({
   const notesPlaceholder = '在这里记录会议中的想法、待办、疑问或关键词。\n\n录音和笔记会自动保存在同一篇纪要中，方便生成 AI 总结时对照。'
 
   function saveFile(file, content) {
-    return apiRequest(`/api/meetings/${encodeURIComponent(selectedId)}/file`, {
+    return edits.track(file, apiRequest(`/api/meetings/${encodeURIComponent(selectedId)}/file`, {
       method: 'PUT',
       body: { name: file, content },
-    }).then(() => onRefreshDetail())
+    }).then(() => onRefreshDetail()))
   }
 
   async function saveCaptionText(captionId, text) {
-    const result = await apiRequest(`/api/meetings/${encodeURIComponent(selectedId)}/caption`, {
+    const result = await edits.track(`caption:${captionId}`, apiRequest(`/api/meetings/${encodeURIComponent(selectedId)}/caption`, {
       method: 'POST',
       body: { captionId, text },
-    })
+    }))
     await onRefreshDetail()
     pushNotice('逐字稿已更新', 'success')
     return result
@@ -4057,6 +4559,29 @@ function DetailView({
   }, [importFailed, importJob, importFailureText, selectedId, pushNotice])
 
   const transcriptEmpty = captions.length === 0
+  const canLocate = !live && detail.audioAvailable && !audioFailed
+
+  function locateCaption(target) {
+    const audio = audioRef.current
+    const status = meetingTools.locate(target.seconds, audio)
+    pendingSeek.current = status === 'pending' ? target : null
+    if (status === 'outside' || status === 'unavailable') {
+      setLocated(null)
+      pushNotice(status === 'outside' ? '这段发言超出了已保存的音频时长' : '无法定位，请检查录音是否可用', 'error')
+      return
+    }
+    setLocated({ ...target, status })
+    if (status === 'pending' && audio.networkState !== 2) audio.load()
+  }
+
+  async function playLocated(target) {
+    const audio = audioRef.current
+    try {
+      await meetingTools.toggleLocated(target, audio)
+    } catch (error) {
+      if (error?.name !== 'AbortError' && audioRef.current === audio) pushNotice('无法播放，请检查音频或使用上方播放器重试', 'error')
+    }
+  }
 
   return h(
     React.Fragment,
@@ -4106,6 +4631,11 @@ function DetailView({
                 h('span', null, formatDateTime(meeting.startedAt || detail.startedAt)),
                 h('span', { className: 'dot' }),
                 h('span', null, `时长 ${formatClock(totalMs)}`),
+                !live && detail.audioGapSeconds > 0 ? h('span', { className: 'rm-asr-warning' },
+                  `音频比录音计时短 ${formatClock(detail.audioGapSeconds * 1000)}，请核对录音`) : null,
+                !live && detail.stopReason && detail.stopReason !== 'manual' ? h('span', {
+                  title: recordingMessage(detail.stopReason),
+                }, detail.stopReason === 'time-limit' ? '达到录音上限' : recordingMessage(detail.stopReason)) : null,
                 h('span', { className: 'dot' }),
                 h('span', null, `${Number(detail.captionCount) || captions.length} 段逐字稿`),
                 speakers.length > 0
@@ -4118,10 +4648,15 @@ function DetailView({
           h(
             'div',
             { className: 'rm-detail-actions' },
-            !live && captions.length > 0
-              ? h(TranscriptExportMenu, {
+            !live && !importing
+              ? h(MeetingExportMenu, {
                   id: selectedId,
-                  title: meeting.title || detail.title || '录音纪要',
+                  detail, jobRunning, hasTranscript: !transcriptEmpty,
+                  hasMinutes: () => tab === 'minutes' && editorRef.current ? editorRef.current.hasText() : Boolean(detail.minutes?.trim()),
+                  beforeDownload: async format => {
+                    if (format === 'zip' || (format === 'minutes' && tab === 'minutes')) editorRef.current?.flush()
+                    await edits.wait(format)
+                  },
                   pushNotice,
                 })
               : null,
@@ -4296,7 +4831,8 @@ function DetailView({
                 'div',
                 { className: 'rm-pane-title' },
                 '录音转写',
-                h('small', null, live ? '随录音更新' : '原始录音已保存'),
+                h('small', null, live ? '随录音更新' : audioFailed ? '原声加载失败' : !canLocate ? '暂无可播放的录音' :
+                  transcriptEmpty ? '原始录音已保存' : '点时间定位，再手动播放'),
               ),
               h(
                 'span',
@@ -4336,10 +4872,34 @@ function DetailView({
                 h(
                   'div',
                   { className: 'rm-audio-shell' },
-                  h('span', { className: 'rm-audio-label' }, h(Icon, { name: 'speaker', size: 14 }), '原声回放'),
+                  audioFailed ? h('button', {
+                    type: 'button', className: 'rm-btn small ghost',
+                    onClick: () => { setAudioFailed(false); audioRef.current?.load() },
+                  }, '重试加载') : h('span', { className: 'rm-audio-label' }, h(Icon, { name: 'speaker', size: 14 }), '原声回放'),
                   h('audio', {
+                    ref: audioRef,
+                    'aria-label': '原声回放',
                     controls: true,
                     preload: 'metadata',
+                    onLoadedMetadata: () => {
+                      setAudioFailed(false)
+                      if (pendingSeek.current) locateCaption(pendingSeek.current)
+                    },
+                    onPlay: () => {
+                      pendingSeek.current = null
+                      setLocated(current => current && { ...current, status: 'playing' })
+                    },
+                    onPause: () => setLocated(current => current?.status === 'playing' ? { ...current, status: 'paused' } : current),
+                    onEnded: () => setLocated(current => current && { ...current, status: 'ready' }),
+                    onSeeking: event => {
+                      if (located && located.status !== 'pending' && Math.abs(event.currentTarget.currentTime - located.seconds) > 0.15) setLocated(null)
+                    },
+                    onError: () => {
+                      if (pendingSeek.current) pushNotice('原声加载失败，无法定位到这段发言', 'error')
+                      setAudioFailed(true)
+                      pendingSeek.current = null
+                      setLocated(null)
+                    },
                     src: `${API}/api/meetings/${encodeURIComponent(selectedId)}/audio?v=${encodeURIComponent(String(meeting.updatedAt || detail.startedAt || ''))}`,
                   }),
                   h(
@@ -4410,20 +4970,35 @@ function DetailView({
                 captions.map((caption, index) => {
                   const speaker = caption.speakerKey ? speakerByKey.get(caption.speakerKey) : null
                   const label = speaker ? speaker.label : caption.speakerLabel || '讲话人'
-                  const t0 = Number(caption.t0) || Number(caption.start) || 0
+                  const seconds = meetingTools.startTime(caption)
+                  const clock = seconds === null ? '—' : formatClock(seconds * 1000)
+                  const key = caption.id !== undefined ? String(caption.id) : `caption-${index}`
+                  const selectable = canLocate && seconds !== null && !captionIsPartial(caption)
+                  const selected = selectable && located?.key === key && located.seconds === seconds
+                  const playLabel = selected && ({ pending: '正在定位…', ready: '从这里播放', playing: '暂停', paused: '继续播放' })[located.status]
                   return h(
                     'article',
                     {
-                      key: caption.id !== undefined ? String(caption.id) : `caption-${index}`,
-                      className: cx('rm-caption', (caption.partial === true || caption.interim === true || caption.final === false) && 'partial'),
+                      key,
+                      className: cx('rm-caption', 'rm-saved-caption', selected && 'located', captionIsPartial(caption) && 'partial'),
                     },
-                    h('span', { className: 'rm-caption-time' }, formatClock(t0 * 1000)),
+                    selectable ? h('button', {
+                      className: 'rm-caption-time rm-caption-seek', type: 'button',
+                      'aria-label': `定位到 ${clock}，${label}，不自动播放`,
+                      'aria-current': selected ? 'time' : undefined,
+                      title: `将原声定位到 ${clock}，不自动播放`,
+                      onClick: () => locateCaption({ key, seconds }),
+                    }, clock) : h('span', { className: 'rm-caption-time' }, clock),
                     h(
                       'div',
                       { className: 'rm-caption-body' },
                       h(
                         'div',
                         { className: 'rm-caption-speaker-row' },
+                        selected ? h('button', {
+                          type: 'button', className: 'rm-play-located', disabled: located.status === 'pending',
+                          'aria-label': `${playLabel}，起点 ${clock}`, onClick: () => playLocated(located),
+                        }, h(Icon, { name: located.status === 'playing' ? 'pause' : 'play', size: 14 }), playLabel) : null,
                         h(
                           'button',
                           {
@@ -4457,7 +5032,7 @@ function DetailView({
                           : null,
                       ),
                       h(EditableCaptionText, {
-                        caption,
+                        caption, edits,
                         disabled: diarizing,
                         disabledReason: diarizing ? '正在区分讲话人，完成后再编辑文字' : '',
                         onSave: saveCaptionText,
@@ -4549,6 +5124,7 @@ function DetailView({
               : tab === 'minutes'
                 ? h(MarkdownEditor, {
                     key: `${selectedId}-minutes`,
+                    exportRef: editorRef, edits,
                     initialContent: detail.minutes || '',
                     onSave: content => saveFile('minutes.md', content),
                     placeholder: minutesPlaceholder,
@@ -4557,6 +5133,8 @@ function DetailView({
                   })
                 : h(MarkdownEditor, {
                     key: `${selectedId}-notes`,
+                    exportRef: editorRef, edits,
+                    noteId: selectedId,
                     initialContent: detail.notes || '',
                     onSave: content => saveFile('notes.md', content),
                     placeholder: notesPlaceholder,
@@ -4583,33 +5161,88 @@ function DetailView({
   )
 }
 
-function TranscriptExportMenu({ id, title, pushNotice }) {
+function MeetingExportMenu({ id, detail, jobRunning, hasTranscript, hasMinutes, beforeDownload, pushNotice }) {
   const [open, setOpen] = React.useState(false)
   const [busy, setBusy] = React.useState('')
   const wrapRef = React.useRef(null)
+  const triggerRef = React.useRef(null)
+  const popRef = React.useRef(null)
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (!open) return undefined
+    const pop = popRef.current
+    const trigger = triggerRef.current
+    if (pop.showPopover) {
+      pop.setAttribute('popover', 'manual')
+      pop.showPopover()
+    }
+    function place() {
+      const rect = trigger.getBoundingClientRect()
+      const y = Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - pop.offsetHeight - 8))
+      const x = Math.max(8, Math.min(rect.right - pop.offsetWidth, window.innerWidth - pop.offsetWidth - 8))
+      pop.style.top = `${y}px`
+      pop.style.left = `${x}px`
+    }
+    place()
+    const items = () => [...pop.querySelectorAll('button:not(:disabled)')]
+    ;(items()[0] || pop).focus({ preventScroll: true })
     function closeOutside(event) {
-      if (wrapRef.current && !wrapRef.current.contains(event.target)) setOpen(false)
+      if (!wrapRef.current?.contains(event.target)) setOpen(false)
     }
-    function closeOnEscape(event) {
-      if (event.key === 'Escape') setOpen(false)
+    function onKey(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        setOpen(false)
+        trigger.focus()
+      } else if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key) && pop.contains(event.target)) {
+        const options = items()
+        if (!options.length) return
+        event.preventDefault()
+        const index = options.indexOf(document.activeElement)
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        options[event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 :
+          (index + step + options.length) % options.length].focus()
+      }
     }
-    document.addEventListener('mousedown', closeOutside)
-    document.addEventListener('keydown', closeOnEscape)
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+    document.addEventListener('keydown', onKey, true)
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, true)
     return () => {
-      document.removeEventListener('mousedown', closeOutside)
-      document.removeEventListener('keydown', closeOnEscape)
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('focusin', closeOutside)
+      document.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place, true)
+      if (pop.isConnected && pop.hidePopover) pop.hidePopover()
     }
   }, [open])
 
   async function download(format) {
     if (busy) return
+    triggerRef.current.focus()
     setOpen(false)
     setBusy(format)
     try {
-      const response = await fetch(`${API}/api/meetings/${encodeURIComponent(id)}/export?format=${format}`, {
+      await beforeDownload(format)
+      const route = `/api/meetings/${encodeURIComponent(id)}/export?format=${format}`
+      if (format === 'zip') {
+        const info = await apiRequest(`${route}&check=1`)
+        if (!triggerRef.current) return
+        // Let the download manager stream WAV data to disk, not into a Blob.
+        const link = document.createElement('a')
+        link.href = `${API}${route}`
+        link.download = info.filename
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+        const missing = info.missing.length ? `未包含：${info.missing.join('、')}。` : ''
+        pushNotice(`已请求下载 ZIP（${formatBytes(info.length)}）。${missing}完整解压后打开 index.html。`, 'info')
+        return
+      }
+      const response = await fetch(`${API}${route}`, {
         credentials: 'same-origin',
       })
       if (!response.ok) {
@@ -4621,29 +5254,32 @@ function TranscriptExportMenu({ id, title, pushNotice }) {
         throw new Error(message)
       }
       const blob = await response.blob()
+      if (!triggerRef.current) return
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
-      const ext = format === 'docx' ? 'docx' : 'md'
-      const base =
-        String(title || '录音纪要')
-          .replace(/[\\/:*?"<>|\r\n]+/g, '_')
-          .trim()
-          .slice(0, 80) || '录音纪要'
+      const name = /filename\*=UTF-8''([^;]+)/i.exec(response.headers.get('content-disposition') || '')
+      const fallback = { summary: 'AI总结.html', minutes: '录音纪要.md', docx: '逐字稿.docx', markdown: '逐字稿.md' }
       link.href = url
-      link.download = `${base}-逐字稿.${ext}`
+      link.download = name ? decodeURIComponent(name[1]) : fallback[format]
       link.style.display = 'none'
       document.body.appendChild(link)
       link.click()
       link.remove()
       window.setTimeout(() => URL.revokeObjectURL(url), 30000)
-      pushNotice(format === 'docx' ? '逐字稿已导出为 Word 文档' : '逐字稿已导出为 Markdown 文件', 'success')
+      pushNotice(`已请求下载 ${link.download}`, 'success')
     } catch (error) {
-      pushNotice(error && error.message ? error.message : '逐字稿导出失败，请重试', 'error')
+      pushNotice(error && error.message ? error.message : '导出失败，请重试', 'error')
     } finally {
       setBusy('')
     }
   }
 
+  function option(format, label, hint, reason) {
+    return h('button', {
+      type: 'button', className: 'rm-export-option', disabled: Boolean(reason), onClick: () => download(format),
+    }, h('strong', null, label), h('small', null, reason || hint))
+  }
+  const waiting = jobRunning && 'AI 总结生成中，请稍候'
   return h(
     'div',
     { className: 'rm-export-wrap', ref: wrapRef },
@@ -4651,44 +5287,28 @@ function TranscriptExportMenu({ id, title, pushNotice }) {
       'button',
       {
         type: 'button',
+        ref: triggerRef,
         className: 'rm-btn ghost small rm-export-toggle',
-        'aria-haspopup': 'menu',
         'aria-expanded': open,
-        'aria-label': '导出逐字稿',
-        disabled: Boolean(busy),
-        title: '导出包含说话人、时长和文本的逐字稿',
-        onClick: () => setOpen(value => !value),
+        'aria-disabled': Boolean(busy),
+        title: '导出 AI 总结、录音纪要、逐字稿或完整资料',
+        onClick: () => { if (!busy) setOpen(value => !value) },
       },
       h(Icon, { name: 'download', size: 14 }),
-      busy ? '正在导出…' : '导出逐字稿',
+      busy ? '正在准备…' : '导出会议纪要',
       h(Icon, { name: 'chevronDown', size: 12, style: { opacity: 0.55 } }),
     ),
     open
       ? h(
           'div',
-          { className: 'rm-export-pop', role: 'menu', 'aria-label': '选择逐字稿导出格式' },
-          h(
-            'button',
-            {
-              type: 'button',
-              role: 'menuitem',
-              className: 'rm-export-option',
-              onClick: () => download('docx'),
-            },
-            h('strong', null, 'Word 文档'),
-            h('small', null, 'DOCX · 保留说话人、时长和文本排版'),
-          ),
-          h(
-            'button',
-            {
-              type: 'button',
-              role: 'menuitem',
-              className: 'rm-export-option',
-              onClick: () => download('markdown'),
-            },
-            h('strong', null, 'Markdown 文件'),
-            h('small', null, 'MD · 方便继续编辑或归档'),
-          ),
+          { className: 'rm-export-pop', ref: popRef, role: 'group', tabIndex: -1, 'aria-label': '选择导出内容' },
+          option('summary', '仅导出 AI 总结', '离线 HTML，不含原声和笔记', waiting || (!detail.hasSummary && '请先生成 AI 总结')),
+          option('minutes', '仅导出录音纪要', 'Markdown，保留手动编辑的内容', waiting || (!hasMinutes() && '请先撰写或生成录音纪要')),
+          option('zip', '全部导出（ZIP）', `打包已有的总结、纪要、笔记和图片、逐字稿${detail.audioAvailable ? '，含原声录音' : '，无原声录音'}`, waiting),
+          hasTranscript ? h('div', { className: 'rm-export-transcript' },
+            h('span', null, '导出逐字稿'),
+            h('button', { type: 'button', onClick: () => download('docx') }, 'Word'),
+            h('button', { type: 'button', onClick: () => download('markdown') }, 'Markdown')) : null,
         )
       : null,
   )
@@ -4753,11 +5373,34 @@ function LiveRecordingView({
   pushNotice,
 }) {
   const meeting = detail.meeting || {}
-  const captions = asList(detail.captions)
+  const [updates, setUpdates] = React.useState([])
+  // Do not rebuild several hours of transcript for every clock tick. Keep the
+  // current slice anchored while reading or editing an earlier line.
+  const [historyStart, setHistoryStart] = React.useState(null)
+  React.useEffect(() => {
+    const receive = (caption, dir) => {
+      if (!caption || basename(dir || '') !== selectedId) return
+      setUpdates(previous => [...previous.filter(item => item.id !== caption.id).slice(-15), caption])
+    }
+    captureBridge.receive = receive
+    return () => { if (captureBridge.receive === receive) captureBridge.receive = null }
+  }, [selectedId])
+  const captions = React.useMemo(() => {
+    const list = asList(detail.captions)
+    if (!updates.length) return list
+    const merged = new Map(list.map(c => [c.id, c]))
+    for (const item of updates) {
+      const saved = merged.get(item.id)
+      if (saved && (!captionIsPartial(saved) || (captionIsPartial(item) && saved.at >= item.at))) continue
+      merged.set(item.id, { ...saved, ...item, partial: captionIsPartial(item) })
+    }
+    return [...merged.values()].sort((a, b) => a.t0 - b.t0 || a.seq - b.seq)
+  }, [detail.captions, updates])
   const speakers = asList(detail.speakers)
   const speakerByKey = new Map(speakers.map(speaker => [speaker.key, speaker]))
   const st = (overview && overview.state) || {}
   const paused = st.paused === true
+  const issue = st.captureIssue || captureBridge.controller?.issue
   const [now, setNow] = React.useState(Date.now())
   const [speakerDialog, setSpeakerDialog] = React.useState(null)
   const [speakerSaving, setSpeakerSaving] = React.useState(false)
@@ -4787,6 +5430,7 @@ function LiveRecordingView({
   }, [captions.length, lastCaptionText])
 
   const totalMs = baseRef.current.ms + (paused ? 0 : Math.max(0, now - baseRef.current.at))
+  const firstRow = historyStart ?? Math.max(0, captions.length - 120)
   const currentSources = sources || { mic: true, systemAudio: false }
   const switchLocked = !captureConnected || stopping || !!sourcePending
   const overlayEnabled = !!(settings && settings.overlayEnabled === true)
@@ -4884,9 +5528,9 @@ function LiveRecordingView({
           { className: 'rm-live-console-main' },
           h(
             'div',
-            { className: cx('rm-live-state', paused && 'paused') },
+            { className: cx('rm-live-state', (paused || issue || !captureConnected) && 'paused') },
             h('span', { className: 'rm-live-dot' }),
-            paused ? '录音已暂停' : captureConnected ? '正在录音' : '录音仍在进行',
+            paused ? '录音已暂停' : !captureConnected ? '未连接采集端' : issue ? '采集异常' : '正在录音',
           ),
           h(
             'div',
@@ -4896,11 +5540,10 @@ function LiveRecordingView({
           h(
             'p',
             { className: 'rm-live-hint' },
-            paused
-              ? '已暂停，不计时。点击“继续”恢复采集与转写。'
-              : captureConnected
-                ? '正在实时转写，逐字稿会自动保存在本地。'
-                : '页面音频采集尚未接入，请返回列表继续当前录音。',
+            !captureConnected ? '请检查原录音页面，未接入时此页不会采集声音。'
+              : paused ? '已暂停采集，自动结束时间不变。'
+                : `${issue ? recordingMessage(issue) : ''}已收到音频 ${formatClock(st.receivedMs || 0)}。`,
+            st.recordingDeadline ? ` ${new Date(st.recordingDeadline).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })} 自动结束并保存。` : '',
           ),
         ),
         h('span', { className: 'rm-live-local' }, h(Icon, { name: 'shield', size: 12 }), '本地处理'),
@@ -4910,8 +5553,8 @@ function LiveRecordingView({
         { className: 'rm-live-wave-box' },
         h(Waveform, {
           levelRef,
-          active: captureConnected && !paused,
-          paused: paused || !captureConnected,
+          active: captureConnected && !paused && !issue,
+          paused: paused || !captureConnected || !!issue,
           bars: 72,
           tall: true,
         }),
@@ -5013,7 +5656,7 @@ function LiveRecordingView({
           'span',
           { className: cx('rm-chip', paused ? 'amber' : 'accent') },
           h(Icon, { name: paused ? 'pause' : 'wave', size: 11 }),
-          paused ? '已暂停' : '正在记录',
+          paused ? '已暂停' : issue || !captureConnected ? '请检查采集' : '正在记录',
         ),
       ),
     ),
@@ -5049,13 +5692,13 @@ function LiveRecordingView({
             { className: cx('rm-empty-orb', !paused && captureConnected && 'recording') },
             h(Icon, { name: paused ? 'pause' : 'mic', size: 25 }),
           ),
-          h('h3', null, paused ? '录音已暂停' : '正在聆听…'),
+          h('h3', null, paused ? '录音已暂停' : issue || !captureConnected ? '请检查采集状态' : '正在聆听…'),
           h(
             'p',
             null,
             paused
               ? '当前不会采集音频或转写。点击“继续”，新内容会继续出现在这里。'
-              : '保持自然说话。文字会边识别边出现，稍后自动校正并标记讲话人。',
+              : issue ? recordingMessage(issue) : '保持自然说话。文字会边识别边出现，稍后自动校正并标记讲话人。',
           ),
         )
       : h(
@@ -5063,15 +5706,24 @@ function LiveRecordingView({
           {
             className: 'rm-transcript-scroll rm-live-transcript-scroll',
             ref: scrollRef,
+            onFocus: () => setHistoryStart(firstRow),
             onScroll: event => {
               const el = event.currentTarget
               stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 56
+              if (!stickRef.current) setHistoryStart(firstRow)
+              else if (!el.contains(document.activeElement)) setHistoryStart(null)
             },
             role: 'log',
             'aria-live': 'polite',
             'aria-relevant': 'additions text',
           },
-          captions.map((caption, index) => {
+          firstRow > 0 && h('button', {
+            className: 'rm-btn small', type: 'button', onClick: () => {
+              stickRef.current = false
+              setHistoryStart(Math.max(0, firstRow - 120))
+            },
+          }, `查看更早的发言（还有 ${firstRow} 段）`),
+          captions.slice(firstRow).map((caption, index) => {
             const speaker = caption.speakerKey ? speakerByKey.get(caption.speakerKey) : null
             const label = speaker
               ? speaker.label
@@ -5152,13 +5804,14 @@ function LiveRecordingView({
       'div',
       { className: 'rm-live-notes-head' },
       h('div', { className: 'rm-pane-title' }, h(Icon, { name: 'note', size: 15 }), '会议笔记'),
-      h('span', { className: 'rm-live-notes-sub' }, 'Markdown · 自动保存'),
+      h('span', { className: 'rm-live-notes-sub' }, '可直接粘贴截图'),
     ),
     h(
       'div',
       { className: 'rm-work-body rm-live-notes-body' },
       h(MarkdownEditor, {
         key: `${selectedId}-live-notes`,
+        noteId: selectedId,
         initialContent: detail.notes || '',
         onSave: saveNotes,
         placeholder: notesPlaceholder,
@@ -5323,6 +5976,26 @@ function SettingsField({ id, label, hint, children, wide }) {
       hint ? h('span', null, hint) : null,
     ),
     children,
+  )
+}
+
+function NotificationSetting() {
+  const [permission, setPermission] = React.useState(() => window.Notification?.permission || 'unsupported')
+  const hint = {
+    default: '允许后，断流和到时结束也会尝试发送系统通知。',
+    granted: '系统通知权限已开启。应用内提醒仍会保留，直到手动确认。',
+    denied: '系统通知被拒绝，仅在应用内提醒。如需开启，请在系统或浏览器中允许通知。',
+    unsupported: '当前环境无法发送系统通知，异常时会在应用内持续提醒。',
+  }[permission]
+  return h('div', { className: 'rm-settings-tip', role: 'status' },
+    h(Icon, { name: 'alert', size: 14 }), h('span', null, `录音提醒：${hint}`),
+    permission === 'default' && h('button', {
+      className: 'rm-btn small', type: 'button',
+      onClick: async () => {
+        try { setPermission(await window.Notification.requestPermission()) }
+        catch { setPermission('unsupported') }
+      },
+    }, '允许系统通知'),
   )
 }
 
@@ -6077,6 +6750,14 @@ function SettingsView({
           ),
         ),
       ),
+      h(SettingsField, {
+        id: 'rm-settings-max-hours', label: '单次录音上限',
+        hint: '从开始录音起计时，包含暂停。到时自动结束并保存，下次录音生效。',
+      }, h('select', {
+        id: 'rm-settings-max-hours', className: 'rm-select', value: draft.maxRecordingHours || 6,
+        onChange: event => update('maxRecordingHours', Number(event.target.value)),
+      }, Array.from({ length: 12 }, (_, i) => h('option', { key: i, value: i + 1 }, `${i + 1} 小时${i === 5 ? '（默认）' : ''}`)))),
+      h(NotificationSetting),
       h(SettingsToggle, {
         id: 'rm-settings-far-field',
         checked: draft.farField !== false,
@@ -6559,6 +7240,78 @@ function SettingsView({
 const captureBridge = { controller: null, handlers: null, returnToId: null }
 const clientServices = { layout: null }
 
+function recordingMessage(reason) {
+  const messages = {
+    'time-limit': '已到单次录音上限，录音已自动结束。可在会议列表查看记录。',
+    'disconnected': '录音连接已断开。请检查已录内容，如需继续，请重新开始录音。',
+    'shutdown': '录音服务已退出，上次录音已中断。请检查已录内容。',
+    'input-ended': '最后一个音频来源已断开。请检查设备后重新开始录音。',
+    'mic-ended': '麦克风已断开，仅剩系统声音。请重新连接并打开麦克风。',
+    'remote-ended': '系统声音已断开，仅剩麦克风。请重新开启系统声音。',
+    'no-frames': '录音引擎一段时间未收到音频。请检查设备和已收到的音频时长。',
+    'audio-lag': '音频进度已落后 5 秒以上。请检查采集状态，录音可能有缺口。',
+    'mic-stalled': '麦克风一度没有送出音频。请检查麦克风是否静音或断开。',
+    'remote-stalled': '系统声音一度没有送出音频。请确认播放设备与录制权限。',
+    'backpressure': '有音频未确认写入，录音可能不完整。请检查录音和本地服务。',
+    'setup-failed': '录音未能启动，请检查输入设备和权限后重试。',
+    'write-error': '录音或逐字稿写入失败。请检查磁盘空间和文件权限。',
+    'asr-error': '本地转写发生异常，请核对录音和逐字稿，检查识别模型。',
+    'cleanup-error': '未能确认录音设备已释放，请检查系统麦克风和录音状态。',
+  }
+  return messages[reason] || '录音出现异常，请检查录制状态。'
+}
+
+function showRecordingAlert(event) {
+  if (!event?.reason || !event.at || event.at <= (captureBridge.alertAt || 0)) return
+  try { if (event.at <= Number(localStorage.getItem('rm-capture-alert-read'))) return } catch {}
+  captureBridge.alertAt = event.at
+  const previous = captureBridge.alert
+  captureBridge.alert = event
+  captureBridge.updateAlert?.(event)
+  if (previous?.reason === event.reason && event.at - previous.at < 3000) return
+  try {
+    if (window.Notification?.permission === 'granted') {
+      new window.Notification(event.ended ? '录音已结束' : '请检查录音', {
+        body: recordingMessage(event.reason), tag: 'rm-capture-alert',
+      })
+    }
+  } catch { /* A persistent in-app alert always remains available. */ }
+}
+
+function RecordingOverlay() {
+  ensureStyles()
+  const [event, setEvent] = React.useState(captureBridge.alert)
+  const [imageWarning, setImageWarning] = React.useState(false)
+  React.useEffect(() => {
+    captureBridge.warnUpload = () => setImageWarning(true)
+    captureBridge.updateAlert = setEvent
+    setEvent(captureBridge.alert)
+    return () => {
+      if (captureBridge.updateAlert === setEvent) {
+        captureBridge.updateAlert = null
+        captureBridge.warnUpload = null
+      }
+    }
+  }, [])
+  function dismiss() {
+    try { localStorage.setItem('rm-capture-alert-read', String(event.at)) } catch {}
+    captureBridge.alert = null
+    setEvent(null)
+  }
+  return h(React.Fragment, null,
+    h(FloatingRecordingControl),
+    imageWarning && !event && h('div', { role: 'alert', className: 'rm-capture-alert' },
+      h('span', null, '切换页面时图片尚未插入，请回到会议笔记重新粘贴。'),
+      h('button', { type: 'button', onClick: () => setImageWarning(false) }, '知道了')),
+    event && h('div', { role: 'alert', className: 'rm-capture-alert' },
+      h(Icon, { name: event.reason === 'time-limit' ? 'clock' : 'alert', size: 18 }),
+      h('div', null, h('strong', null, `${new Date(event.at).toLocaleTimeString('zh-CN', { hour12: false })} · ${event.ended ? '录音已结束' : '请检查录音'}`),
+        h('div', null, recordingMessage(event.reason))),
+      h('button', { type: 'button', onClick: dismiss }, '知道了'),
+    ),
+  )
+}
+
 const FLOAT_BARS = Array.from({ length: 36 }, (_, index) => 22 + ((index * 37 + (index % 5) * 13) % 66))
 
 /**
@@ -6631,7 +7384,15 @@ function FloatingRecordingControl() {
           apiRequest('/api/settings'),
         ])
         if (!alive) return
-        if (nextOverview) setOverview(nextOverview)
+        if (nextOverview) {
+          setOverview(nextOverview)
+          const incoming = nextOverview.state
+          const controller = captureBridge.controller
+          if (incoming?.recordingEvent) showRecordingAlert(incoming.recordingEvent)
+          if (controller?.state.active && incoming?.status === 'idle' && incoming.startedAt === controller.state.startedAt) {
+            controller.endedByEngine()
+          }
+        }
         if (nextSettings && nextSettings.settings) setSettings(nextSettings.settings)
       } catch {
         /* DSH may briefly replace the API while reloading the plugin. */
@@ -6660,6 +7421,7 @@ function FloatingRecordingControl() {
   const shouldFloat = eligible && (panelId !== 'recording-minutes' || !appFocused)
   const visible = shouldFloat && !nativeControl
   const paused = state.paused === true
+  const issue = state.captureIssue || captureBridge.controller?.issue
   const focusSeq = Number(state.focusRequest) || 0
   const focusSeqSeen = React.useRef(null)
 
@@ -6745,8 +7507,9 @@ function FloatingRecordingControl() {
     setPending(shouldResume ? 'resume' : 'pause')
     setError('')
     try {
-      const result = await apiRequest(shouldResume ? '/api/resume' : '/api/pause', { method: 'POST' })
       const controller = captureBridge.controller
+      const result = !shouldResume && controller?.state.active ? await controller.requestPause()
+        : await apiRequest(shouldResume ? '/api/resume' : '/api/pause', { method: 'POST' })
       if (controller) {
         if (shouldResume) controller.resume()
         else controller.pause()
@@ -6829,7 +7592,7 @@ function FloatingRecordingControl() {
   return h(
     'aside',
     {
-      className: cx('rm-float-control', paused && 'is-paused'),
+      className: cx('rm-float-control', (paused || issue) && 'is-paused'),
       role: 'region',
       'aria-label': '录音悬浮控制条',
       title: '点击卡片空白处回到当前录音',
@@ -6852,7 +7615,7 @@ function FloatingRecordingControl() {
         h(
           'span',
           { className: 'rm-float-status' },
-          h('strong', null, paused ? '录音已暂停' : '正在录音'),
+          h('strong', null, paused ? '录音已暂停' : issue ? '采集异常' : '正在录音'),
           h('span', { className: 'rm-float-title' }, title),
         ),
       ),
@@ -6928,7 +7691,7 @@ function FloatingRecordingControl() {
     h(
       'p',
       { className: 'rm-float-text' },
-      latestText || (paused ? '已暂停，点击继续恢复采集与转写。' : '正在聆听，等待第一句转写…'),
+      issue ? recordingMessage(issue) : latestText || (paused ? '已暂停，点击继续恢复采集与转写。' : '正在聆听，等待第一句转写…'),
     ),
     h(
       'div',
@@ -7296,7 +8059,9 @@ function App() {
           data.isImporting === true ||
           (data.importJob && data.importJob.active === true))
       )
-      timer = setTimeout(tick, live ? 650 : busy ? 1000 : 2200)
+      // Ingest pushes draft/final text immediately. Keep a slower reconciliation
+      // for speaker labels, edits and corrections, or poll normally for viewers.
+      timer = setTimeout(tick, live ? (captureBridge.controller?.state.active ? 2200 : 650) : busy ? 1000 : 2200)
     }
     tick()
     return () => {
@@ -7307,8 +8072,14 @@ function App() {
 
   React.useEffect(() => {
     const handlers = {
+      onEnded: async () => {
+        ctrlRef.current = null
+        await refreshOverview()
+        if (selectedRef.current) await refreshDetail(selectedRef.current, { silent: true })
+      },
+      onSourcesChange: setSources,
       onFatal: async message => {
-        pushNotice(message || '录音意外中断，已结束本次录音并保存', 'error')
+        pushNotice(message || '录音意外中断，请检查已录内容', 'error')
         const controller = ctrlRef.current || captureBridge.controller
         if (controller) {
           if (ctrlRef.current === controller) ctrlRef.current = null
@@ -7324,6 +8095,7 @@ function App() {
       onNotice: message => pushNotice(message, 'info'),
     }
     captureBridge.handlers = handlers
+    if (captureBridge.controller?.state.active) setSources(captureBridge.controller.sources)
     return () => {
       if (captureBridge.handlers === handlers) captureBridge.handlers = null
     }
@@ -7369,6 +8141,12 @@ function App() {
         await refreshSettings()
       } catch {}
       controller = createCaptureController({
+        onCaption: (caption, dir) => captureBridge.receive?.(caption, dir),
+        onEnded: () => {
+          if (captureBridge.controller !== controller) return
+          captureBridge.controller = null
+          captureBridge.handlers?.onEnded()
+        },
         onFatal: message => {
           if (captureBridge.handlers) {
             captureBridge.handlers.onFatal(message)
@@ -7385,9 +8163,7 @@ function App() {
         onNotice: message => {
           if (captureBridge.handlers) captureBridge.handlers.onNotice(message)
         },
-        onSourcesChange: next => {
-          if (aliveRef.current) setSources(next)
-        },
+        onSourcesChange: next => captureBridge.handlers?.onSourcesChange(next),
         getSettings: () => settingsRef.current || {},
       })
       ctrlRef.current = controller
@@ -7426,9 +8202,9 @@ function App() {
 
   async function handlePause() {
     try {
-      await apiRequest('/api/pause', { method: 'POST' })
       const controller = captureBridge.controller || ctrlRef.current
-      if (controller) controller.pause()
+      if (controller?.state.active) await controller.requestPause()
+      else await apiRequest('/api/pause', { method: 'POST' })
       levelRef.current = 0
       await refreshOverview()
       if (selectedRef.current) await refreshDetail(selectedRef.current, { silent: true })
@@ -7461,14 +8237,15 @@ function App() {
     const targetId =
       selectedRef.current || (overviewRef.current && overviewRef.current.activeId) || null
     try {
-      if (controller) await controller.stop()
-      else await apiRequest('/api/stop', { method: 'POST' })
+      const result = controller ? await controller.stop() : await apiRequest('/api/stop', { method: 'POST' })
       if (ctrlRef.current === controller) ctrlRef.current = null
       if (captureBridge.controller === controller) captureBridge.controller = null
       levelRef.current = 0
       await refreshOverview()
       if (targetId) await refreshDetail(targetId, { silent: true })
-      pushNotice('录音已结束并保存，可继续编辑纪要、笔记或生成 AI 总结', 'success')
+      if (!controller?.state.failure && !result?.state?.recordingEvent) {
+        pushNotice('录音已结束并保存，可继续编辑纪要、笔记或生成 AI 总结', 'success')
+      }
     } catch (error) {
       pushNotice(error.message || '结束录音失败，请稍后重试', 'error')
       await refreshOverview()
@@ -7524,7 +8301,7 @@ function App() {
     setStopping(true)
     const targetId = (overviewRef.current && overviewRef.current.activeId) || selectedRef.current
     try {
-      await apiRequest('/api/stop', { method: 'POST' })
+      const result = await apiRequest('/api/stop', { method: 'POST' })
       await refreshOverview()
       if (targetId) {
         if (selectedRef.current === targetId) await refreshDetail(targetId, { silent: true })
@@ -7533,7 +8310,7 @@ function App() {
           /* the user is looking at another meeting; leave the view untouched */
         }
       }
-      pushNotice('录音已结束并保存', 'success')
+      if (!result?.state?.recordingEvent) pushNotice('录音已结束并保存', 'success')
     } catch (error) {
       pushNotice(error.message || '结束录音失败，请稍后重试', 'error')
       await refreshOverview()
@@ -7939,7 +8716,7 @@ return {
               order: 40,
               locale: NS,
             },
-            FloatingRecordingControl,
+            RecordingOverlay,
           ),
         ),
       'recording-minutes: floating control',

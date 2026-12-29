@@ -21,6 +21,7 @@ import {
   statSync,
 } from 'node:fs'
 import { once } from 'node:events'
+import { pipeline } from 'node:stream/promises'
 import { spawn } from 'node:child_process'
 import { basename, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -36,6 +37,8 @@ import {
   writeMeetingText,
 } from './recording-store.js'
 import { buildTranscriptExport, normalizeExportFormat } from './transcript-export.js'
+import { buildMeetingExport } from './meeting-export.js'
+import { readNoteImage, saveNoteImage } from './note-images.js'
 
 // DSH 0.3 WebRoute paths are absolute pathnames without a trailing slash;
 // a trailing slash only matches `/recording-minutes//...` under its matcher.
@@ -576,8 +579,10 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
     return { ...started, state: await client.status() }
   }
 
-  async function stopRecording() {
+  async function stopRecording(body) {
     const before = await client.status()
+    if (before.status === 'offline') throw httpError(503, '无法连接录音服务，未能确认录音已保存')
+    if (body.startedAt && body.startedAt !== before.startedAt) throw httpError(409, '录音已切换，请刷新后再试')
     const id = before && typeof before.dir === 'string' ? basename(before.dir) : null
     // Live labels replace the offline pass only when at least one caption was
     // actually labelled. A very short or silent recording leaves the live
@@ -587,11 +592,12 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
       before.status === 'recording' &&
       before.liveSpeakersActive === true &&
       Number(before.speakers || 0) > 0
-    const result = await engineRequest('/stop', { method: 'POST', body: {} })
+    const query = new URLSearchParams({ startedAt: String(before.startedAt || ''), reason: String(body.reason || 'manual') })
+    const result = await engineRequest(`/stop?${query}`, { method: 'POST', body: {} })
     // Live labels are already the meeting's speaker track. Re-clustering
     // right after stop would change numbers and can drop names assigned live,
     // so the accuracy-first offline pass stays a manual "重新识别" action here.
-    if (id && !hasLiveSpeakers) scheduleAutoDiarize(id)
+    if (id && before.status === 'recording' && !hasLiveSpeakers) scheduleAutoDiarize(id)
     return result
   }
 
@@ -665,17 +671,17 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
     res.end(req.method === 'HEAD' ? undefined : html)
   }
 
-  function serveVendor(req, res, file) {
+  function serveVendor(req, res, file, root = VENDOR_DIR) {
     let body
     try {
-      body = readFileSync(join(VENDOR_DIR, file))
+      body = readFileSync(join(root, file))
     } catch {
       return sendError(res, 404, '资源不存在')
     }
     res.writeHead(200, {
       'content-type': 'application/javascript; charset=utf-8',
       'content-length': String(body.length),
-      'cache-control': 'public, max-age=86400',
+      'cache-control': root === VENDOR_DIR ? 'public, max-age=86400' : 'no-cache',
       'x-content-type-options': 'nosniff',
     })
     res.end(req.method === 'HEAD' ? undefined : body)
@@ -690,6 +696,9 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
         : url.pathname
     const method = req.method || 'GET'
 
+    if (path === '/capture-worklet.js' && (method === 'GET' || method === 'HEAD')) {
+      return serveVendor(req, res, 'capture-worklet.js', fileURLToPath(new URL('../src/', import.meta.url)))
+    }
     const vendorRoute = /^\/vendor\/([a-z0-9.-]+)$/.exec(path)
     if (vendorRoute && (method === 'GET' || method === 'HEAD')) {
       if (!VENDOR_ASSETS.has(vendorRoute[1])) return sendError(res, 404, '资源不存在')
@@ -743,7 +752,7 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
       return sendJson(res, 200, result)
     }
     if (path === '/api/stop' && method === 'POST') {
-      const result = await stopRecording()
+      const result = await stopRecording(await readJsonBody(req))
       return sendJson(res, 200, { ...result, state: await client.status() })
     }
     if (path === '/api/models/download' && method === 'POST') {
@@ -892,25 +901,57 @@ export function createRecordingApi({ ctx, client, paths, token, port, log = () =
       return sendJson(res, 200, await engineRequest('/voiceprints'))
     }
 
+    // These attachments deliberately never appear on the public summary route.
+    const imageRoute = /^\/api\/meetings\/(\d{8}-\d{6})\/note-images(?:\/([a-f0-9]{24}\.png))?$/.exec(path)
+    if (imageRoute && !imageRoute[2] && method === 'POST') {
+      return sendJson(res, 201, await saveNoteImage(paths.meetings, imageRoute[1], req))
+    }
+    if (imageRoute && imageRoute[2] && (method === 'GET' || method === 'HEAD')) {
+      const data = await readNoteImage(paths.meetings, imageRoute[1], imageRoute[2])
+      res.writeHead(200, {
+        'content-type': 'image/png',
+        'content-length': data.length,
+        'cache-control': 'private, no-store',
+        'x-content-type-options': 'nosniff',
+        'content-security-policy': "default-src 'none'; sandbox",
+        'cross-origin-resource-policy': 'same-origin',
+      })
+      return res.end(method === 'HEAD' ? undefined : data)
+    }
+
     const exportRoute = /^\/api\/meetings\/([^/]+)\/export$/.exec(path)
     if (exportRoute && (method === 'GET' || method === 'HEAD')) {
       const id = decodeURIComponent(exportRoute[1])
       meetingDirectory(paths.meetings, id)
-      const format = normalizeExportFormat(url.searchParams.get('format'))
-      if (!format) throw httpError(400, '仅支持导出 Word（docx）或 Markdown（md）格式')
+      const requested = url.searchParams.get('format')
+      const meetingExport = ['summary', 'minutes', 'zip'].includes(requested)
+      const format = meetingExport ? requested : normalizeExportFormat(requested)
+      if (!format) throw httpError(400, '不支持此导出格式')
       const data = await detail(id)
-      if (data.isRecording) throw httpError(409, '录音进行中，请先结束并保存录音，再导出逐字稿')
-      const result = buildTranscriptExport(data, format)
-      const ext = format === 'docx' ? 'docx' : 'md'
+      if (data.isRecording || data.isImporting) throw httpError(409, '请等录音或导入结束后再导出')
+      if (meetingExport && data.job?.status === 'running') throw httpError(409, 'AI 总结正在生成，请完成后再导出')
+      const result = meetingExport ? buildMeetingExport(paths.meetings, data, format) : buildTranscriptExport(data, format)
+      const length = result.length ?? result.body.length
+      // The browser downloads the real ZIP directly. A small preflight can
+      // surface errors without constructing a multi-hour Blob in the panel.
+      if (format === 'zip' && method === 'GET' && url.searchParams.get('check') === '1') {
+        result.stream.destroy()
+        return sendJson(res, 200, { filename: result.filename, length, missing: result.missing })
+      }
+      const ext = extname(result.filename)
       res.writeHead(200, {
         'content-type': result.contentType,
-        'content-length': result.body.length,
-        'content-disposition': `attachment; filename="transcript-${id}.${ext}"; filename*=UTF-8''${encodeURIComponent(result.filename)}`,
+        'content-length': length,
+        'content-disposition': `attachment; filename="${meetingExport ? 'meeting' : 'transcript'}-${id}${ext}"; filename*=UTF-8''${encodeURIComponent(result.filename)}`,
         'cache-control': 'no-store',
         'x-content-type-options': 'nosniff',
       })
-      res.end(method === 'HEAD' ? undefined : result.body)
-      return
+      if (method === 'HEAD') {
+        result.stream?.destroy()
+        return res.end()
+      }
+      if (result.stream) return pipeline(result.stream, res)
+      return res.end(result.body)
     }
 
     const learnRoute = /^\/api\/meetings\/([^/]+)\/voiceprint\/learn$/.exec(path)
